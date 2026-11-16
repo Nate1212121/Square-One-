@@ -1,0 +1,9 @@
+# Godot's cache (rebuilt when the project opens) and export builds
+.godot/
+build/
+
+# macOS
+.DS_Store
+
+# Raw asset pack archives (not used by the game)
+*.rar

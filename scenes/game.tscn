@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://c0v7480j6hv3l"]
+
+[ext_resource type="Script" uid="uid://cc2bsv34baf5d" path="res://scripts/room_camera.gd" id="2_lnu2h"]
+[ext_resource type="PackedScene" uid="uid://ch6bv56jax48g" path="res://scenes/player.tscn" id="2_yqjtg"]
+[ext_resource type="Script" uid="uid://celbobbuu3n1m" path="res://scripts/level_generator.gd" id="4_gen"]
+[ext_resource type="Script" uid="uid://cwwv1iy0ckx1t" path="res://scripts/story/story_director.gd" id="5_story"]
+
+[node name="Game" type="Node2D" unique_id=157723563]
+metadata/_yhde_id = "fe20d7ba-f8d4-54f9-ad55-9241fc606886"
+
+[node name="LevelGenerator" type="Node2D" parent="." unique_id=1730215541]
+script = ExtResource("4_gen")
+metadata/_yhde_id = "96de34ab-40d6-5eb1-aeb0-053bd53a87ea"
+
+[node name="Player" parent="." unique_id=576191406 instance=ExtResource("2_yqjtg")]
+position = Vector2(125, 103)
+metadata/_yhde_id = "fc9a8556-ef5b-4772-9ec4-017a2ed9383a"
+
+[node name="StoryDirector" type="Node" parent="." unique_id=902611377]
+script = ExtResource("5_story")
+metadata/_yhde_id = "bb75563a-ea07-5059-bc6b-cdde67a7a22a"
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1624840924]
+script = ExtResource("2_lnu2h")
+metadata/_yhde_id = "b355390d-70fb-4960-90dc-f29421b0a760"

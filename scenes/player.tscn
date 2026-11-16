@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://ch6bv56jax48g"]
+
+[ext_resource type="Script" uid="uid://dm5akdm1d41sc" path="res://scripts/playerMovement.gd" id="1_3vyb7"]
+[ext_resource type="Script" uid="uid://csyt3rcpuqqh2" path="res://scripts/hand_throw.gd" id="2_g2els"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slime_body.png" id="3_slimebody"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slime_baby.png" id="4_slimebaby"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_n63st"]
+size = Vector2(12, 12)
+metadata/_yhde_id = "06e6ebfb-4e92-497e-97aa-eb1a53fe8b05"
+
+[node name="Player" type="CharacterBody2D" unique_id=576191406]
+script = ExtResource("1_3vyb7")
+metadata/_yhde_id = "8f00a8aa-479e-558b-823d-6cf400549c9c"
+
+[node name="MainBody" type="Polygon2D" parent="." unique_id=1603645436]
+color = Color(0.45, 0.86, 0.33, 1)
+texture = ExtResource("3_slimebody")
+texture_offset = Vector2(6, 6)
+polygon = PackedVector2Array(6, 6, 6, -6, -6, -6, -6, 6)
+metadata/_yhde_id = "aa165022-ddaf-5f08-a30a-afefd5e1db5f"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1144771445]
+shape = SubResource("RectangleShape2D_n63st")
+metadata/_yhde_id = "21fcb0c3-c505-4a2d-861e-f0b85fcda1f5"
+
+[node name="RightFist" type="Polygon2D" parent="." unique_id=399765649]
+color = Color(0.45, 0.86, 0.33, 1)
+texture = ExtResource("4_slimebaby")
+texture_offset = Vector2(2.5, 2.5)
+offset = Vector2(9, 2)
+polygon = PackedVector2Array(2.5, 2.5, -2.5, 2.5, -2.5, -2.5, 2.5, -2.5)
+metadata/_yhde_id = "26924630-d563-417d-bb8f-0321242ab5ee"
+
+[node name="LeftFist" type="Polygon2D" parent="." unique_id=1918935683]
+color = Color(0.45, 0.86, 0.33, 1)
+texture = ExtResource("4_slimebaby")
+texture_offset = Vector2(2.5, 2.5)
+offset = Vector2(-9, 2)
+polygon = PackedVector2Array(2.5, 2.5, -2.5, 2.5, -2.5, -2.5, 2.5, -2.5)
+metadata/_yhde_id = "dbf5558c-62d8-4938-835a-e5d6abb67dcf"
+
+[node name="HandThrower" type="Node2D" parent="." unique_id=1785812354]
+script = ExtResource("2_g2els")
+metadata/_yhde_id = "085b8e2e-1841-46c8-ae3a-174dceffe6ad"

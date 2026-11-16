@@ -1,0 +1,121 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
+[ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="2_theme"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slime_body.png" id="3_body"]
+
+[node name="Title" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_title")
+
+[node name="Background" type="ColorRect" parent="."]
+z_index = -2
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.09, 0.086, 0.15, 1)
+
+[node name="TitleText" type="Label" parent="."]
+layout_mode = 0
+offset_top = 22.0
+offset_right = 400.0
+offset_bottom = 66.0
+theme_override_colors/font_color = Color(0.45, 0.86, 0.33, 1)
+theme_override_colors/font_shadow_color = Color(0.12, 0.25, 0.09, 1)
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 40
+text = "SQUARE ONE"
+horizontal_alignment = 1
+
+[node name="Slime" type="Sprite2D" parent="."]
+modulate = Color(0.45, 0.86, 0.33, 1)
+position = Vector2(200, 92)
+scale = Vector2(2, 2)
+texture = ExtResource("3_body")
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 145.0
+offset_top = 108.0
+offset_right = 255.0
+offset_bottom = 200.0
+theme_override_constants/separation = 4
+
+[node name="Play" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "play"
+
+[node name="Settings" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "settings"
+
+[node name="Quit" type="Button" parent="Buttons"]
+layout_mode = 2
+text = "quit"
+
+[node name="SettingsPanel" type="PanelContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 60.0
+offset_top = 28.0
+offset_right = 340.0
+offset_bottom = 204.0
+
+[node name="Rows" type="VBoxContainer" parent="SettingsPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="SettingsPanel/Rows"]
+layout_mode = 2
+text = "settings"
+horizontal_alignment = 1
+
+[node name="Volume" type="HBoxContainer" parent="SettingsPanel/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsPanel/Rows/Volume"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "volume"
+
+[node name="Slider" type="HSlider" parent="SettingsPanel/Rows/Volume"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="Fullscreen" type="CheckBox" parent="SettingsPanel/Rows"]
+layout_mode = 2
+text = "fullscreen"
+
+[node name="Floors" type="HBoxContainer" parent="SettingsPanel/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsPanel/Rows/Floors"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "floors"
+
+[node name="Count" type="SpinBox" parent="SettingsPanel/Rows/Floors"]
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 5.0
+max_value = 30.0
+value = 10.0
+
+[node name="Back" type="Button" parent="SettingsPanel/Rows"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "back"

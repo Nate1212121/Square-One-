@@ -1,0 +1,53 @@
+[gd_scene format=4 uid="uid://bkmxj3wnksjdo"]
+
+[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/room.gd" id="1_irjyx"]
+[ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/tile sets/dungeon_tileset.tres" id="1_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="3_0akh5"]
+[ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="4_d0u7m"]
+[ext_resource type="PackedScene" path="res://scenes/lever.tscn" id="5_3wwl0"]
+
+[node name="Room1" type="Node2D" unique_id=1232331332]
+script = ExtResource("1_irjyx")
+metadata/_yhde_id = "96de663b-698d-5ff8-a48c-21743b7bc21f"
+
+[node name="Decor" type="TileMapLayer" parent="." unique_id=2120015188]
+z_index = -1
+tile_set = ExtResource("1_tiles")
+collision_enabled = false
+metadata/_yhde_id = "7bf703e9-8826-5895-a7d4-6105f80b780a"
+
+[node name="Room" type="TileMapLayer" parent="." unique_id=1936663525]
+tile_map_data = PackedByteArray("AAAAAAAAAAACAAIAAAABAAAAAAACAAMAAAACAAAAAAACAAMAAAADAAAAAAACAAMAAAAEAAAAAAACAAMAAAAFAAAAAAACAAMAAAAGAAAAAAACAAMAAAAHAAAAAAACAAMAAAAIAAAAAAACAAMAAAAJAAAAAAACAAMAAAAKAAAAAAACAAMAAAALAAAAAAACAAMAAAAMAAAAAAACAAMAAAANAAAAAAACAAMAAAAOAAAAAAACAAMAAAAPAAAAAAACAAMAAAAQAAAAAAACAAMAAAARAAAAAAACAAMAAAASAAAAAAACAAMAAAATAAAAAAACAAMAAAAUAAAAAAACAAMAAAAYAAAAAAACAAIAAAAAAAEAAAADAAIAAAAYAAEAAAABAAIAAAAAAAIAAAADAAIAAAAYAAIAAAABAAIAAAAAAAMAAAADAAIAAAAYAAMAAAABAAIAAAAAAAQAAAADAAIAAAAYAAQAAAABAAIAAAAAAAUAAAADAAIAAAAYAAUAAAABAAIAAAAAAAYAAAADAAIAAAAYAAYAAAABAAIAAAAAAAcAAAADAAIAAAAYAAcAAAABAAIAAAAAAAgAAAADAAIAAAAYAAgAAAABAAIAAAAAAAkAAAADAAIAAAAYAAkAAAABAAIAAAAAAAoAAAADAAIAAAAYAAoAAAABAAIAAAAAAAsAAAADAAIAAAAYAAsAAAABAAIAAAAAAAwAAAADAAIAAAAYAAwAAAABAAIAAAAAAA0AAAACAAIAAAABAA0AAAACAAEAAAACAA0AAAACAAEAAAADAA0AAAACAAEAAAAEAA0AAAACAAEAAAAFAA0AAAACAAEAAAAGAA0AAAACAAEAAAAHAA0AAAACAAEAAAAIAA0AAAACAAEAAAAJAA0AAAACAAEAAAAKAA0AAAACAAEAAAALAA0AAAACAAEAAAAMAA0AAAACAAEAAAANAA0AAAACAAEAAAAOAA0AAAACAAEAAAAPAA0AAAACAAEAAAAQAA0AAAACAAEAAAARAA0AAAACAAEAAAASAA0AAAACAAEAAAATAA0AAAACAAEAAAAUAA0AAAACAAEAAAAVAA0AAAACAAEAAAAWAA0AAAACAAEAAAAXAA0AAAACAAEAAAAYAA0AAAACAAIAAAAGAAkAAAACAAEAAAAHAAkAAAACAAEAAAAIAAkAAAACAAEAAAAJAAkAAAACAAEAAAAPAAcAAAACAAEAAAAQAAcAAAACAAEAAAARAAcAAAACAAEAAAASAAcAAAACAAEAAAATAAcAAAACAAEAAAA=")
+tile_set = ExtResource("1_tiles")
+metadata/_yhde_id = "383173f7-7548-58be-acab-032ef78247a6"
+
+[node name="Hazards" type="TileMapLayer" parent="." unique_id=1269028749]
+tile_set = ExtResource("1_tiles")
+collision_enabled = false
+metadata/_yhde_id = "132293e0-7e4b-570f-91c3-96a663b5287c"
+
+[node name="PlayerStart" type="Marker2D" parent="." unique_id=1142898367]
+position = Vector2(40, 202)
+metadata/_yhde_id = "4a20fc6b-ea42-54f9-ac53-e3326231e0a5"
+
+[node name="Guard" parent="." unique_id=2056725683 instance=ExtResource("3_0akh5")]
+position = Vector2(125, 102)
+metadata/_yhde_id = "1945f60b-c977-41ba-a3d8-50fe8fe119ec"
+
+[node name="Guard3" parent="." unique_id=1710766351 instance=ExtResource("3_0akh5")]
+position = Vector2(263, 93)
+metadata/_yhde_id = "edf14745-a73c-44ef-9064-078b1f50c8af"
+
+[node name="Turret" parent="." unique_id=2080337785 instance=ExtResource("4_d0u7m")]
+position = Vector2(212, 207)
+lever = NodePath("../Lever")
+metadata/_yhde_id = "ba28d35d-5753-4276-b0b1-436c0af1adb5"
+
+[node name="Lever" parent="." unique_id=1625812827 instance=ExtResource("5_3wwl0")]
+position = Vector2(145, 144)
+metadata/_yhde_id = "0acd3a27-83a0-4644-98a5-30e3af69fb50"
+
+[node name="Turret2" parent="." unique_id=1460107359 instance=ExtResource("4_d0u7m")]
+position = Vector2(296, 111)
+lever = NodePath("../Lever")
+metadata/_yhde_id = "5477395d-0150-4d61-85f3-31afe9f59b88"

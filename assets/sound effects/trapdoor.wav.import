@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://ckm7vnb7u5njj"
+path="res://.godot/imported/trapdoor.wav-67df342077479f4eb7e37ad00973f8ef.sample"
+
+[deps]
+
+source_file="res://assets/sound effects/trapdoor.wav"
+dest_files=["res://.godot/imported/trapdoor.wav-67df342077479f4eb7e37ad00973f8ef.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2
