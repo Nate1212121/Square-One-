@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://c0v7480j6hv3l"]
 
-[ext_resource type="Script" uid="uid://cc2bsv34baf5d" path="res://scripts/room_camera.gd" id="2_lnu2h"]
+[ext_resource type="Script" uid="uid://cc2bsv34baf5d" path="res://scripts/roomSystem/room_camera.gd" id="2_lnu2h"]
 [ext_resource type="PackedScene" uid="uid://ch6bv56jax48g" path="res://scenes/player.tscn" id="2_yqjtg"]
-[ext_resource type="Script" uid="uid://celbobbuu3n1m" path="res://scripts/level_generator.gd" id="4_gen"]
+[ext_resource type="Script" uid="uid://bwvhk80autfbp" path="res://scripts/roomSystem/level_generator.gd" id="4_gen"]
 [ext_resource type="Script" uid="uid://cwwv1iy0ckx1t" path="res://scripts/story/story_director.gd" id="5_story"]
 
 [node name="Game" type="Node2D" unique_id=157723563]

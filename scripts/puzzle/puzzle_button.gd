@@ -1,7 +1,7 @@
+class_name PuzzleButton
 extends Area2D
-## Floor button for puzzle rooms. It's held down while anything rests on it:
-## the player or a thrown baby slime. Piston doors listen to it (see piston_door.gd).
-## The scene's origin is the floor surface: place it at the bottom of a floor cell.
+# Floor button for puzzle rooms: held down while the player or a thrown baby rests on it.
+# The scene's origin is the floor surface. Piston doors check is_on().
 
 signal active_changed(active: bool)
 
@@ -21,15 +21,18 @@ func _ready() -> void:
 	body_exited.connect(_on_body_exited)
 
 
+func is_on() -> bool:
+	return active
+
+
 func _on_body_entered(body: Node) -> void:
 	# Only movable things count (not the floor tiles, walls or doors)
-	if body is CharacterBody2D or body is RigidBody2D:
-		if body is RigidBody2D:
-			# a baby slime landing on a button sticks to it instead of rolling off
-			body.linear_velocity = Vector2.ZERO
-			body.angular_velocity = 0.0
-		_bodies[body] = true
-		_update()
+	if not (body is CharacterBody2D or body is RigidBody2D):
+		return
+	if body is RigidBody2D:
+		_stick(body)
+	_bodies[body] = true
+	_update()
 
 
 func _on_body_exited(body: Node) -> void:
@@ -37,10 +40,19 @@ func _on_body_exited(body: Node) -> void:
 	_update()
 
 
+# A thrown baby landing on the button sticks to it instead of rolling off
+func _stick(body: RigidBody2D) -> void:
+	body.linear_velocity = Vector2.ZERO
+	body.angular_velocity = 0.0
+
+
 func _update() -> void:
-	var now := not _bodies.is_empty()
-	if now == active:
+	var pressed := not _bodies.is_empty()
+	if pressed == active:
 		return
-	active = now
-	plate.position.y = 1.0 if active else 0.0   # pushed down
+	active = pressed
+	if active:
+		plate.position.y = 1.0   # pushed down
+	else:
+		plate.position.y = 0.0
 	active_changed.emit(active)

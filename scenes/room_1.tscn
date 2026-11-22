@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://bkmxj3wnksjdo"]
 
-[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/room.gd" id="1_irjyx"]
+[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_irjyx"]
 [ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/tile sets/dungeon_tileset.tres" id="1_tiles"]
 [ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="3_0akh5"]
 [ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="4_d0u7m"]

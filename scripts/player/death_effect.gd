@@ -1,14 +1,7 @@
+class_name DeathEffect
 extends Node
-## Player death, Celeste style:
-##   1. the player freezes and vanishes in a ring of blue dots bursting outward,
-##   2. a slanted black band slides in from the left and covers the screen,
-##   3. while the screen is black, the player goes back to the room's PlayerStart
-##      and the room resets (its guards come back),
-##   4. the band slides off to the right, revealing the player, who can move again.
-##
-## Anything that kills the player calls:
-##     DeathEffect.kill(player)
-## with   const DeathEffect := preload("res://scripts/death_effect.gd")
+# Player death, Celeste style: burst of dots, black wipe, respawn at the room's PlayerStart.
+# Anything that kills the player calls DeathEffect.kill(player).
 
 const RING_COLOR := Color(0.25, 0.65, 1.0)   # the player's blue, a bit brighter
 const RING_DOTS := 10
@@ -25,18 +18,18 @@ const DEATH_SOUND_VOLUME_DB := 0.0
 var player: CharacterBody2D
 
 
-## Start the death sequence. Does nothing if the player is already dying.
+# Does nothing if the player is already dying.
 static func kill(target: CharacterBody2D) -> void:
 	if target == null or target.has_meta("dying"):
 		return
 	target.set_meta("dying", true)
-	var fx: Node = load("res://scripts/death_effect.gd").new()
+	var fx: Node = DeathEffect.new()
 	fx.name = "DeathEffect"
 	fx.player = target
 	target.get_tree().root.add_child(fx)
 
 
-## True while the player is in the middle of dying (hazards should leave them alone).
+# True while the player is dying (hazards should leave them alone).
 static func is_dying(target: Node) -> bool:
 	return target != null and target.has_meta("dying")
 
@@ -46,7 +39,7 @@ func _ready() -> void:
 
 
 func _run() -> void:
-	# 1. Freeze, vanish, burst
+	# 1. Freeze, vanish, burst (freezing the player also freezes its look, which it drives)
 	player.velocity = Vector2.ZERO
 	player.set_physics_process(false)
 	player.set_process(false)
@@ -91,8 +84,7 @@ func _run() -> void:
 	queue_free()
 
 
-## Crash sound on death. It lives on the tree root so it keeps playing even if
-## this effect ends early or the scene restarts.
+# The sound lives on the tree root so it keeps playing even if the scene restarts.
 func _play_death_sound() -> void:
 	var p := AudioStreamPlayer.new()
 	p.stream = DEATH_SOUND
@@ -102,7 +94,7 @@ func _play_death_sound() -> void:
 	p.finished.connect(p.queue_free)
 
 
-## Ring of blue dots flying outward from the spot where the player died.
+# Ring of blue dots flying outward from where the player died.
 func _burst(at: Vector2) -> void:
 	var world := player.get_parent()
 	var dot_shape := PackedVector2Array()
@@ -125,8 +117,8 @@ func _burst(at: Vector2) -> void:
 		t.chain().tween_callback(dot.queue_free)
 
 
-## Back to the PlayerStart of the room the player died in; that room resets.
-## Outside every room (or with no PlayerStart), the whole scene restarts.
+# Back to the PlayerStart of the room the player died in, and that room resets.
+# Outside every room (or with no PlayerStart), the whole scene restarts instead.
 func _respawn() -> bool:
 	for room in get_tree().get_nodes_in_group("rooms"):
 		if not room.get_world_rect().has_point(player.global_position):

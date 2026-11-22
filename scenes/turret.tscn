@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/turret.gd" id="1_turret"]
+[ext_resource type="Script" uid="uid://dtm3xrthbo840" path="res://scripts/turret/turret.gd" id="1_turret"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(14, 10)

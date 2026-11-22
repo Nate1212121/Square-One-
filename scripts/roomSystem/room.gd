@@ -1,21 +1,12 @@
 @tool
 class_name Room
 extends Node2D
-## Put this on the root of every room scene.
-##
-## A room is size_in_screens screens big, starting at this node's position (its
-## top-left corner) and growing right and DOWN. One screen = 400 x 224 px
-## (25 x 14 tiles). Inside a room the camera follows the player but never shows
-## anything outside the room; moving into another room slides the camera over.
-##
-## In the editor the room's outline is drawn in orange (dashed lines = where each
-## screen ends), so you can see how big it is while placing tiles.
+# Put this on the root of every room scene. The room starts at this node (its top-left
+# corner) and is size_in_screens screens big; the editor draws its outline in orange.
 
-## Sent when the player dies in this room: guards, turrets and levers connect to it
-## and put themselves back how they started. (Sent by scripts/death_effect.gd.)
-signal reset
+signal reset   # the player died in this room: guards, turrets and levers go back to how they started
 
-const SCREEN := Vector2(400, 224)
+const SCREEN := Vector2(400, 224)   # 25 x 14 tiles
 
 @export var size_in_screens := Vector2i(1, 1):
 	set(value):
@@ -28,11 +19,12 @@ func _ready() -> void:
 		add_to_group("rooms")
 
 
-## The room's area in world coordinates.
+# The room's area in world coordinates.
 func get_world_rect() -> Rect2:
 	return Rect2(global_position, SCREEN * Vector2(size_in_screens))
 
 
+# Editor only: the outline, with dashed lines where each screen ends.
 func _draw() -> void:
 	if not Engine.is_editor_hint():
 		return

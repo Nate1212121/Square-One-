@@ -1,19 +1,16 @@
 @tool
+class_name DoorWire
 extends Node2D
-## Wires from a piston door to the buttons / levers that work it. piston_door.gd adds
-## this by itself (in the editor too), so there's nothing to set up.
-##
-## Each wire runs up (or down) from the button to the door's height, then across into
-## the door, drawn behind the level's tiles. Faint black normally; it lights up in
-## the door's color while its button is on. Wires from closing triggers are dashed.
+# Wires from a piston door to its buttons / levers. PistonDoor adds this by itself.
+# Faint black, lit in the door's color while the trigger is on; dashed for close triggers.
 
 const COLOR := Color(0, 0, 0, 0.35)
 const BUTTON_END := Vector2(0, -2)   # where the wire leaves a button / lever (just above the floor)
 
 
 func _ready() -> void:
-	top_level = true          # draw in world coordinates
-	z_index = -2              # behind the tiles (and behind the door's own halves)
+	top_level = true   # draw in world coordinates
+	z_index = -2       # behind the tiles (and behind the door's own halves)
 
 
 func _process(_delta: float) -> void:
@@ -22,43 +19,54 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	var door := get_parent() as Node2D
+	var door := get_parent() as PistonDoor
 	if door == null:
 		return
-	var gap: Vector2 = door.call("_gap_size") if door.has_method("_gap_size") else Vector2(48, 16)
 	# Middle of the door's gap, following the door's rotation / flip / scale
-	var target := door.to_global(gap / 2.0).round()
-	var lit_color: Color = door.get("color") if door.get("color") is Color else Color.WHITE
+	var target := door.to_global(door.get_gap_size() / 2.0).round()
+	var lit_color := door.color
 	lit_color.a = 0.9
-	for list_name in ["trigger_paths", "close_trigger_paths"]:
-		var paths = door.get(list_name)
-		if not (paths is Array):
+	_draw_wires(door, door.trigger_paths, target, lit_color, false)
+	_draw_wires(door, door.close_trigger_paths, target, lit_color, true)
+
+
+# Each wire runs up (or down) from the trigger to the door's height, then across into it.
+func _draw_wires(door: PistonDoor, paths: Array[NodePath], target: Vector2, lit_color: Color, dashed: bool) -> void:
+	for path in paths:
+		var trigger := door.get_node_or_null(path) as Node2D
+		if trigger == null:
 			continue
-		for path in paths:
-			var trigger := door.get_node_or_null(path) as Node2D
-			if trigger == null:
-				continue
-			var on: bool = not Engine.is_editor_hint() and (trigger.get("active") == true or trigger.get("is_flipped") == true)
-			var color := lit_color if on else COLOR
-			var dashed: bool = list_name == "close_trigger_paths"
-			# Just "above" the button's floor, in the button's own rotated frame
-			var start := trigger.to_global(BUTTON_END).round()
-			var corner := Vector2(start.x, target.y)
-			_line(start, corner, color, dashed)
-			_line(corner, target, color, dashed)
+		var wire_color := COLOR
+		if _is_on(trigger):
+			wire_color = lit_color
+		# Just "above" the trigger's floor, in the trigger's own rotated frame
+		var start := trigger.to_global(BUTTON_END).round()
+		var corner := Vector2(start.x, target.y)
+		_line(start, corner, wire_color, dashed)
+		_line(corner, target, wire_color, dashed)
 
 
-## A crisp 1-pixel horizontal or vertical line, optionally dashed (2 on, 2 off).
+func _is_on(trigger) -> bool:
+	if Engine.is_editor_hint():
+		return false   # buttons and levers don't run in the editor
+	return trigger.has_method("is_on") and trigger.is_on()
+
+
+# A crisp 1-pixel horizontal or vertical line. Dashed = 2 pixels on, 2 off.
 func _line(from: Vector2, to: Vector2, color: Color, dashed: bool) -> void:
 	var length := int(from.distance_to(to))
 	if length == 0:
 		return
 	if not dashed:
-		draw_rect(Rect2(Rect2(from, Vector2.ZERO).expand(to).position, Rect2(from, Vector2.ZERO).expand(to).size + Vector2.ONE), color)
+		_pixel_rect(from, to, color)
 		return
 	var step := (to - from) / length
 	for i in range(0, length + 1, 4):
-		var a := from + step * i
-		var b := from + step * mini(i + 1, length)
-		var r := Rect2(a, Vector2.ZERO).expand(b)
-		draw_rect(Rect2(r.position, r.size + Vector2.ONE), color)
+		_pixel_rect(from + step * i, from + step * mini(i + 1, length), color)
+
+
+# Fills every pixel from `a` to `b` (both ends included).
+func _pixel_rect(a: Vector2, b: Vector2, color: Color) -> void:
+	var area := Rect2(a, Vector2.ZERO).expand(b)
+	area.size += Vector2.ONE
+	draw_rect(area, color)

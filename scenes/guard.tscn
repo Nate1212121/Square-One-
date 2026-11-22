@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/guard.gd" id="1_guard"]
+[ext_resource type="Script" uid="uid://ceh8ch4fnrv7c" path="res://scripts/enemies/guard.gd" id="1_guard"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_guard"]
 size = Vector2(12, 12)

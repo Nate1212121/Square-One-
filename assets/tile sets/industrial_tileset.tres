@@ -1,9 +1,9 @@
 [gd_resource type="TileSet" format=3 uid="uid://dxi1b7bwnrpie"]
 
-[ext_resource type="Texture2D" uid="uid://c38py7v42ogov" path="res://assets/tile sets/industrial.v2.png" id="1_tex"]
+[ext_resource type="Texture2D" uid="uid://c38py7v42ogov" path="res://assets/tile sets/industrial.v2.png" id="1_20eue"]
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_20eue"]
-texture = ExtResource("1_tex")
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6nwdo"]
+texture = ExtResource("1_20eue")
 23:0/0 = 0
 23:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 24:0/0 = 0
@@ -117,4 +117,4 @@ metadata/_yhde_id = "ec866686-8c31-444d-a60f-e5076ce2a65d"
 
 [resource]
 physics_layer_0/collision_layer = 1
-sources/0 = SubResource("TileSetAtlasSource_20eue")
+sources/0 = SubResource("TileSetAtlasSource_6nwdo")

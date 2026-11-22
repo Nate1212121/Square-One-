@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://d7sixilqeade"]
 
-[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/room.gd" id="1_room"]
+[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_room"]
 [ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/tile sets/dungeon_tileset.tres" id="2_tiles"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="3_spikes"]
 [ext_resource type="PackedScene" path="res://scenes/puzzle/piston_door.tscn" id="4_door"]
@@ -60,6 +60,7 @@ metadata/_yhde_id = "70c0a658-2301-4887-8f81-2c5bff93ed8d"
 position = Vector2(51, 187)
 text = "Welcome to Square One, A Fun tower climbing game!"
 max_width = 80.0
+solid = true
 metadata/_yhde_id = "2689ed92-c885-44b8-a866-9b642668a912"
 
 [node name="SignBlock2" parent="." unique_id=446942665 instance=ExtResource("8_4s25r")]
@@ -67,6 +68,7 @@ position = Vector2(143, 138)
 text = "A = left
 D = right
 W = Jump/Wall Jump"
+solid = true
 show_distance = 80.0
 metadata/_yhde_id = "f123cac4-e793-4ab8-9781-32fda4099ea5"
 
