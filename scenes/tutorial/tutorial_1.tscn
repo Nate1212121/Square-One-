@@ -41,7 +41,6 @@ metadata/_yhde_id = "826f03ff-0331-557a-9a43-51cfb037ef32"
 [node name="ExitHatch" parent="." unique_id=149393225 instance=ExtResource("4_door")]
 position = Vector2(320, 0)
 trigger_paths = Array[NodePath]([NodePath("../Lever"), NodePath("../PuzzleButton")])
-require_all_triggers = false
 metadata/_yhde_id = "5f5afe06-9ecc-5426-99c4-4cc663b0f223"
 
 [node name="PuzzleButton" parent="." unique_id=1229342353 instance=ExtResource("5_l1jkf")]

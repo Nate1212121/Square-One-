@@ -28,6 +28,10 @@ window/stretch/scale_mode="integer"
 
 enabled=PackedStringArray("res://addons/yhde/plugin.cfg")
 
+[gui]
+
+theme/custom="res://assets/ui/pixel_theme.tres"
+
 [input]
 
 move_right={
@@ -54,7 +58,3 @@ downward={
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
-
-[gui]
-
-theme/custom="res://assets/ui/pixel_theme.tres"

@@ -103,6 +103,7 @@ func _ready() -> void:
 	var gen := get_tree().root.find_child("LevelGenerator", true, false)
 	if gen and "tutorial_rooms" in gen:
 		calm_rooms = maxi(calm_rooms, gen.tutorial_rooms.size())   # no timer during the tutorials
+		silent_rooms = maxi(silent_rooms, gen.tutorial_rooms.size())   # and no music (however many tutorials there are)
 	_make_hud()   # the music starts after the tutorials (_update_music)
 
 
@@ -414,12 +415,19 @@ func _music_layer(bus: String) -> AudioStreamPlayer:
 	p.stream = music
 	p.bus = bus
 	p.volume_db = music_volume_db
+	# Web builds default to "sample" playback, which ignores bus effects (the pitch
+	# shift) and seeking (the layer loops), so the music came out silent. Stream
+	# playback works the same as on desktop.
+	p.playback_type = AudioServer.PLAYBACK_TYPE_STREAM
 	add_child(p)
 	return p
 
 
-## The "Music" audio bus (made once, kept across restarts), with a pitch-shift effect
-## used for going sharp without speeding up.
+## The "Music" audio bus, with a pitch-shift effect used for going sharp without
+## speeding up. It's defined in res://default_bus_layout.tres (Audio tab at the bottom
+## of the editor). Keep it there: in web builds, creating a bus or effect while the game
+## runs silences every sound effect played after it (the guards banging on the hatch).
+## The code below is only a fallback in case the bus or effect gets deleted.
 func _music_bus() -> String:
 	var i := AudioServer.get_bus_index("Music")
 	if i == -1:
