@@ -17,6 +17,8 @@ signal aim_started
 @export var dot_count := 16
 @export var dot_spacing := 0.05        # seconds of flight between dots
 @export var dot_color := Color(1, 1, 1, 0.8)
+@export var press_ring_radius := 6.0   # the ring where you pressed to start aiming (screen pixels)
+@export var press_ring_color := Color(1, 1, 1, 0.35)
 @export var charge_sound: AudioStream = preload("res://assets/sound effects/dashcharge.wav")
 
 var aiming := false
@@ -25,6 +27,8 @@ var locked_x := 0.0                 # mid-air: Dad stays at this x while aiming
 var aiming_in_air := false
 var air_momentum := Vector2.ZERO    # Dad's speed when a mid-air aim started (given back after)
 var screen_to_world := Transform2D()   # frozen when aiming starts, so zooming doesn't move the aim
+var press_point := Vector2.ZERO        # where the mouse was pressed (world space): the drag is measured from here
+var press_screen := Vector2.ZERO       # the same spot on screen (where the press ring is drawn)
 var charge_player: AudioStreamPlayer
 
 @onready var thrower: HandThrower = get_parent()
@@ -72,6 +76,8 @@ func start_aiming() -> void:
 	Engine.time_scale = slow_motion
 	aim_camera.start()
 	screen_to_world = get_viewport().get_canvas_transform().affine_inverse()
+	press_screen = get_viewport().get_mouse_position()
+	press_point = screen_to_world * press_screen
 	charge_player.play()
 	aim_started.emit()
 
@@ -96,13 +102,14 @@ func release() -> void:
 
 
 # The world point the kid is thrown toward, as the screen looked when aiming started.
-# With reverse_aim it's a slingshot: the mouse is mirrored through Dad, so pulling
-# back throws the other way (and pulling further throws harder).
+# The aim is the drag from where the mouse was pressed (not from Dad), applied to Dad,
+# so you can press anywhere. With reverse_aim it's a slingshot: pulling back throws
+# the other way (and pulling further throws harder).
 func aim_target() -> Vector2:
-	var mouse := screen_to_world * get_viewport().get_mouse_position() if aiming else get_global_mouse_position()
+	var drag := screen_to_world * get_viewport().get_mouse_position() - press_point
 	if reverse_aim:
-		return player.global_position * 2.0 - mouse
-	return mouse
+		drag = -drag
+	return player.global_position + drag
 
 
 # Mid-air: almost stop falling (and stop rising) so the throw can be aimed.
@@ -161,6 +168,7 @@ func wind_up() -> void:
 func _draw() -> void:
 	if not aiming:
 		return
+	draw_press_ring()
 	var target := aim_target()
 	var fist := thrower.pick_fist(target)
 	if fist == null:
@@ -179,6 +187,21 @@ func _draw() -> void:
 		var color := dot_color
 		color.a *= 1.0 - float(i) / (dot_count + 1)   # fade out along the arc
 		draw_rect(Rect2(to_local(point).round() - Vector2.ONE, Vector2(2, 2)), color)
+
+
+# A faint ring where you pressed, so you can see what you're dragging from.
+# It stays put on screen (like the drag does) even while the aim camera zooms and slides.
+func draw_press_ring() -> void:
+	var to_world := get_viewport().get_canvas_transform().affine_inverse()
+	var pixel := to_world.get_scale().x   # one screen pixel in world units
+	var center := to_local(to_world * press_screen)
+	draw_arc(center, press_ring_radius * pixel, 0.0, TAU, 32, press_ring_color, pixel)
+
+
+# Redraw every frame too (not just every physics tick) so the ring stays steady while the camera moves.
+func _process(_delta: float) -> void:
+	if aiming:
+		queue_redraw()
 
 
 func _exit_tree() -> void:

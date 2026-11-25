@@ -9,7 +9,7 @@ signal hand_returned
 const HAND_SCENE := preload("res://scenes/hand.tscn")
 const WORLD_LAYER := 1   # what thrown kids bump into
 
-@export var aim_strength := 6.0      # throw speed per pixel between Dad and the mouse (higher = less drag needed)
+@export var aim_strength := 6.0      # throw speed per pixel dragged from where you pressed (higher = less drag needed)
 @export var min_throw_speed := 80.0
 @export var max_throw_speed := 480.0
 @export var spin := 18.0             # so the kid tumbles through the air
