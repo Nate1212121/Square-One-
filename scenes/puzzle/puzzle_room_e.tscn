@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://dhyfijj3lk3ah"]
 
-[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/room.gd" id="1_6hnlg"]
+[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_6hnlg"]
 [ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/tile sets/dungeon_tileset.tres" id="2_v0n64"]
 [ext_resource type="PackedScene" path="res://scenes/puzzle/piston_door.tscn" id="3_fh71e"]
 [ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="4_v0n64"]

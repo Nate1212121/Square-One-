@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="1_lypyb"]
+[ext_resource type="Script" path="res://scripts/story/caption_screen.gd" id="2_caption"]
+
+[node name="CaptionScreen" type="CanvasLayer" unique_id=972731549]
+script = ExtResource("2_caption")
+
+[node name="Screen" type="Control" parent="." unique_id=893446065]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("1_lypyb")
+
+[node name="Black" type="ColorRect" parent="Screen" unique_id=1492875809]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 1)
+
+[node name="Caption" type="Label" parent="Screen" unique_id=1209458447]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1

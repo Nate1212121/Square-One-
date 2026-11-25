@@ -1,6 +1,6 @@
 [gd_scene format=4 uid="uid://p4s7g4ke8gp7"]
 
-[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/room.gd" id="1_room"]
+[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_room"]
 [ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/tile sets/dungeon_tileset.tres" id="2_tiles"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="3_spikes"]
 [ext_resource type="PackedScene" path="res://scenes/puzzle/piston_door.tscn" id="4_door"]
@@ -39,8 +39,8 @@ entrance = true
 metadata/_yhde_id = "16b8e96e-e2e8-5c3e-b62a-3df010320c2d"
 
 [node name="SignBlock" parent="." unique_id=941272423 instance=ExtResource("5_2yi1l")]
-position = Vector2(206, 78)
+position = Vector2(104, 45)
 text = "S = Ground Pound
-Try jumping immediately after ground pounding to go much higher and reach that ledge! "
-show_distance = 0.0
+Try jumping immediately after ground pounding to go much high "
+show_distance = 120.0
 metadata/_yhde_id = "78689867-3b85-4bf0-8ce2-c3382103e8e0"

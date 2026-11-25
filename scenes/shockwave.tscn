@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://ckpquspupwl5p"]
+
+[ext_resource type="Script" uid="uid://b55fq71j2bkm2" path="res://scripts/player/shockwave.gd" id="1_fafld"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_n63st"]
+size = Vector2(8, 12)
+metadata/_yhde_id = "0de95509-cf82-44d1-ab87-4bc5cdc07e63"
+
+[node name="Shockwave" type="Area2D" unique_id=2055863932]
+collision_layer = 0
+collision_mask = 4
+script = ExtResource("1_fafld")
+metadata/_yhde_id = "4b4504c8-5929-57ad-bec0-01d9e46fb8e6"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1481148513]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_n63st")
+metadata/_yhde_id = "f36088ee-6cb2-4894-b254-8ba82df5fb20"
+
+[node name="Polygon2D" type="Polygon2D" parent="." unique_id=1035260162]
+color = Color(0.9990273, 0.842931, 0.7284438, 1)
+offset = Vector2(0, -6)
+polygon = PackedVector2Array(4, 6, 4, -6, -4, -6, -4, 6)
+metadata/_yhde_id = "b514a7bd-8cab-45ee-b83b-4c06709d2b0f"

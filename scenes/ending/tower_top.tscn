@@ -1,9 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/room.gd" id="1_room"]
-[ext_resource type="TileSet" path="res://assets/tile sets/dungeon_tileset.tres" id="2_tiles"]
+[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_room"]
+[ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/tile sets/dungeon_tileset.tres" id="2_tiles"]
 [ext_resource type="PackedScene" path="res://scenes/puzzle/piston_door.tscn" id="3_door"]
-[ext_resource type="Script" path="res://scripts/story/ending.gd" id="4_ending"]
+[ext_resource type="Script" uid="uid://bq2fwccieljjs" path="res://scripts/story/ending.gd" id="4_ending"]
 
 [node name="TowerTop" type="Node2D"]
 script = ExtResource("1_room")

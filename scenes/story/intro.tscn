@@ -1,6 +1,66 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=4]
 
+[ext_resource type="TileSet" path="res://assets/tile sets/dungeon_tileset.tres" id="1_0ojwk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/door_slab.png" id="2_xgg6n"]
+[ext_resource type="Texture2D" path="res://assets/sprites/slime_body.png" id="3_e7b0n"]
+[ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="4_re42a"]
 [ext_resource type="Script" path="res://scripts/story/intro.gd" id="1_intro"]
 
-[node name="Intro" type="Node2D"]
+[node name="Intro" type="Node2D" unique_id=550380811]
 script = ExtResource("1_intro")
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=1661835298]
+position = Vector2(0, -30)
+zoom = Vector2(2, 2)
+
+[node name="Background" type="ColorRect" parent="." unique_id=1322703364]
+z_index = -10
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+color = Color(0.09, 0.086, 0.15, 1)
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=1023669610]
+tile_map_data = PackedByteArray("AAD4/wAAAAACAAEAAAD4/wEAAAACAAIAAAD5/wAAAAACAAEAAAD5/wEAAAACAAIAAAD6/wAAAAACAAEAAAD6/wEAAAACAAIAAAD7/wAAAAACAAEAAAD7/wEAAAACAAIAAAD8/wAAAAACAAEAAAD8/wEAAAACAAIAAAD9/wAAAAACAAEAAAD9/wEAAAACAAIAAAD+/wAAAAACAAEAAAD+/wEAAAACAAIAAAD//wAAAAACAAEAAAD//wEAAAACAAIAAAAAAAAAAAACAAEAAAAAAAEAAAACAAIAAAABAAAAAAACAAEAAAABAAEAAAACAAIAAAACAAAAAAACAAEAAAACAAEAAAACAAIAAAAFAAAAAAACAAEAAAAFAAEAAAACAAIAAAAGAAAAAAACAAEAAAAGAAEAAAACAAIAAAAHAAAAAAACAAEAAAAHAAEAAAACAAIAAAA=")
+tile_set = ExtResource("1_0ojwk")
+
+[node name="HatchSlab" type="Sprite2D" parent="." unique_id=554033446]
+z_index = -1
+texture_repeat = 2
+position = Vector2(110, 8)
+texture = ExtResource("2_xgg6n")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 16)
+
+[node name="Guards" type="Node2D" parent="." unique_id=837154689]
+
+[node name="Square" type="Sprite2D" parent="." unique_id=1409250080]
+modulate = Color(0.45, 0.86, 0.33, 1)
+position = Vector2(0, -6)
+texture = ExtResource("3_e7b0n")
+
+[node name="Overlay" type="CanvasLayer" parent="." unique_id=2038565471]
+
+[node name="Screen" type="Control" parent="Overlay" unique_id=1710743442]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("4_re42a")
+
+[node name="Caption" type="Label" parent="Overlay/Screen" unique_id=1293411001]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 14.0
+offset_right = 390.0
+offset_bottom = 58.0
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Black" type="ColorRect" parent="Overlay/Screen" unique_id=1903988122]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)

@@ -1,16 +1,14 @@
+class_name GameSettings
 extends RefCounted
-## The player's settings from the title screen's Settings menu, saved in
-## user://settings.cfg so they're remembered next time.
-##
-## Use it with:  const GameSettings := preload("res://scripts/ui/game_settings.gd")
+# The player's settings from the title screen (volume, fullscreen, floors), saved in
+# user://settings.cfg so they're remembered next time. Everything here is static.
 
 const PATH := "user://settings.cfg"
-
-static var volume := 1.0           # 0 = silent, 1 = full (the Master bus)
-static var fullscreen := true      # the project starts fullscreen
 const MIN_FLOORS := 5
 const MAX_FLOORS := 30
 
+static var volume := 1.0           # 0 = silent, 1 = full (the Master bus)
+static var fullscreen := true      # the project starts fullscreen
 static var floors := 10            # rooms before the top of the tower (LevelGenerator.tower_height)
 static var floors_chosen := false  # the player picked a number (otherwise the generator keeps its own)
 static var _loaded := false
@@ -44,8 +42,14 @@ static func apply_volume() -> void:
 
 
 static func apply_fullscreen() -> void:
-	var on := DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+	var on := is_fullscreen()
 	if fullscreen and not on:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	elif not fullscreen and on:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+# Is the window fullscreen right now?
+static func is_fullscreen() -> bool:
+	var mode := DisplayServer.window_get_mode()
+	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN

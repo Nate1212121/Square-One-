@@ -1,0 +1,101 @@
+class_name CutsceneTools
+extends RefCounted
+# Small helpers the story scenes share: one-shot sounds, camera shake, guard puppets,
+# hatch debris and finding rooms and hatches. Use them as CutsceneTools.play_sound(self, ...).
+
+const GUARD_SCENE := preload("res://scenes/guard.tscn")
+const SLAB := preload("res://assets/sprites/door_slab.png")
+
+
+# Plays a sound once (as a child of `parent`) and frees the player when it's done.
+static func play_sound(parent: Node, stream: AudioStream, pitch: float, volume_db := 0.0) -> void:
+	if stream == null:
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	player.pitch_scale = pitch
+	player.volume_db = volume_db
+	parent.add_child(player)
+	player.play()
+	player.finished.connect(player.queue_free)
+
+
+# Shakes the current camera a little (bigger amount = harder shake).
+static func shake_camera(any_node: Node, amount: float) -> void:
+	var cam := any_node.get_viewport().get_camera_2d()
+	if cam == null:
+		return
+	var tween := cam.create_tween()
+	for i in 4:
+		var a := amount * (1.0 - i / 4.0)
+		tween.tween_property(cam, "offset", Vector2(randf_range(-a, a), randf_range(-a, a)), 0.03)
+	tween.tween_property(cam, "offset", Vector2.ZERO, 0.04)
+
+
+# A copy of a guard's look (the "Visual" child of scenes/guard.tscn) with no brain:
+# a puppet for cutscenes.
+static func guard_puppet() -> Node2D:
+	var guard := GUARD_SCENE.instantiate()
+	var look: Node2D = guard.get_node("Visual").duplicate()
+	guard.free()
+	return look
+
+
+# Throws 14 bits of a broken hatch up from `at` (in `parent`'s coordinates).
+static func throw_debris(parent: Node2D, at: Vector2, spread: float, z: int) -> void:
+	for i in 14:
+		var piece := Sprite2D.new()
+		piece.texture = SLAB
+		piece.region_enabled = true
+		piece.region_rect = Rect2(randi_range(0, 10), randi_range(0, 10), randi_range(3, 6), randi_range(3, 5))
+		piece.z_index = z
+		parent.add_child(piece)
+		var start := at + Vector2(randf_range(-spread, spread), randf_range(-2, 4))
+		var velocity := Vector2(randf_range(-110, 110), randf_range(-260, -120))
+		var spin := randf_range(-12, 12)
+		var tween := piece.create_tween()
+		tween.tween_method(CutsceneTools._move_debris.bind(piece, start, velocity, spin), 0.0, 1.4, 1.4)
+		tween.tween_callback(piece.queue_free)
+
+
+# One debris piece at time t: flying out and falling under gravity, spinning.
+static func _move_debris(t: float, piece: Sprite2D, start: Vector2, velocity: Vector2, spin: float) -> void:
+	piece.position = start + velocity * t + Vector2(0, 450) * t * t
+	piece.rotation = spin * t
+
+
+# The room (from the "rooms" group) that has this point in it, or null.
+static func room_at(tree: SceneTree, point: Vector2) -> Node2D:
+	for room in tree.get_nodes_in_group("rooms"):
+		if room.get_world_rect().has_point(point):
+			return room
+	return null
+
+
+# The x of the middle of a room's floor opening (its EntranceHatch or Entrance marker).
+static func hatch_x(room: Node2D) -> float:
+	var hatch := room.get_node_or_null("EntranceHatch") as Node2D
+	if hatch:
+		var tiles = hatch.get("size_tiles")
+		if tiles == null:
+			tiles = 3
+		return hatch.global_position.x + tiles * 8.0
+	var marker := room.get_node_or_null("Entrance") as Node2D
+	if marker:
+		return marker.global_position.x
+	return room.get_world_rect().get_center().x
+
+
+# The hatches between a room and the room below it: this room's EntranceHatch and
+# the lower room's ExitHatch.
+static func hatches_under(room: Node2D) -> Array[Node2D]:
+	var found: Array[Node2D] = []
+	var hatch := room.get_node_or_null("EntranceHatch") as Node2D
+	if hatch:
+		found.append(hatch)
+	var below := room_at(room.get_tree(), Vector2(hatch_x(room), room.get_world_rect().end.y + 8.0))
+	if below:
+		var exit := below.get_node_or_null("ExitHatch") as Node2D
+		if exit:
+			found.append(exit)
+	return found
