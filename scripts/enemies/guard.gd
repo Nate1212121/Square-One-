@@ -148,8 +148,7 @@ func _physics_process(delta: float) -> void:
 func _find_player() -> void:
 	player = get_tree().root.find_child("Player", true, false) as CharacterBody2D
 	if player:
-		# The player is on the same physics layer as walls; don't let our bodies
-		# push each other (touching is handled by _check_contact).
+		# Don't let our bodies push each other (touching is handled by _check_contact).
 		add_collision_exception_with(player)
 
 
@@ -360,7 +359,7 @@ func _flash_then_fade(piece: Node2D, look: Polygon2D) -> void:
 
 # Slow the game almost to a stop for a split second, so the hit lands hard.
 func _hit_stop() -> void:
-	Engine.time_scale = 0.05
+	Engine.time_scale = 0
 	# Real-time timer that sets Engine.time_scale back to 1 directly, so the game
 	# speeds up again even if this guard is freed in the meantime.
 	var timer := get_tree().create_timer(HIT_STOP_TIME, true, false, true)

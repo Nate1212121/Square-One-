@@ -1,7 +1,7 @@
 [gd_resource type="TileSet" format=3 uid="uid://dikurw2hkmen4"]
 
 [ext_resource type="Texture2D" uid="uid://lbabff6tnnyp" path="res://assets/tile sets/Dungeon Tile Set.png" id="1_xeojp"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/debug_tiles.png" id="2_debug"]
+[ext_resource type="Texture2D" uid="uid://dull0bi70u86c" path="res://assets/tile sets/debug_tiles.png" id="2_debug"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dng"]
 texture = ExtResource("1_xeojp")
@@ -203,7 +203,7 @@ texture = ExtResource("1_xeojp")
 12:10/0 = 0
 12:10/0/texture_origin = Vector2i(0, -8)
 13:7/0 = 0
-metadata/_yhde_id = "beba6cf3-89a5-4b10-b9c5-22641def17f5"
+metadata/_yhde_id = "779efc3b-b3c5-4362-a331-5b9e15b0021f"
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_debug"]
 resource_name = "Debug"
@@ -216,11 +216,20 @@ texture = ExtResource("2_debug")
 2:0/0 = 0
 2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 2:0/0/custom_data_2 = true
+3:0/0 = 0
+3:0/0/physics_layer_2/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+4:0/0 = 0
+4:0/0/physics_layer_3/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+metadata/_yhde_id = "4a5fe9df-c06e-4856-bd30-df35837413de"
 
 [resource]
 physics_layer_0/collision_layer = 1
-physics_layer_1/collision_layer = 2
+physics_layer_1/collision_layer = 64
 physics_layer_1/collision_mask = 0
+physics_layer_2/collision_layer = 32
+physics_layer_2/collision_mask = 0
+physics_layer_3/collision_layer = 16
+physics_layer_3/collision_mask = 0
 custom_data_layer_0/name = "hazard"
 custom_data_layer_0/type = 1
 custom_data_layer_1/name = "ladder"

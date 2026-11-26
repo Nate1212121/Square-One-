@@ -7,7 +7,7 @@ signal hand_thrown
 signal hand_returned
 
 const HAND_SCENE := preload("res://scenes/hand.tscn")
-const WORLD_LAYER := 1   # what thrown kids bump into
+const WORLD_LAYER := 1 | 16   # what thrown kids bump into: World + HandBlocker
 
 @export var aim_strength := 6.0      # throw speed per pixel dragged from where you pressed (higher = less drag needed)
 @export var min_throw_speed := 80.0

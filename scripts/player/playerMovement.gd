@@ -46,6 +46,7 @@ signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" t
 
 @export_group("Breakable Blocks")
 @export var break_min_fall := 48.0  # pound from at least this high (pixels) to smash "breakable" tiles (48 = 3 tiles)
+@export var break_hit_stop_time := 0.1   # freeze-frame when blocks smash (seconds, real time)
 
 @export_group("Wall Slide & Jump")
 @export var wall_slide_gravity_scale := 0.1  # gravity while sliding (0.3 = 30% of normal)
@@ -63,6 +64,7 @@ signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" t
 @export var landing_boost_max := 100.0      # extra running speed from the biggest fall
 @export var landing_boost_min_fall := 16.0  # falls shorter than this (pixels) give no boost
 @export var landing_boost_max_fall := 136.0 # falls this tall or taller give the full boost
+
 
 var is_ground_pounding := false
 var pound_jump_timer := 0.0      # jump while > 0 for a super jump (slime blocks use this too)
@@ -296,6 +298,12 @@ func _start_ground_pound() -> void:
 	velocity = Vector2(0.0, ground_pound_speed)
 	ground_pound_started.emit()
 
+# Slow the game almost to a stop for a split second, so the smash lands hard.
+func _hit_stop(duration: float) -> void:
+	Engine.time_scale = 0
+	# ignore_time_scale = true, so the timer runs in real time even while the game is slowed
+	var timer := get_tree().create_timer(duration, true, false, true)
+	timer.timeout.connect(Engine.set.bind("time_scale", 1.0))
 
 # Pounding onto "breakable" tiles from high enough smashes them and you keep diving.
 # The pound always falls at ground_pound_speed, so "hard enough" is measured by fall height.
@@ -322,8 +330,10 @@ func _smash_breakable_floor() -> bool:
 				block_smashed.emit(layer.to_global(layer.map_to_local(cell)))
 				smashed = true
 
+
 	if smashed:
 		velocity = Vector2(0.0, ground_pound_speed)   # move_and_slide zeroed it; keep falling
+		_hit_stop(break_hit_stop_time)
 	return smashed
 
 

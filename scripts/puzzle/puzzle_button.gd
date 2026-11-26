@@ -15,7 +15,7 @@ var _bodies := {}   # things resting on the button right now
 
 func _ready() -> void:
 	collision_layer = 0
-	collision_mask = 1 | 4   # layer 1: player, layer 3: thrown babies
+	collision_mask = 2 | 4   # Player + Hand (thrown babies)
 	plate.color = color
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)

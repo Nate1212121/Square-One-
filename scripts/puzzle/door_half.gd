@@ -15,7 +15,7 @@ var open_position: Vector2
 # vertical: the door is in a wall, so the halves slide up and down.
 func setup(size: Vector2, index: int, vertical: bool) -> void:
 	sync_to_physics = false   # the collision moves exactly with the picture
-	collision_layer = 1       # solid for the player and the babies
+	collision_layer = 1       # World: solid for the player and the babies
 	collision_mask = 0
 	_place(size, index, vertical)
 	_add_collision(size)

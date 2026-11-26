@@ -8,7 +8,7 @@ metadata/_yhde_id = "0de95509-cf82-44d1-ab87-4bc5cdc07e63"
 
 [node name="Shockwave" type="Area2D" unique_id=2055863932]
 collision_layer = 0
-collision_mask = 4
+collision_mask = 8
 script = ExtResource("1_fafld")
 metadata/_yhde_id = "4b4504c8-5929-57ad-bec0-01d9e46fb8e6"
 
