@@ -100,21 +100,6 @@ value = 1.0
 layout_mode = 2
 text = "fullscreen"
 
-[node name="Floors" type="HBoxContainer" parent="SettingsPanel/Rows"]
-layout_mode = 2
-
-[node name="Label" type="Label" parent="SettingsPanel/Rows/Floors"]
-custom_minimum_size = Vector2(110, 0)
-layout_mode = 2
-text = "floors"
-
-[node name="Count" type="SpinBox" parent="SettingsPanel/Rows/Floors"]
-layout_mode = 2
-size_flags_horizontal = 3
-min_value = 5.0
-max_value = 30.0
-value = 10.0
-
 [node name="Back" type="Button" parent="SettingsPanel/Rows"]
 layout_mode = 2
 size_flags_horizontal = 4
