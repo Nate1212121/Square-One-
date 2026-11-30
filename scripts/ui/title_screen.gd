@@ -1,7 +1,7 @@
 class_name TitleScreen
 extends Control
 # Home screen: the title, the square slime bouncing, guards peeking up from the bottom,
-# and Play / Settings / Quit. Settings (volume, fullscreen, floors) are saved by GameSettings.
+# and Play / Settings / Quit. Settings (volume, fullscreen) are saved by GameSettings.
 
 const FIRST_SCENE := "res://scenes/story/intro.tscn"
 
@@ -14,7 +14,6 @@ const FIRST_SCENE := "res://scenes/story/intro.tscn"
 @onready var settings_panel: Control = $SettingsPanel
 @onready var volume_slider: HSlider = $SettingsPanel/Rows/Volume/Slider
 @onready var fullscreen_box: CheckBox = $SettingsPanel/Rows/Fullscreen
-@onready var floors_box: SpinBox = $SettingsPanel/Rows/Floors/Count
 @onready var back_button: Button = $SettingsPanel/Rows/Back
 
 
@@ -30,7 +29,6 @@ func _ready() -> void:
 	back_button.pressed.connect(_close_settings)
 	volume_slider.value_changed.connect(_on_volume_changed)
 	fullscreen_box.toggled.connect(_on_fullscreen_toggled)
-	floors_box.value_changed.connect(_on_floors_changed)
 	if OS.has_feature("web"):
 		quit_button.hide()   # nothing to quit to in a browser
 
@@ -57,15 +55,9 @@ func _on_fullscreen_toggled(on: bool) -> void:
 	GameSettings.apply_fullscreen()
 
 
-func _on_floors_changed(value: float) -> void:
-	GameSettings.floors = int(value)
-	GameSettings.floors_chosen = true
-
-
 func _open_settings() -> void:
 	volume_slider.set_value_no_signal(GameSettings.volume)
 	fullscreen_box.set_pressed_no_signal(GameSettings.is_fullscreen())
-	floors_box.set_value_no_signal(GameSettings.floors)
 	buttons.hide()
 	title_text.hide()
 	slime.hide()

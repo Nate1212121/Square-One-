@@ -35,7 +35,7 @@ func _ready() -> void:
 
 	var generator := get_tree().root.find_child("LevelGenerator", true, false)
 	if generator:
-		generator.room_entered.connect(_on_new_floor)
+		generator.floor_entered.connect(_on_new_floor)
 
 
 func _physics_process(_delta: float) -> void:
@@ -173,5 +173,5 @@ func _on_hand_came_home(hand: Hand) -> void:
 	hand_returned.emit()
 
 
-func _on_new_floor(_index: int, _room: Node2D) -> void:
-	recall_all()   # the floor below gets deleted soon, so the kids come along
+func _on_new_floor(_floor: int) -> void:
+	recall_all()   # the floor below gets deleted soon, so the kids come along (not on side rooms: they stay)

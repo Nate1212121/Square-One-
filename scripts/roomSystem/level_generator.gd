@@ -1,32 +1,43 @@
 class_name LevelGenerator
 extends Node2D
-# Builds the tower one room at a time: tutorials first, then combat and puzzle rooms
-# taking turns, stacked so each room's entrance sits right above the last room's exit.
+# Builds the tower in a fixed order: the floors list below, bottom to top, then the final
+# room on the roof. Nothing is random: every game climbs the same tower.
+#
+# A floor is one room or several rooms side by side:
+#  - You come up into a floor through its first room's floor hatch (EntranceHatch, or an
+#    "Entrance" marker), which sits right above the exit of the floor below.
+#  - Rooms on the same floor join through side doors: a room's "ExitDoor" (a PistonDoor with
+#    Vertical on, or a Marker2D) leads to the next room's "EntranceDoor" on its other side.
+#    The next room is placed flush against that side, with the two doorway floors level.
+#  - You leave a floor through its last room's ceiling hatch (ExitHatch, or an "Exit" marker).
 
-const RoomScenes := preload("res://scripts/roomSystem/room_scenes.gd")
 const ExitLift := preload("res://scripts/roomSystem/exit_lift.gd")
 const TILE := 16.0
 
-signal room_entered(index: int, room: Node2D)
+signal room_entered(index: int, room: Node2D)   # every new room, side rooms included
+signal floor_entered(floor: int)                # once per floor, when you come up into it
 
-@export var tutorial_folders := PackedStringArray(["res://scenes/obsoleteLevels/tutorial"])   # played first, in file-name order
-@export var combat_folders := PackedStringArray(["res://scenes/obsoleteLevels/combat"])
-@export var puzzle_folders := PackedStringArray(["res://scenes/obsoleteLevels/puzzle"])
-@export var start_with_combat := true
-@export var first_room: PackedScene                # start here when there are no tutorials (empty = random)
-@export var level_seed := 0                        # 0 = different rooms every game
-@export var final_room: PackedScene = preload("res://scenes/obsoleteLevels/ending/tower_top.tscn")
-@export var tower_height := 10                     # rooms below the top, tutorials included; 0 = endless
+# The tower, bottom to top. Each line is one floor: its rooms in the order you walk through them.
+# One room = an ordinary floor. Several rooms = a floor joined by side doors, e.g.
+#	["res://scenes/obsoleteLevels/combat/combat_1.tscn", "res://scenes/obsoleteLevels/puzzle/puzzle_room_a.tscn"],
+@export var floors: Array[PackedStringArray] = [
+	["res://scenes/obsoleteLevels/tutorial/tutorial_1.tscn"],
+	["res://scenes/obsoleteLevels/tutorial/tutorial_2.tscn"],
+	["res://scenes/obsoleteLevels/combat/combat_1.tscn"],
+	["res://scenes/obsoleteLevels/puzzle/puzzle_room_a.tscn"],
+	["res://scenes/obsoleteLevels/puzzle/puzzle_room_b.tscn"],
+	["res://scenes/obsoleteLevels/puzzle/puzzle_room_c.tscn"],
+	["res://scenes/obsoleteLevels/puzzle/puzzle_room_e.tscn"],
+	["res://scenes/obsoleteLevels/puzzle/puzzle_room_d.tscn"],
+]
+@export var final_room: PackedScene = preload("res://scenes/obsoleteLevels/ending/tower_top.tscn")   # on the roof, after the last floor
 
-var tutorial_rooms: Array[PackedScene] = []
-var combat_pool: Array[PackedScene] = []
-var puzzle_pool: Array[PackedScene] = []
-var pool: Array[PackedScene] = []   # combat_pool + puzzle_pool
-var rooms := {}                     # index -> room node (only the few that exist right now)
-var current := -1                   # index of the room the player is in
-var last_scene: PackedScene         # the last room made
-var last_of_kind := {}              # true (combat) / false (puzzle) -> last room picked of that kind
-var rng := RandomNumberGenerator.new()
+# Every room of the tower in walking order, roof last. Each one is
+# {floor, room (its place on the floor), scene, join ("start", "up" or "side": how you get in)}.
+var slots: Array[Dictionary] = []
+var tutorial_rooms: Array[PackedScene] = []  # the rooms at the bottom that come from scenes/tutorial (calm, no countdown)
+var rooms := {}                     # slot index -> room node (only the few that exist right now)
+var current := -1                   # slot index of the furthest room the player has reached
 var player: Node2D
 var exit_lift: ExitLift
 
@@ -37,26 +48,20 @@ func _ready() -> void:
 	exit_lift.name = "ExitLift"
 	add_child(exit_lift)
 
-	GameSettings.load_settings()
-	if GameSettings.floors_chosen:
-		tower_height = GameSettings.floors   # picked on the title screen
-	if level_seed != 0:
-		rng.seed = level_seed
-	else:
-		rng.randomize()
-	_build_pool()
-	if pool.is_empty() and tutorial_rooms.is_empty() and first_room == null:
-		push_error("LevelGenerator: no room scenes found (check Combat Folders / Puzzle Folders).")
+	_build_slots()
+	if slots.is_empty():
+		push_error("LevelGenerator: the floors list is empty.")
 		return
 
 	player = get_tree().root.find_child("Player", true, false) as Node2D
 	exit_lift.player = player
-	var start := _spawn(0, _scene_for(0))
+	var start := _spawn(0)
 	start.global_position = Vector2.ZERO
 	_spawn_next(0)
 	current = 0
 	_show_lift_the_exit(0)
 	_move_player_to_start(start)
+	floor_entered.emit(0)
 
 
 func _physics_process(_delta: float) -> void:
@@ -67,6 +72,24 @@ func _physics_process(_delta: float) -> void:
 		_enter(index)
 
 
+# How many floors there are below the roof.
+func floor_count() -> int:
+	return floors.size()
+
+
+# Which floor slot `index` is on (the roof is floor_count()).
+func floor_of(index: int) -> int:
+	return slots[index].floor
+
+
+func is_tutorial(index: int) -> bool:
+	return index < tutorial_rooms.size()
+
+
+func is_top(index: int) -> bool:
+	return index >= 0 and index < slots.size() and slots[index].floor >= floors.size()
+
+
 func _move_player_to_start(room: Node2D) -> void:
 	var spawn := room.get_node_or_null("PlayerStart") as Node2D
 	if player and spawn:
@@ -75,31 +98,38 @@ func _move_player_to_start(room: Node2D) -> void:
 			player.velocity = Vector2.ZERO
 
 
-# The player just climbed up into room `index`.
+# The player just reached room `index` (climbed up into it, or walked in through a side door).
 func _enter(index: int) -> void:
+	var new_floor: bool = slots[index].floor != slots[current].floor
 	current = index
 	if rooms.has(index):
 		_set_awake(rooms[index], true)
-	exit_lift.carry_into(rooms.get(index))   # in case they got up here without the lift
+	if slots[index].join == "up":
+		exit_lift.carry_into(rooms.get(index))   # in case they got up here without the lift
 	_spawn_next(index)
 	_delete_rooms_below(index)
 	_show_lift_the_exit(index)
 	room_entered.emit(index, rooms[index])
+	if new_floor:
+		floor_entered.emit(slots[index].floor)
 
 
+# Rooms on lower floors go, except the one right under where the player came up.
+# Every room on the current floor stays, so the player can walk back through them.
 func _delete_rooms_below(index: int) -> void:
+	var here: int = slots[index].floor
 	for i in rooms.keys():
-		if i <= index - 2:
+		if i <= index - 2 and slots[i].floor < here:
 			rooms[i].queue_free()
 			rooms.erase(i)
 
 
-# Tell the lift where this room's exit is and which room is above it.
+# Tell the lift where the exit up is, if this room has the way up to the next floor.
 func _show_lift_the_exit(index: int) -> void:
-	if rooms.has(index + 1):
+	if rooms.has(index + 1) and slots[index + 1].join == "up":
 		exit_lift.watch_exit(_exit_point(rooms[index]), rooms[index + 1])
 	else:
-		exit_lift.watch_exit(Vector2.ZERO, null)   # the top: nothing to climb into
+		exit_lift.watch_exit(Vector2.ZERO, null)   # a side door, or the roof: no lift
 
 
 func _room_index_at(point: Vector2) -> int:
@@ -112,29 +142,68 @@ func _room_index_at(point: Vector2) -> int:
 
 # --- Making and placing rooms ---
 
-# Make room index+1 on top of room `index`, if it isn't there yet.
+# Make room index+1 next to room `index` (beside it, or on top of it), if it isn't there yet.
 func _spawn_next(index: int) -> void:
-	if rooms.has(index + 1) or not rooms.has(index):
+	if rooms.has(index + 1) or not rooms.has(index) or index + 1 >= slots.size():
 		return
-	if _is_top(index):
-		return
-	var below: Node2D = rooms[index]
-	var room := _spawn(index + 1, _scene_for(index + 1))
-	_set_awake(room, false)   # its guards and turrets wait until the player climbs in
-	# Its bottom edge sits on the top edge of the room below, with the openings lined up.
+	var prev: Node2D = rooms[index]
+	var room := _spawn(index + 1)
+	_set_awake(room, false)   # its guards and turrets wait until the player gets there
+	if slots[index + 1].join == "side":
+		_place_beside(prev, room)
+	else:
+		_place_above(prev, room)
+
+
+func _spawn(index: int) -> Node2D:
+	var room := (slots[index].scene as PackedScene).instantiate() as Node2D
+	room.name = "Room%d" % index
+	add_child(room)
+	rooms[index] = room
+	return room
+
+
+# Its bottom edge sits on the top edge of the room below, with the hatches lined up.
+func _place_above(below: Node2D, room: Node2D) -> void:
 	var exit_point := _exit_point(below)
 	var entrance_offset := _entrance_point(room) - room.global_position
 	var height: float = room.get_world_rect().size.y
 	room.global_position = Vector2(exit_point.x - entrance_offset.x, below.get_world_rect().position.y - height)
 
 
-func _spawn(index: int, scene: PackedScene) -> Node2D:
-	var room := scene.instantiate() as Node2D
-	room.name = "Room%d" % index
-	add_child(room)
-	rooms[index] = room
-	last_scene = scene
-	return room
+# Flush against the side of `prev` that has its ExitDoor, with the two doorway floors level.
+func _place_beside(prev: Node2D, room: Node2D) -> void:
+	var prev_rect: Rect2 = prev.get_world_rect()
+	var size: Vector2 = room.get_world_rect().size
+	var exit_door = _door_floor(prev, "ExitDoor")
+	var entrance_door = _door_floor(room, "EntranceDoor")
+	var right := true
+	if exit_door == null:
+		push_warning("LevelGenerator: %s has no ExitDoor; putting the next room on its right." % prev.scene_file_path)
+	else:
+		right = exit_door.x >= prev_rect.get_center().x
+	if entrance_door == null:
+		push_warning("LevelGenerator: %s has no EntranceDoor; lining up the bottoms of the rooms." % room.scene_file_path)
+	else:
+		var entrance_on_left: bool = entrance_door.x - room.global_position.x < size.x / 2.0
+		if entrance_on_left != right:
+			push_warning("LevelGenerator: %s's EntranceDoor is on the wrong side (it needs to face %s's ExitDoor)." % [room.scene_file_path, prev.scene_file_path])
+	var x := prev_rect.end.x if right else prev_rect.position.x - size.x
+	var y := prev_rect.end.y - size.y
+	if exit_door != null and entrance_door != null:
+		y = exit_door.y - (entrance_door.y - room.global_position.y)
+	room.global_position = Vector2(x, y)
+
+
+# Where a side door's doorway floor is, in world space (null if the room has no such door).
+# A PistonDoor sits at the top-left of its gap; a marker sits on the doorway floor.
+func _door_floor(room: Node2D, door_name: String):
+	var door := room.get_node_or_null(door_name) as Node2D
+	if door == null:
+		return null
+	if door.get("size_tiles") != null:
+		return door.global_position + Vector2(TILE / 2.0, door.get("size_tiles") * TILE)
+	return door.global_position
 
 
 # Middle of the room's floor opening, in world space.
@@ -163,7 +232,7 @@ func _opening_x(room: Node2D, hatch_name: String, marker_name: String) -> float:
 
 
 # Guards and turrets in rooms the player hasn't reached yet are frozen,
-# so they don't wander to the hatch or shoot down through it.
+# so they don't wander to a door or shoot through it.
 func _set_awake(room: Node2D, awake: bool) -> void:
 	for node in room.get_children():
 		if node is Guard or node is Turret:
@@ -173,81 +242,25 @@ func _set_awake(room: Node2D, awake: bool) -> void:
 				node.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-# --- Choosing rooms ---
+# --- The floors list ---
 
-# Which room scene goes at spot `index`.
-func _scene_for(index: int) -> PackedScene:
-	if _is_top(index):
-		return final_room
-	if index < tutorial_rooms.size():
-		return tutorial_rooms[index]
-	if index == 0 and first_room:
-		return first_room
-	return _pick(index)
-
-
-func _is_top(index: int) -> bool:
-	return final_room != null and tower_height > 0 and index >= tower_height
-
-
-func is_tutorial(index: int) -> bool:
-	return index < tutorial_rooms.size()
-
-
-# After the tutorials, rooms take turns: combat, puzzle, combat... (or puzzle first).
-func is_combat(index: int) -> bool:
-	return ((index - tutorial_rooms.size()) % 2 == 0) == start_with_combat
-
-
-# A random room of the right kind, not the same as the last one (when there's a choice).
-func _pick(index: int) -> PackedScene:
-	var combat := is_combat(index)
-	var from := _rooms_of_kind(combat)
-	var avoid = last_of_kind.get(combat, last_scene)
-	var choices: Array[PackedScene] = []
-	for scene in from:
-		if scene != avoid and scene != last_scene:
-			choices.append(scene)
-	if choices.is_empty():
-		choices = from
-	var picked: PackedScene = choices[rng.randi_range(0, choices.size() - 1)]
-	last_of_kind[combat] = picked
-	return picked
-
-
-# The combat or puzzle rooms; if there are none of that kind, the other kind.
-func _rooms_of_kind(combat: bool) -> Array[PackedScene]:
-	var wanted := puzzle_pool
-	var other := combat_pool
-	if combat:
-		wanted = combat_pool
-		other = puzzle_pool
-	if wanted.is_empty():
-		return other
-	return wanted
-
-
-func _build_pool() -> void:
-	tutorial_rooms = RoomScenes.load_rooms(tutorial_folders)
-	tutorial_rooms.sort_custom(_file_name_before)
-	combat_pool = RoomScenes.load_rooms(combat_folders)
-	puzzle_pool = RoomScenes.load_rooms(puzzle_folders)
-	# A "puzzle" room with guards or turrets in it counts as combat, so the turns still alternate.
-	for scene in puzzle_pool.duplicate():
-		if _has_enemies(scene):
-			puzzle_pool.erase(scene)
-			if not combat_pool.has(scene):
-				combat_pool.append(scene)
-	if combat_pool.is_empty():
-		push_warning("LevelGenerator: no combat rooms yet (Combat Folders): using puzzle rooms in their place.")
-	if puzzle_pool.is_empty():
-		push_warning("LevelGenerator: no puzzle rooms yet (Puzzle Folders): using combat rooms in their place.")
-	pool = combat_pool + puzzle_pool
-
-
-func _file_name_before(a: PackedScene, b: PackedScene) -> bool:
-	return a.resource_path.naturalnocasecmp_to(b.resource_path) < 0
-
-
-func _has_enemies(scene: PackedScene) -> bool:
-	return RoomScenes.has_enemies(scene)
+func _build_slots() -> void:
+	slots.clear()
+	for f in floors.size():
+		var on_floor := 0
+		for path in floors[f]:
+			var scene := load(path) as PackedScene
+			if scene == null:
+				push_warning("LevelGenerator: can't load room %s; skipping it." % path)
+				continue
+			var join := "side" if on_floor > 0 else ("up" if not slots.is_empty() else "start")
+			slots.append({floor = f, room = on_floor, scene = scene, join = join})
+			on_floor += 1
+	if final_room:
+		slots.append({floor = floors.size(), room = 0, scene = final_room, join = "up" if not slots.is_empty() else "start"})
+	# The calm rooms at the bottom: every room in a row from scenes/tutorial.
+	tutorial_rooms.clear()
+	for slot in slots:
+		if not (slot.scene as PackedScene).resource_path.contains("/tutorial/"):
+			break
+		tutorial_rooms.append(slot.scene)
