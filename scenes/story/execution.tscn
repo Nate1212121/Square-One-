@@ -1,8 +1,8 @@
 [gd_scene format=4]
 
-[ext_resource type="TileSet" path="res://assets/tile sets/dungeon_tileset.tres" id="1_73wrq"]
-[ext_resource type="Texture2D" path="res://assets/sprites/slime_body.png" id="2_psjj5"]
-[ext_resource type="Texture2D" path="res://assets/sprites/slime_baby.png" id="3_bft2h"]
+[ext_resource type="TileSet" path="res://assets/TEMP/tile sets/dungeon_tileset.tres" id="1_73wrq"]
+[ext_resource type="Texture2D" path="res://assets/TEMP/sprites/slime_body.png" id="2_psjj5"]
+[ext_resource type="Texture2D" path="res://assets/TEMP/sprites/slime_baby.png" id="3_bft2h"]
 [ext_resource type="Script" path="res://scripts/story/execution.gd" id="1_execution"]
 [ext_resource type="PackedScene" path="res://scenes/story/caption_screen.tscn" id="5_caption"]
 

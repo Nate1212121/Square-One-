@@ -16,21 +16,21 @@ signal wall_slide_ended
 signal wall_jumped
 signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" tile here
 
-@export var walk_speed := 100.0          # reached almost instantly
-@export var max_speed := 175.0           # reached by holding the direction for a while
+@export var walk_speed := 100.0           # reached almost instantly
+@export var max_speed := 170.0           # reached by holding the direction for a while
 @export var accel := 2200.0              # 0 -> walk_speed (and turning around)
 @export var build_up_accel := 80.0       # walk_speed -> max_speed
 @export var friction := 3000.0           # how fast you stop when letting go
-@export var jump_velocity := -280.0      # negative = up
+@export var jump_velocity := -255.0      # negative = up (255 = just clears 4 tiles)
 @export var coyote_duration := 0.1       # can still jump briefly after leaving a ledge
 @export var jump_buffer_duration := 0.12 # a press just before landing still counts
-@export var sprint_start_speed := 150.0  # sprint pose and faint afterimages begin above this speed
-@export var sprint_full_speed := 175.0   # full sprint pose and strongest afterimages
+@export var sprint_start_speed := 130.0  # sprint pose and faint afterimages begin above this speed
+@export var sprint_full_speed := 155.0   # full sprint pose and strongest afterimages
 @export var soft_landing_speed := 150.0  # landing slower than this = impact 0 (no squash)
 @export var hard_landing_speed := 800.0  # landing this fast or faster = impact 1 (full squash)
 
 @export_group("Ground Pound")
-@export var ground_pound_speed := 1000.0   # straight-down speed while pounding
+@export var ground_pound_speed := 800.0   # straight-down speed while pounding
 @export var pound_jump_window := 0.25      # jump this soon after a pound landing for a super jump
 # The super jump grows with how far the pound fell, counted in normal jump heights.
 @export var pound_jump_min_fall := 2.0     # this many or less = minor boost
@@ -45,23 +45,23 @@ signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" t
 @export var shockwave_major_distance := 150
 
 @export_group("Breakable Blocks")
-@export var break_min_fall := 48.0  # pound from at least this high (pixels) to smash "breakable" tiles (48 = 3 tiles)
+@export var break_min_fall := 48.0  # pound from at least this high (pixels) to smash "breakable" tiles (48 = 6 metal tiles)
 @export var break_hit_stop_time := 0.1   # freeze-frame when blocks smash (seconds, real time)
 
 @export_group("Wall Slide & Jump")
 @export var wall_slide_gravity_scale := 0.1  # gravity while sliding (0.3 = 30% of normal)
 @export var wall_slide_max_fall := 60.0      # fastest you can slide down a wall
-@export var wall_jump_velocity := -220.0     # upward kick of a wall jump
-@export var wall_jump_push := 140.0          # sideways kick away from the wall
+@export var wall_jump_velocity := -200.0     # upward kick of a wall jump
+@export var wall_jump_push := 120.0          # sideways kick away from the wall
 @export var wall_jump_lock_time := 0.15      # seconds you can't steer after a wall jump
 @export var wall_coyote_duration := 0.1      # can still wall jump briefly after leaving the wall
-@export var neutral_wall_jump_velocity := -240.0  # wall jump with no direction held: higher...
-@export var neutral_wall_jump_push := 90.0        # ...with only a small push...
+@export var neutral_wall_jump_velocity := -218.0  # wall jump with no direction held: higher...
+@export var neutral_wall_jump_push := 80.0        # ...with only a small push...
 @export var neutral_wall_jump_lock_time := 0.06   # ...and a shorter steering lock
 
 @export_group("Landing Boost")
 @export var landing_boost_window := 0.2     # jump this soon after a ground pound landing for a speed boost
-@export var landing_boost_max := 100.0      # extra running speed from the biggest fall
+@export var landing_boost_max := 85.0       # extra running speed from the biggest fall
 @export var landing_boost_min_fall := 16.0  # falls shorter than this (pixels) give no boost
 @export var landing_boost_max_fall := 136.0 # falls this tall or taller give the full boost
 

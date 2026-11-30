@@ -1,0 +1,27 @@
+[gd_resource type="TileSet" format=3 uid="uid://dfe4f5g1vnt6a"]
+
+[ext_resource type="Texture2D" uid="uid://dhmptapw1iyba" path="res://assets/TEMP/tile sets/spikes.png" id="1_ftm2i"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_27pr7"]
+texture = ExtResource("1_ftm2i")
+0:0/0 = 0
+0:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-7, 0, 7, 0, 7, 8, -7, 8)
+0:0/0/custom_data_0 = true
+1:0/0 = 0
+1:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-7, -8, 7, -8, 7, 0, -7, 0)
+1:0/0/custom_data_0 = true
+2:0/0 = 0
+2:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(-8, -7, 0, -7, 0, 7, -8, 7)
+2:0/0/custom_data_0 = true
+3:0/0 = 0
+3:0/0/physics_layer_1/polygon_0/points = PackedVector2Array(0, -7, 8, -7, 8, 7, 0, 7)
+3:0/0/custom_data_0 = true
+metadata/_yhde_id = "58cb37f6-2f85-521c-a281-a035c394d49d"
+
+[resource]
+physics_layer_0/collision_layer = 1
+physics_layer_1/collision_layer = 64
+physics_layer_1/collision_mask = 0
+custom_data_layer_0/name = "hazard"
+custom_data_layer_0/type = 1
+sources/0 = SubResource("TileSetAtlasSource_27pr7")

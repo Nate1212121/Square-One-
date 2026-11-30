@@ -9,13 +9,13 @@ const TILE := 16.0
 
 signal room_entered(index: int, room: Node2D)
 
-@export var tutorial_folders := PackedStringArray(["res://scenes/tutorial"])   # played first, in file-name order
-@export var combat_folders := PackedStringArray(["res://scenes/combat"])
-@export var puzzle_folders := PackedStringArray(["res://scenes/puzzle"])
+@export var tutorial_folders := PackedStringArray(["res://scenes/obsoleteLevels/tutorial"])   # played first, in file-name order
+@export var combat_folders := PackedStringArray(["res://scenes/obsoleteLevels/combat"])
+@export var puzzle_folders := PackedStringArray(["res://scenes/obsoleteLevels/puzzle"])
 @export var start_with_combat := true
 @export var first_room: PackedScene                # start here when there are no tutorials (empty = random)
 @export var level_seed := 0                        # 0 = different rooms every game
-@export var final_room: PackedScene = preload("res://scenes/ending/tower_top.tscn")
+@export var final_room: PackedScene = preload("res://scenes/obsoleteLevels/ending/tower_top.tscn")
 @export var tower_height := 10                     # rooms below the top, tutorials included; 0 = endless
 
 var tutorial_rooms: Array[PackedScene] = []

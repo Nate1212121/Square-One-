@@ -1,0 +1,80 @@
+[gd_scene format=4 uid="uid://b4yyohucdbc8o"]
+
+[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_oo3dt"]
+[ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/TEMP/tile sets/dungeon_tileset.tres" id="2_3j00m"]
+[ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="3_nora0"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/piston_door.tscn" id="4_m40qw"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="5_eqtsf"]
+[ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="6_cqpd0"]
+[ext_resource type="PackedScene" path="res://scenes/lever.tscn" id="7_pulsm"]
+[ext_resource type="PackedScene" path="res://scenes/puzzle/puzzle_button.tscn" id="8_ff45t"]
+
+[node name="CombatRoomTemplate" type="Node2D" unique_id=1788285481]
+script = ExtResource("1_oo3dt")
+
+[node name="Room" type="TileMapLayer" parent="." unique_id=1093906953]
+tile_map_data = PackedByteArray("AAAAAAAAAQAAAAAAAAABAAAAAQAAAAAAAAACAAAAAQAAAAAAAAADAAAAAQAAAAAAAAAEAAAAAQAAAAAAAAAFAAAAAQAAAAAAAAAGAAAAAQAAAAAAAAAHAAAAAQAAAAAAAAAIAAAAAQAAAAAAAAAJAAAAAQAAAAAAAAAOAAAAAQAAAAAAAAAPAAAAAQAAAAAAAAAQAAAAAQAAAAAAAAARAAAAAQAAAAAAAAASAAAAAQAAAAAAAAATAAAAAQAAAAAAAAAXAAAAAQAAAAAAAAAYAAAAAQAAAAAAAAAAAAEAAQAAAAAAAAAYAAEAAQAAAAAAAAAAAAIAAQAAAAAAAAAYAAIAAQAAAAAAAAAAAAMAAQAAAAAAAAAYAAMAAQAAAAAAAAAAAAQAAQAAAAAAAAAYAAQAAQAAAAAAAAAAAAUAAQAAAAAAAAAYAAUAAQAAAAAAAAAAAAYAAQAAAAAAAAAYAAYAAQAAAAAAAAAAAAcAAQAAAAAAAAAYAAcAAQAAAAAAAAAAAAgAAQAAAAAAAAAYAAgAAQAAAAAAAAAAAAkAAQAAAAAAAAAYAAkAAQAAAAAAAAAAAAoAAQAAAAAAAAAYAAoAAQAAAAAAAAAAAAsAAQAAAAAAAAAYAAsAAQAAAAAAAAAAAAwAAQAAAAAAAAAYAAwAAQAAAAAAAAAAAA0AAQAAAAAAAAABAA0AAQAAAAAAAAAFAA0AAQAAAAAAAAAGAA0AAQAAAAAAAAAHAA0AAQAAAAAAAAAIAA0AAQAAAAAAAAAJAA0AAQAAAAAAAAAKAA0AAQAAAAAAAAALAA0AAQAAAAAAAAAMAA0AAQAAAAAAAAANAA0AAQAAAAAAAAAOAA0AAQAAAAAAAAAPAA0AAQAAAAAAAAAQAA0AAQAAAAAAAAARAA0AAQAAAAAAAAASAA0AAQAAAAAAAAATAA0AAQAAAAAAAAAUAA0AAQAAAAAAAAAVAA0AAQAAAAAAAAAWAA0AAQAAAAAAAAAXAA0AAQAAAAAAAAAYAA0AAQAAAAAAAAABAAoAAQABAAAAAAACAAoAAQABAAAAAAADAAoAAQABAAAAAAABAAYAAQABAAAAAAACAAYAAQABAAAAAAADAAYAAQABAAAAAAAXAAYAAQABAAAAAAAWAAYAAQABAAAAAAAVAAYAAQABAAAAAAAXAAoAAQABAAAAAAAWAAoAAQABAAAAAAAVAAoAAQABAAAAAAAHAAoAAQAAAAAAAAAIAAoAAQAAAAAAAAAJAAoAAQAAAAAAAAAKAAoAAQAAAAAAAAALAAoAAQAAAAAAAAAMAAoAAQAAAAAAAAANAAoAAQAAAAAAAAAOAAoAAQAAAAAAAAAPAAoAAQAAAAAAAAAQAAoAAQAAAAAAAAARAAoAAQAAAAAAAAARAAwAAQAAAAAAAAANAAkAAQAEAAAAAAAQAAkAAQAEAAAAAAANAAgAAQAEAAAAAAAOAAgAAQAEAAAAAAAPAAgAAQAEAAAAAAAQAAgAAQAEAAAAAAARAAsAAQAAAAAAAAANAAAAAQAAAAAAAAAUAAAAAQAAAAAAAAAVAAAAAQAAAAAAAAAWAAAAAQAAAAAAAAANAAEAAQAAAAAAAAAJAAEAAQAAAAAAAAAJAAIAAQAAAAAAAAANAAIAAQAAAAAAAAAHAAcAAQAAAAAAAAAIAAcAAQAAAAAAAAAJAAcAAQAAAAAAAAAKAAcAAQAAAAAAAAA=")
+tile_set = ExtResource("2_3j00m")
+
+[node name="EventTiles" type="TileMapLayer" parent="." unique_id=776252237]
+tile_set = ExtResource("2_3j00m")
+collision_enabled = false
+
+[node name="Spikes" parent="." unique_id=1428109886 instance=ExtResource("3_nora0")]
+
+[node name="PlayerStart" type="Marker2D" parent="." unique_id=852477061]
+position = Vector2(104, 202)
+
+[node name="EntranceHatch" parent="." unique_id=1792838725 instance=ExtResource("4_m40qw")]
+position = Vector2(32, 208)
+entrance = true
+
+[node name="Exit" type="Marker2D" parent="." unique_id=613845023]
+position = Vector2(185, -1)
+
+[node name="PistonDoor" parent="." unique_id=105840510 instance=ExtResource("4_m40qw")]
+position = Vector2(159, 31)
+trigger_paths = Array[NodePath]([NodePath("../Lever"), NodePath("../Lever2")])
+
+[node name="PistonDoor2" parent="." unique_id=38507513 instance=ExtResource("4_m40qw")]
+position = Vector2(160, 0)
+trigger_paths = Array[NodePath]([NodePath("../PuzzleButton")])
+
+[node name="Guard" parent="." unique_id=1166721698 instance=ExtResource("5_eqtsf")]
+position = Vector2(133, 97)
+
+[node name="Guard2" parent="." unique_id=618225009 instance=ExtResource("5_eqtsf")]
+position = Vector2(154, 95)
+
+[node name="Guard3" parent="." unique_id=663451102 instance=ExtResource("5_eqtsf")]
+position = Vector2(236, 193)
+
+[node name="Guard4" parent="." unique_id=530195822 instance=ExtResource("5_eqtsf")]
+position = Vector2(157, 190)
+
+[node name="Turret" parent="." unique_id=1572940412 instance=ExtResource("6_cqpd0")]
+position = Vector2(36, 157)
+lever = NodePath("../Lever")
+
+[node name="Turret2" parent="." unique_id=1670752724 instance=ExtResource("6_cqpd0")]
+position = Vector2(37, 94)
+lever = NodePath("../Lever")
+
+[node name="Turret3" parent="." unique_id=556490586 instance=ExtResource("6_cqpd0")]
+position = Vector2(359, 93)
+lever = NodePath("../Lever2")
+
+[node name="Turret4" parent="." unique_id=1820150377 instance=ExtResource("6_cqpd0")]
+position = Vector2(361, 153)
+lever = NodePath("../Lever2")
+
+[node name="Lever" parent="." unique_id=1095834808 instance=ExtResource("7_pulsm")]
+position = Vector2(16, 40)
+rotation = 1.5707964
+
+[node name="Lever2" parent="." unique_id=162267891 instance=ExtResource("7_pulsm")]
+position = Vector2(384, 40)
+rotation = 4.712389
+
+[node name="PuzzleButton" parent="." unique_id=394985011 instance=ExtResource("8_ff45t")]
+position = Vector2(240, 157)

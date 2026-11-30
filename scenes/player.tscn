@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://dm5akdm1d41sc" path="res://scripts/player/playerMovement.gd" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://31ju2eyn7klw" path="res://scripts/player/hands/hand_thrower.gd" id="2_g2els"]
-[ext_resource type="Texture2D" uid="uid://dvweqk8y6pv3u" path="res://assets/sprites/slime_body.png" id="3_slimebody"]
-[ext_resource type="Texture2D" uid="uid://d2rbwu4dm0ymj" path="res://assets/sprites/slime_baby.png" id="4_slimebaby"]
+[ext_resource type="Texture2D" uid="uid://dvweqk8y6pv3u" path="res://assets/TEMP/sprites/slime_body.png" id="3_slimebody"]
+[ext_resource type="Texture2D" uid="uid://d2rbwu4dm0ymj" path="res://assets/TEMP/sprites/slime_baby.png" id="4_slimebaby"]
 [ext_resource type="Script" uid="uid://dhhh0p88kpnv3" path="res://scripts/player/hands/hand_aim.gd" id="5_aim"]
 [ext_resource type="Script" uid="uid://dn7oqb5wvce0w" path="res://scripts/player/hands/aim_camera.gd" id="6_aimcam"]
 [ext_resource type="Script" uid="uid://gqpedurnv64t" path="res://scripts/player/squash_stretch.gd" id="7_squash"]

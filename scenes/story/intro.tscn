@@ -1,8 +1,8 @@
 [gd_scene format=4]
 
-[ext_resource type="TileSet" path="res://assets/tile sets/dungeon_tileset.tres" id="1_0ojwk"]
-[ext_resource type="Texture2D" path="res://assets/sprites/door_slab.png" id="2_xgg6n"]
-[ext_resource type="Texture2D" path="res://assets/sprites/slime_body.png" id="3_e7b0n"]
+[ext_resource type="TileSet" path="res://assets/TEMP/tile sets/dungeon_tileset.tres" id="1_0ojwk"]
+[ext_resource type="Texture2D" path="res://assets/TEMP/sprites/door_slab.png" id="2_xgg6n"]
+[ext_resource type="Texture2D" path="res://assets/TEMP/sprites/slime_body.png" id="3_e7b0n"]
 [ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="4_re42a"]
 [ext_resource type="Script" path="res://scripts/story/intro.gd" id="1_intro"]
 

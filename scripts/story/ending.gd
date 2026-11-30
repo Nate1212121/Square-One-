@@ -3,8 +3,8 @@ extends Node2D
 # The ending on the tower top (Ending node in tower_top.tscn): fall down the gap, bounce
 # off slime blocks to the far side, the guards can't reach you, then "the end.".
 
-const SLIME_BLOCK := preload("res://assets/sprites/slime_block.png")
-const TILES := preload("res://assets/tile sets/dungeon_tileset.tres")
+const SLIME_BLOCK := preload("res://assets/TEMP/sprites/slime_block.png")
+const TILES := preload("res://assets/TEMP/tile sets/dungeon_tileset.tres")
 const CAPTION_SCREEN := preload("res://scenes/story/caption_screen.tscn")
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 

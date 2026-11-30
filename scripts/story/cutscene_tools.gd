@@ -4,7 +4,7 @@ extends RefCounted
 # hatch debris and finding rooms and hatches. Use them as CutsceneTools.play_sound(self, ...).
 
 const GUARD_SCENE := preload("res://scenes/guard.tscn")
-const SLAB := preload("res://assets/sprites/door_slab.png")
+const SLAB := preload("res://assets/TEMP/sprites/door_slab.png")
 
 
 # Plays a sound once (as a child of `parent`) and frees the player when it's done.

@@ -11,9 +11,9 @@ const SHOT_GAP_MAX := 0.2
 const STAB_GAP := 0.32
 const GREEN := Color(0.45, 0.86, 0.33)
 
-const GUN := preload("res://assets/sprites/gun.png")
-const KNIFE := preload("res://assets/sprites/knife.png")
-const FLASH := preload("res://assets/sprites/muzzle_flash.png")
+const GUN := preload("res://assets/TEMP/sprites/gun.png")
+const KNIFE := preload("res://assets/TEMP/sprites/knife.png")
+const FLASH := preload("res://assets/TEMP/sprites/muzzle_flash.png")
 const GUN_SOUND := preload("res://assets/sound effects/gunshot.wav")
 const STAB_SOUND := preload("res://assets/sound effects/stab.wav")
 const HURT_SOUND := preload("res://assets/sound effects/playerhurt.wav")

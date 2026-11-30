@@ -3,7 +3,7 @@ extends AnimatableBody2D
 # One sliding half of a piston door: a solid stone slab with an iron frame and rivets.
 # PistonDoor makes two of these in code and slides them between closed and open.
 
-const SLAB := preload("res://assets/sprites/door_slab.png")   # dungeon brick with iron bands
+const SLAB := preload("res://assets/TEMP/sprites/door_slab.png")   # dungeon brick with iron bands
 const IRON := Color(0.15, 0.16, 0.2)
 const RIVET := Color(0.77, 0.79, 0.86)
 

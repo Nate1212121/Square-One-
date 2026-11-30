@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/puzzle/slime_block.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/slime_block.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/TEMP/sprites/slime_block.png" id="2_tex"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_bouncy"]
 bounce = 0.9

@@ -33,13 +33,21 @@ func _physics_process(delta: float) -> void:
 		slide_t = minf(slide_t + delta / SLIDE_TIME, 1.0)
 		var eased := 1.0 - pow(1.0 - slide_t, 3.0)   # cubic ease-out
 		goal = slide_from.lerp(goal, eased)
-	global_position = goal.round()   # whole pixels, so the pixel art doesn't shimmer
+	global_position = _pixel_snapped(goal)
 
 
 func _jump_to(room: Rect2) -> void:
 	has_room = true
 	current_room = room
-	global_position = _framed(target.global_position, room).round()
+	global_position = _pixel_snapped(_framed(target.global_position, room))
+
+
+# Snaps so the screen's top-left corner lands on a whole pixel. The screen is
+# 225 tall (odd), so a camera centered on a whole pixel puts the edge half a
+# pixel off, and rows of pixel art get doubled or dropped.
+func _pixel_snapped(center: Vector2) -> Vector2:
+	var half := get_viewport_rect().size / zoom / 2.0
+	return (center - half).round() + half
 
 
 func _start_slide(room: Rect2) -> void:

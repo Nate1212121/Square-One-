@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://assets/sprites/window_slot_2x2.png" id="1_tex"]
+[ext_resource type="Texture2D" path="res://assets/TEMP/sprites/window_slot_2x2.png" id="1_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_lip"]
 size = Vector2(32, 11)

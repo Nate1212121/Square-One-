@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
 [ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="2_theme"]
-[ext_resource type="Texture2D" path="res://assets/sprites/slime_body.png" id="3_body"]
+[ext_resource type="Texture2D" path="res://assets/TEMP/sprites/slime_body.png" id="3_body"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
