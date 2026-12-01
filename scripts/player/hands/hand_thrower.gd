@@ -33,10 +33,6 @@ func _ready() -> void:
 	throw_player.stream = throw_sound
 	add_child(throw_player)
 
-	var generator := get_tree().root.find_child("LevelGenerator", true, false)
-	if generator:
-		generator.floor_entered.connect(_on_new_floor)
-
 
 func _physics_process(_delta: float) -> void:
 	if DeathEffect.is_dying(player):
@@ -172,6 +168,3 @@ func _on_hand_came_home(hand: Hand) -> void:
 	hand.queue_free()
 	hand_returned.emit()
 
-
-func _on_new_floor(_floor: int) -> void:
-	recall_all()   # the floor below gets deleted soon, so the kids come along (not on side rooms: they stay)

@@ -1,12 +1,11 @@
 @tool
 class_name TurretWire
 extends Node2D
-# Thin wire from a turret (its parent) up, across and down to the turret's lever.
+# Thin straight wire from a turret (its parent) to the turret's lever.
 # Flashes green when the lever flips; also drawn in the editor.
 
 const COLOR := Color(0, 0, 0, 0.35)
 const FLASH_COLOR := Color(0.3, 0.95, 0.4, 0.9)
-const RISE := 10.0                    # how far above the higher end the wire runs
 const TURRET_END := Vector2(0, -5)    # where the wire leaves the turret
 const LEVER_END := Vector2(0, -2)     # where it enters the lever's base
 
@@ -53,14 +52,28 @@ func _draw() -> void:
 		return
 	var a := (turret.global_position + TURRET_END).round()
 	var b := (lever.global_position + LEVER_END).round()
-	var top := minf(a.y, b.y) - RISE
-	var color := COLOR.lerp(FLASH_COLOR, flash)
-	_line(a, Vector2(a.x, top), color)
-	_line(Vector2(a.x, top), Vector2(b.x, top), color)
-	_line(Vector2(b.x, top), b, color)
+	_line(a, b, COLOR.lerp(FLASH_COLOR, flash))
 
 
-# A crisp 1-pixel horizontal or vertical line.
+# A crisp 1-pixel line at any angle, one whole pixel per step (Bresenham).
 func _line(from: Vector2, to: Vector2, color: Color) -> void:
-	var rect := Rect2(from, Vector2.ZERO).expand(to)
-	draw_rect(Rect2(rect.position, rect.size + Vector2.ONE), color)
+	var x := int(from.x)
+	var y := int(from.y)
+	var end_x := int(to.x)
+	var end_y := int(to.y)
+	var dx := absi(end_x - x)
+	var dy := -absi(end_y - y)
+	var step_x := 1 if x < end_x else -1
+	var step_y := 1 if y < end_y else -1
+	var error := dx + dy
+	while true:
+		draw_rect(Rect2(x, y, 1, 1), color)
+		if x == end_x and y == end_y:
+			return
+		var e2 := error * 2
+		if e2 >= dy:
+			error += dy
+			x += step_x
+		if e2 <= dx:
+			error += dx
+			y += step_y

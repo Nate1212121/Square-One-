@@ -1,9 +1,11 @@
 class_name TurretBullet
 extends Node2D
-# A turret shot: flies straight, pops on the level, kills the player on touch.
+# A turret shot: flies straight (through one-way platforms), pops on the level,
+# kills the player on touch.
 # Made by turret.gd; not placed by hand.
 
 const RADIUS := 2.0
+const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 
 var velocity := Vector2.ZERO
 var player: CharacterBody2D
@@ -47,12 +49,13 @@ func _physics_process(delta: float) -> void:
 	global_position = to
 
 
-# Raycast against the level (not the turret or the player).
+# Raycast against the level (not the turret or the player). One-way platforms
+# don't count: the shot flies straight through them.
 func _level_in_the_way(from: Vector2, to: Vector2) -> Dictionary:
-	var query := PhysicsRayQueryParameters2D.create(from, to, 1, ignore)
+	var exclude: Array[RID] = ignore.duplicate()
 	if player:
-		query.exclude = ignore + [player.get_rid()]
-	return get_world_2d().direct_space_state.intersect_ray(query)
+		exclude.append(player.get_rid())
+	return LevelRay.cast(get_world_2d(), from, to, exclude)
 
 
 # Checked along the whole step, so a fast shot can't skip past the player.

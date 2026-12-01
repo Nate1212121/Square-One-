@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://bdbydkanlrsjq"]
+
+[ext_resource type="Script" uid="uid://ptxqj18huy4r" path="res://scripts/roomSystem/tower.gd" id="1_p8022"]
+[ext_resource type="PackedScene" uid="uid://yubbfjuoy7hr" path="res://scenes/rooms/combat1.tscn" id="11_olwqo"]
+
+[node name="Tower" type="Node2D" unique_id=1862635730]
+script = ExtResource("1_p8022")
+
+[node name="SampleRoom" parent="." unique_id=1189043717 instance=ExtResource("11_olwqo")]

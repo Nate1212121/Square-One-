@@ -78,14 +78,11 @@ func _arrive() -> void:
 	_add_slime_blocks()
 
 
-# Nothing else is left of the tower below us: clear it so the drop is free.
+# Clear the rest of the tower so the drop down the side is free.
 func _clear_tower_below() -> void:
-	var generator := room.get_parent()
-	if generator and "rooms" in generator:
-		for i in generator.rooms.keys():
-			if generator.rooms[i] != room:
-				generator.rooms[i].queue_free()
-				generator.rooms.erase(i)
+	for other in get_tree().get_nodes_in_group("rooms"):
+		if other != room:
+			other.queue_free()
 
 
 # The drop is only for looks: the fall itself is scripted.

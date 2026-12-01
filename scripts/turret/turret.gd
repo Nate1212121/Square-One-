@@ -1,20 +1,20 @@
 class_name Turret
 extends StaticBody2D
-# Security turret with a tiny operator in a glass cage. Aims at the player and
-# fires slow shots. Only its lever (the "Lever" setting) can switch it off.
+# Security turret with a tiny operator in a glass cage. Aims at the player in
+# any direction (all the way around) when they come close, and fires slow shots. Only its lever (the "Lever" setting) can switch it off.
 
 signal fired
 signal turned_off
 
 const WARNING_TIME := 0.4          # light blinks this long before each shot
 const TURN_SPEED := 5.0            # how fast the barrel swings toward the player
-const CAGE_BLIND_SPOT := PI * 0.3  # the barrel can't point this close to straight up (the cage is there)
 const ON_TARGET_ANGLE := 0.25      # only fires when the barrel is this close to the player's direction
 const MUZZLE_DISTANCE := 13.0      # shots come out this far along the barrel
+const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 
 @export_node_path("Node2D") var lever: NodePath   # the lever that switches this turret off
 @export var start_on := true
-@export var sight_range := 220.0   # only shoots at a player this close
+@export var sight_range := 133.0   # only shoots at a player this close (133 = a third of a room's width)
 @export var fire_interval := 1.6   # seconds between shots
 @export var bullet_speed := 130.0
 
@@ -115,7 +115,7 @@ func _physics_process(delta: float) -> void:
 		# Angles are in our own frame, since the turret may be rotated onto a wall.
 		var player_angle := to_player.rotated(-global_rotation).angle()
 		var weight := 1.0 - exp(-TURN_SPEED * delta)
-		barrel_pivot.rotation = lerp_angle(barrel_pivot.rotation, _aim_angle(player_angle), weight)
+		barrel_pivot.rotation = lerp_angle(barrel_pivot.rotation, player_angle, weight)
 		on_target = absf(angle_difference(barrel_pivot.rotation, player_angle)) < ON_TARGET_ANGLE
 
 	reload -= delta
@@ -127,30 +127,13 @@ func _physics_process(delta: float) -> void:
 			reload = 0.0   # ready: fire as soon as there's a shot
 
 
-# Where the barrel can point to aim at `player_angle`: only into the half facing
-# away from the mount, and not through the cage straight above.
-func _aim_angle(player_angle: float) -> float:
-	var angle := player_angle
-	if angle > 0.0:
-		# Below our horizon: aim flat along the floor instead.
-		if angle < PI / 2:
-			angle = 0.0
-		else:
-			angle = -PI
-	var straight_up := -PI / 2
-	if absf(angle - straight_up) < CAGE_BLIND_SPOT:
-		# Inside the blind spot: stop at its nearest edge.
-		if angle > straight_up:
-			angle = straight_up + CAGE_BLIND_SPOT
-		else:
-			angle = straight_up - CAGE_BLIND_SPOT
-	return angle
-
-
-# Nothing solid between the barrel and the player?
+# Nothing solid between the turret and the player? (Shots go through one-way
+# platforms, so those don't count.) Checked from the turret's middle, not the
+# muzzle: aiming down, the muzzle can poke into the floor, and rays ignore
+# whatever they start inside of.
 func _clear_shot() -> bool:
-	var query := PhysicsRayQueryParameters2D.create(_muzzle(), player.global_position, 1, [get_rid(), player.get_rid()])
-	return get_world_2d().direct_space_state.intersect_ray(query).is_empty()
+	var exclude: Array[RID] = [get_rid(), player.get_rid()]
+	return LevelRay.cast(get_world_2d(), barrel_pivot.global_position, player.global_position, exclude).is_empty()
 
 
 # Where shots come out: the end of the barrel.

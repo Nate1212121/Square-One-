@@ -28,6 +28,7 @@ signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" t
 @export var sprint_full_speed := 155.0   # full sprint pose and strongest afterimages
 @export var soft_landing_speed := 150.0  # landing slower than this = impact 0 (no squash)
 @export var hard_landing_speed := 800.0  # landing this fast or faster = impact 1 (full squash)
+@export var step_height := 4.0           # walk up ledges this tall without jumping (4 = half a tile)
 
 @export_group("Ground Pound")
 @export var ground_pound_speed := 800.0   # straight-down speed while pounding
@@ -117,7 +118,11 @@ func _physics_process(delta: float) -> void:
 
 	# move_and_slide() zeroes velocity.y on landing, so remember the fall speed first
 	var fall_speed := velocity.y
+	var snap := floor_snap_length
+	if _try_step_up(delta):
+		floor_snap_length = step_height + snap   # settle onto the step's top this move
 	move_and_slide()
+	floor_snap_length = snap
 	if not _smash_breakable_floor():
 		_check_landing(fall_speed)
 	_update_sprint()
@@ -199,6 +204,24 @@ func _run(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, dir * walk_speed, accel * delta)
 	else:
 		velocity.x = move_toward(velocity.x, dir * max_speed, build_up_accel * delta)
+
+
+# Walking into a ledge no taller than step_height: lift the body up by that much
+# so this frame's move carries us over it (move_and_slide then snaps us down onto
+# the step). Returns true if we lifted.
+func _try_step_up(delta: float) -> bool:
+	if not is_on_floor() or is_ground_pounding or velocity.x == 0.0 or velocity.y < 0.0:
+		return false
+	var ahead := Vector2(signf(velocity.x) * maxf(absf(velocity.x) * delta, 1.0), 0.0)
+	if not test_move(global_transform, ahead):
+		return false   # nothing in the way
+	var up := Vector2(0.0, -step_height)
+	if test_move(global_transform, up):
+		return false   # no headroom above us
+	if test_move(global_transform.translated(up), ahead):
+		return false   # still blocked higher up: a wall, not a step
+	global_position += up
+	return true
 
 
 func _update_wall_slide(delta: float) -> void:

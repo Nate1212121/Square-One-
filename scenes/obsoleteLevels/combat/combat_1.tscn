@@ -3,11 +3,11 @@
 [ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_oo3dt"]
 [ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/TEMP/tile sets/dungeon_tileset.tres" id="2_3j00m"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="3_nora0"]
-[ext_resource type="PackedScene" path="res://scenes/puzzle/piston_door.tscn" id="4_m40qw"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="4_m40qw"]
 [ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="5_eqtsf"]
 [ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="6_cqpd0"]
-[ext_resource type="PackedScene" path="res://scenes/lever.tscn" id="7_pulsm"]
-[ext_resource type="PackedScene" path="res://scenes/puzzle/puzzle_button.tscn" id="8_ff45t"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/lever.tscn" id="7_pulsm"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="8_ff45t"]
 
 [node name="CombatRoomTemplate" type="Node2D" unique_id=1788285481]
 script = ExtResource("1_oo3dt")

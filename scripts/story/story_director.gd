@@ -41,10 +41,10 @@ var _swarm: TimeUpSwarm
 func _ready() -> void:
 	add_to_group("story_director")
 	player = get_tree().root.find_child("Player", true, false) as CharacterBody2D
-	var generator := get_tree().root.find_child("LevelGenerator", true, false)
-	if generator and "tutorial_rooms" in generator:
-		calm_rooms = maxi(calm_rooms, generator.tutorial_rooms.size())
-		silent_rooms = maxi(silent_rooms, generator.tutorial_rooms.size())
+	var tower := get_tree().root.find_child("Tower", true, false)
+	if tower and "tutorial_rooms" in tower:
+		calm_rooms = maxi(calm_rooms, tower.tutorial_rooms.size())
+		silent_rooms = maxi(silent_rooms, tower.tutorial_rooms.size())
 
 	var hud := HUD_SCENE.instantiate()
 	add_child(hud)

@@ -30,7 +30,7 @@ func _draw() -> void:
 	_draw_wires(door, door.close_trigger_paths, target, lit_color, true)
 
 
-# Each wire runs up (or down) from the trigger to the door's height, then across into it.
+# Each wire runs in a straight line from the trigger to the middle of the door.
 func _draw_wires(door: PistonDoor, paths: Array[NodePath], target: Vector2, lit_color: Color, dashed: bool) -> void:
 	for path in paths:
 		var trigger := door.get_node_or_null(path) as Node2D
@@ -41,9 +41,7 @@ func _draw_wires(door: PistonDoor, paths: Array[NodePath], target: Vector2, lit_
 			wire_color = lit_color
 		# Just "above" the trigger's floor, in the trigger's own rotated frame
 		var start := trigger.to_global(BUTTON_END).round()
-		var corner := Vector2(start.x, target.y)
-		_line(start, corner, wire_color, dashed)
-		_line(corner, target, wire_color, dashed)
+		_line(start, target, wire_color, dashed)
 
 
 func _is_on(trigger) -> bool:
@@ -52,21 +50,29 @@ func _is_on(trigger) -> bool:
 	return trigger.has_method("is_on") and trigger.is_on()
 
 
-# A crisp 1-pixel horizontal or vertical line. Dashed = 2 pixels on, 2 off.
+# A crisp 1-pixel line at any angle, one whole pixel per step (Bresenham).
+# Dashed = 2 pixels on, 2 off.
 func _line(from: Vector2, to: Vector2, color: Color, dashed: bool) -> void:
-	var length := int(from.distance_to(to))
-	if length == 0:
-		return
-	if not dashed:
-		_pixel_rect(from, to, color)
-		return
-	var step := (to - from) / length
-	for i in range(0, length + 1, 4):
-		_pixel_rect(from + step * i, from + step * mini(i + 1, length), color)
-
-
-# Fills every pixel from `a` to `b` (both ends included).
-func _pixel_rect(a: Vector2, b: Vector2, color: Color) -> void:
-	var area := Rect2(a, Vector2.ZERO).expand(b)
-	area.size += Vector2.ONE
-	draw_rect(area, color)
+	var x := int(from.x)
+	var y := int(from.y)
+	var end_x := int(to.x)
+	var end_y := int(to.y)
+	var dx := absi(end_x - x)
+	var dy := -absi(end_y - y)
+	var step_x := 1 if x < end_x else -1
+	var step_y := 1 if y < end_y else -1
+	var error := dx + dy
+	var i := 0
+	while true:
+		if not dashed or i % 4 < 2:
+			draw_rect(Rect2(x, y, 1, 1), color)
+		if x == end_x and y == end_y:
+			return
+		var e2 := error * 2
+		if e2 >= dy:
+			error += dy
+			x += step_x
+		if e2 <= dx:
+			error += dx
+			y += step_y
+		i += 1

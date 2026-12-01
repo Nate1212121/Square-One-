@@ -2,10 +2,10 @@
 
 [ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_owwgx"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/spikes.tscn" id="3_ih7n4"]
-[ext_resource type="PackedScene" path="res://scenes/puzzle/piston_door.tscn" id="4_g2dwk"]
-[ext_resource type="PackedScene" path="res://scenes/puzzle/puzzle_button.tscn" id="5_pvru4"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="4_g2dwk"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="5_pvru4"]
 [ext_resource type="TileSet" uid="uid://bnknxvv1rrfsh" path="res://assets/tile sets/metal_office_tileset.tres" id="7_4s25r"]
-[ext_resource type="PackedScene" path="res://scenes/puzzle/sign_block.tscn" id="7_wdk41"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/sign_block.tscn" id="7_wdk41"]
 [ext_resource type="Script" uid="uid://j230mp4rs5y8" path="res://scripts/tiles/metal_autotile.gd" id="8_2qcyc"]
 
 [node name="Tutorial1" type="Node2D" unique_id=920244818]

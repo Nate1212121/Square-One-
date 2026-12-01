@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://dtm3xrthbo840" path="res://scripts/turret/turret.gd" id="1_turret"]
+[ext_resource type="Script" uid="uid://c8ldu80irt3tr" path="res://scripts/turret/turret_wire.gd" id="2_wire"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(14, 10)
@@ -68,3 +69,6 @@ polygon = PackedVector2Array(4, -17, 5, -17, 5, -10, 4, -10)
 [node name="Glint" type="Polygon2D" parent="Glass"]
 color = Color(1, 1, 1, 0.9)
 polygon = PackedVector2Array(2, -16, 3, -16, 3, -14, 2, -14)
+
+[node name="Wire" type="Node2D" parent="."]
+script = ExtResource("2_wire")

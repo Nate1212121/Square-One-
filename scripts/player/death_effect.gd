@@ -1,6 +1,6 @@
 class_name DeathEffect
 extends Node
-# Player death, Celeste style: burst of dots, black wipe, respawn at the room's PlayerStart.
+# Player death, Celeste style: burst of dots, black wipe, respawn where you came into the room.
 # Anything that kills the player calls DeathEffect.kill(player).
 
 const RING_COLOR := Color(0.25, 0.65, 1.0)   # the player's blue, a bit brighter
@@ -117,16 +117,23 @@ func _burst(at: Vector2) -> void:
 		t.chain().tween_callback(dot.queue_free)
 
 
-# Back to the PlayerStart of the room the player died in, and that room resets.
-# Outside every room (or with no PlayerStart), the whole scene restarts instead.
+# Back to where the player came into the room they died in (the first spot they
+# stood on, see Tower.respawn_point), or its PlayerStart if they never landed.
+# The room resets. Outside every room (or with nowhere to go), the scene restarts.
 func _respawn() -> bool:
 	for room in get_tree().get_nodes_in_group("rooms"):
 		if not room.get_world_rect().has_point(player.global_position):
 			continue
-		var start := room.get_node_or_null("PlayerStart") as Node2D
-		if start == null:
-			break
-		player.global_position = start.global_position
+		var spot = null
+		var tower := room.get_parent()
+		if tower and tower.has_method("respawn_point"):
+			spot = tower.respawn_point(room)
+		if spot == null:
+			var start := room.get_node_or_null("PlayerStart") as Node2D
+			if start == null:
+				break
+			spot = start.global_position
+		player.global_position = spot
 		player.velocity = Vector2.ZERO
 		if "is_ground_pounding" in player:
 			player.is_ground_pounding = false

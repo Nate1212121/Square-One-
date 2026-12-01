@@ -2,11 +2,11 @@
 
 [ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_room"]
 [ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/TEMP/tile sets/dungeon_tileset.tres" id="2_tiles"]
-[ext_resource type="PackedScene" path="res://scenes/puzzle/piston_door.tscn" id="3_door"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="3_door"]
 [ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="4_turret"]
-[ext_resource type="PackedScene" path="res://scenes/lever.tscn" id="5_lever"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/lever.tscn" id="5_lever"]
 [ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="6_guard"]
-[ext_resource type="PackedScene" path="res://scenes/puzzle/sign_block.tscn" id="7_sign"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/sign_block.tscn" id="7_sign"]
 
 [node name="Tutorial3" type="Node2D"]
 script = ExtResource("1_room")

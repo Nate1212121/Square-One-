@@ -1,0 +1,243 @@
+@tool
+class_name Tower
+extends Node2D
+## The whole level, built by hand: drag room scenes in as children and arrange
+## them however you like (up, down, sideways, big 2x2 rooms...).
+##
+## In the editor:
+##   - Rooms snap to a grid of screens when you move them (see Snap).
+##   - The grid is drawn faintly, and rooms that overlap are filled in red.
+##   - A room's size comes from its own Size In Screens.
+##
+## While playing:
+##   - Only the room you're in and the rooms touching it are awake. Rooms
+##     further away are hidden and paused. Nothing is ever deleted, so you can
+##     always go back.
+##   - Guards and turrets only move in the room you're in, so they can't wander
+##     through a door or shoot at you from the next room.
+##   - Dying puts you back where you last came into the room: the first spot
+##     you stood on its tiles after entering (its PlayerStart if you died
+##     before landing). So rooms with several ways in work from every side.
+##
+## Getting between rooms: walk through a gap in a wall, drop through a gap in a
+## floor, or climb up through an open hatch in a ceiling (a PistonDoor on the
+## room's top edge, or an "Exit" marker): the lift carries you up onto the
+## floor of the room above.
+
+signal room_entered(room: Room)   # the player just walked/climbed/fell into this room
+
+const ExitLift := preload("res://scripts/roomSystem/exit_lift.gd")
+const TILE := 8.0
+
+enum Snap { SCREENS, TILES, OFF }
+
+## SCREENS: rooms sit on a grid of whole screens (400 x 224), so they always
+## line up and a 2x2 room fills exactly four spots. TILES: any 8px tile
+## position. OFF: anywhere.
+@export var snap := Snap.SCREENS:
+	set(value):
+		snap = value
+		queue_redraw()
+## Where the player starts (empty = the first room in the list).
+@export var start_room: Room
+
+enum { ASLEEP, NEARBY, HERE }
+
+var current: Room                     # the room the player is in
+var entry_spot = null                 # Vector2: where the player first stood after coming into `current` (null = not landed yet)
+var player: Node2D
+var exit_lift: ExitLift
+var tutorial_rooms: Array[Room] = []  # rooms from a /tutorial/ folder: calm, no countdown (StoryDirector)
+var _layout: Array[Rect2] = []        # editor: the room rects we last drew
+
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	set_process(false)
+	# The lift is our first child so it runs right after us each frame, before the rooms.
+	exit_lift = ExitLift.new()
+	exit_lift.name = "ExitLift"
+	exit_lift.tower = self
+	add_child(exit_lift)
+	move_child(exit_lift, 0)
+
+	var rooms := get_rooms()
+	if rooms.is_empty():
+		push_error("Tower: no rooms. Drag some room scenes in as children of the Tower.")
+		return
+	for room in rooms:
+		if room.scene_file_path.contains("/tutorial/"):
+			tutorial_rooms.append(room)
+
+	player = get_tree().root.find_child("Player", true, false) as Node2D
+	exit_lift.player = player
+	var start := start_room if start_room else rooms[0]
+	_move_player_to_start(start)
+	_enter(start)
+
+
+func _physics_process(_delta: float) -> void:
+	if Engine.is_editor_hint() or player == null:
+		return
+	var here := room_at(player.global_position)
+	if here == null or here == current:
+		if entry_spot == null and _standing_on_tiles():
+			entry_spot = player.global_position
+		return
+	var came_from := current
+	_enter(here)
+	if is_instance_valid(came_from):
+		var line = _hatch_came_up_through(here, came_from)
+		if line != null:
+			exit_lift.carry_up_to(line)   # in case they jumped up through it without the lift
+
+
+## Every room in the tower.
+func get_rooms() -> Array[Room]:
+	var found: Array[Room] = []
+	for child in get_children():
+		if child is Room and not child.is_queued_for_deletion():
+			found.append(child)
+	return found
+
+
+## The room with this point in it, or null. While the player is still inside
+## the current room it wins, so overlapping edges don't flicker.
+func room_at(point: Vector2) -> Room:
+	if is_instance_valid(current) and current.get_world_rect().has_point(point):
+		return current
+	for room in get_rooms():
+		if room.get_world_rect().has_point(point):
+			return room
+	return null
+
+
+## How far apart rooms snap (zero = no snapping).
+func snap_step() -> Vector2:
+	match snap:
+		Snap.SCREENS:
+			return Room.SCREEN
+		Snap.TILES:
+			return Vector2(TILE, TILE)
+	return Vector2.ZERO
+
+
+# --- Waking and sleeping rooms ---------------------------------------------
+
+## Where to put the player back after dying in `room`: the first spot they stood
+## on after coming in this time, or null (then the room's PlayerStart is used).
+func respawn_point(room: Node2D):
+	if room == current:
+		return entry_spot
+	return null
+
+
+func _enter(room: Room) -> void:
+	current = room
+	entry_spot = null
+	exit_lift.room = room
+	var area := room.get_world_rect().grow(1.0)
+	for other in get_rooms():
+		if other == room:
+			_set_state(other, HERE)
+		elif area.intersects(other.get_world_rect()):
+			_set_state(other, NEARBY)
+		else:
+			_set_state(other, ASLEEP)
+	room_entered.emit(room)
+
+
+func _set_state(room: Room, state: int) -> void:
+	room.visible = state != ASLEEP
+	if state == ASLEEP:
+		room.process_mode = Node.PROCESS_MODE_DISABLED
+	else:
+		room.process_mode = Node.PROCESS_MODE_INHERIT
+	for node in room.get_children():
+		if node is Guard or node is Turret:
+			if state == HERE:
+				node.process_mode = Node.PROCESS_MODE_INHERIT
+			else:
+				node.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+# Standing on the room's own tiles: a safe place to come back to. Doors, slime
+# blocks, guards' heads etc. don't count, since they can move or be gone.
+func _standing_on_tiles() -> bool:
+	var body := player as CharacterBody2D
+	if body == null or DeathEffect.is_dying(body) or not body.is_on_floor():
+		return false
+	for i in body.get_slide_collision_count():
+		var hit := body.get_slide_collision(i)
+		if hit.get_normal().y < -0.7 and hit.get_collider() is TileMapLayer:
+			return true
+	return false
+
+
+func _move_player_to_start(room: Room) -> void:
+	var spawn := room.get_node_or_null("PlayerStart") as Node2D
+	if player and spawn:
+		player.global_position = spawn.global_position
+		if player is CharacterBody2D:
+			player.velocity = Vector2.ZERO
+
+
+# If the player just came up from `below` into `room` through an entrance hatch
+# in `room`'s floor, the y of the line between the rooms (else null).
+func _hatch_came_up_through(room: Room, below: Room):
+	var rect := room.get_world_rect()
+	if below.get_world_rect().position.y < rect.end.y - 1.0:
+		return null   # `below` isn't under this room: they came in from the side or from above
+	for door in room.get_children():
+		if door is PistonDoor and door.entrance and not door.vertical:
+			var width: float = door.get_gap_size().x
+			var middle: float = door.global_position.x + width / 2.0
+			if absf(player.global_position.x - middle) < width / 2.0 + TILE:
+				return rect.end.y
+	return null
+
+
+# --- Editor drawing ----------------------------------------------------------
+
+func _process(_delta: float) -> void:
+	if not Engine.is_editor_hint():
+		return
+	var layout: Array[Rect2] = []
+	for room in get_rooms():
+		layout.append(_local_rect(room))
+	if layout != _layout:
+		_layout = layout
+		queue_redraw()
+
+
+func _local_rect(room: Room) -> Rect2:
+	return Rect2(room.position, Room.SCREEN * Vector2(room.size_in_screens))
+
+
+func _draw() -> void:
+	if not Engine.is_editor_hint() or _layout.is_empty():
+		return
+	# The screen grid, one screen past the rooms on every side
+	if snap == Snap.SCREENS:
+		var bounds := _layout[0]
+		for rect in _layout:
+			bounds = bounds.merge(rect)
+		var first := (bounds.position / Room.SCREEN).floor() - Vector2.ONE
+		var last := (bounds.end / Room.SCREEN).ceil() + Vector2.ONE
+		var top := first.y * Room.SCREEN.y
+		var bottom := last.y * Room.SCREEN.y
+		var left := first.x * Room.SCREEN.x
+		var right := last.x * Room.SCREEN.x
+		var grid := Color(1, 1, 1, 0.12)
+		for x in range(int(first.x), int(last.x) + 1):
+			draw_line(Vector2(x * Room.SCREEN.x, top), Vector2(x * Room.SCREEN.x, bottom), grid, 1.0)
+		for y in range(int(first.y), int(last.y) + 1):
+			draw_line(Vector2(left, y * Room.SCREEN.y), Vector2(right, y * Room.SCREEN.y), grid, 1.0)
+	# Overlapping rooms
+	for i in _layout.size():
+		for j in range(i + 1, _layout.size()):
+			var overlap := _layout[i].intersection(_layout[j])
+			if overlap.has_area():
+				draw_rect(overlap, Color(1, 0.1, 0.1, 0.35))
+				draw_rect(overlap, Color(1, 0.1, 0.1), false, 2.0)

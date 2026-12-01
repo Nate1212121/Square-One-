@@ -1,11 +1,11 @@
 class_name Guard
 extends CharacterBody2D
-# Security guard: patrols, spots the player, chases and punches them.
+# Security guard: types at a desk (or patrols), spots the player, chases and punches them.
 # A ground pound or a fast thrown hand breaks it into pieces.
 
 signal defeated
 
-enum State { PATROL, ALERT, CHASE, WINDUP, PUNCH, RECOVER, DEAD }
+enum State { DESK, HOP, PATROL, ALERT, CHASE, WINDUP, PUNCH, RECOVER, DEAD }
 
 const HAND_KILL_SPEED := 60.0               # thrown hands slower than this are harmless
 const HAND_HIT_SIZE := Vector2(14, 18)      # thrown hands hit anywhere in this box (body + cap)
@@ -15,8 +15,12 @@ const PUNCH_OFFSET := Vector2(13, 0)        # where the punch hits, in front of 
 const PUNCH_SIZE := Vector2(10, 8)          # size of the punch's hit box
 const HIT_STOP_TIME := 0.06                 # freeze-frame when defeated (seconds)
 const DEBRIS_LIFETIME := 1.4                # seconds the flying pieces stay before fading
+const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 
 @export var start_facing := 1         # 1 = right, -1 = left
+@export var starts_at_desk := true    # sits typing until it spots the player
+@export var desk_hop_speed := -130.0  # little hop up out of the chair when it spots the player
+@export var type_speed := 9.0         # key presses per second while typing
 @export var patrol_speed := 35.0
 @export var chase_speed := 80.0
 @export var sight_range := 110.0      # notices the player this far away sideways...
@@ -28,6 +32,7 @@ const DEBRIS_LIFETIME := 1.4                # seconds the flying pieces stay bef
 @export var punch_time := 0.15        # how long the punch can hit
 @export var recover_time := 0.5       # pause after punching
 @export var stomp_bounce := -320.0    # player's upward speed after pounding a guard
+@export var step_height := 4.0        # walks up ledges this tall instead of turning around
 
 var state := State.PATROL
 var state_time := 0.0
@@ -35,6 +40,7 @@ var facing := 1
 var start_position := Vector2.ZERO
 var player: CharacterBody2D
 var bob_time := 0.0
+var type_time := 0.0
 var player_was_pounding := false   # a pound that lands one frame late still counts
 var hand_last_position := {}       # thrown hand -> where it was last frame
 var debris: Array[Node] = []       # pieces from our last defeat (cleared on reset)
@@ -51,9 +57,10 @@ var debris: Array[Node] = []       # pieces from our last defeat (cleared on res
 
 
 func _ready() -> void:
-	# Local position: the level generator moves the whole room after this runs.
+	# Local position, so it stays right wherever the room sits in the tower.
 	start_position = position
 	facing = _start_direction()
+	_set_state(_start_state())
 	var room := _my_room()
 	if room:
 		room.reset.connect(reset)
@@ -63,7 +70,8 @@ func reset() -> void:
 	position = start_position
 	velocity = Vector2.ZERO
 	facing = _start_direction()
-	_set_state(State.PATROL)
+	_set_state(_start_state())
+	type_time = 0.0
 	shape.set_deferred("disabled", false)
 	hand_last_position.clear()
 	_reset_look()
@@ -89,6 +97,12 @@ func _clear_debris() -> void:
 		if is_instance_valid(piece):
 			piece.queue_free()
 	debris.clear()
+
+
+func _start_state() -> State:
+	if starts_at_desk:
+		return State.DESK
+	return State.PATROL
 
 
 func _start_direction() -> int:
@@ -121,6 +135,17 @@ func _physics_process(delta: float) -> void:
 		to_player = player.global_position - global_position
 
 	match state:
+		State.DESK:
+			velocity.x = 0.0
+			if _sees_player(to_player):
+				_face(to_player.x)
+				velocity.y = desk_hop_speed
+				_set_state(State.HOP)
+		State.HOP:
+			velocity.x = 0.0
+			# Back on the floor after the hop: get up and start patrolling.
+			if state_time > 0.1 and is_on_floor():
+				_set_state(State.PATROL)
 		State.PATROL:
 			_patrol(to_player)
 		State.ALERT:
@@ -139,7 +164,11 @@ func _physics_process(delta: float) -> void:
 		State.RECOVER:
 			_wait_then(recover_time, State.CHASE)
 
+	var snap := floor_snap_length
+	if _try_step_up(delta):
+		floor_snap_length = step_height + snap   # settle onto the step's top this move
 	move_and_slide()
+	floor_snap_length = snap
 	_check_contact()
 	if state != State.DEAD:
 		_check_thrown_hands()
@@ -168,9 +197,17 @@ func _patrol(to_player: Vector2) -> void:
 	if not _can_walk(facing):
 		facing = -facing
 	velocity.x = facing * patrol_speed
-	if player and absf(to_player.x) < sight_range and absf(to_player.y) < sight_height:
+	if _sees_player(to_player):
 		_face(to_player.x)
 		_set_state(State.ALERT)
+
+
+# Close enough, and nothing solid in between (one-way platforms don't block the view).
+func _sees_player(to_player: Vector2) -> bool:
+	if player == null or absf(to_player.x) >= sight_range or absf(to_player.y) >= sight_height:
+		return false
+	var exclude: Array[RID] = [get_rid(), player.get_rid()]
+	return LevelRay.cast(get_world_2d(), global_position, player.global_position, exclude).is_empty()
 
 
 func _chase(to_player: Vector2) -> void:
@@ -203,7 +240,7 @@ func _face(dx: float) -> void:
 # Can we keep walking this way? No wall right in front, and floor ahead.
 func _can_walk(dir: int) -> bool:
 	if test_move(global_transform, Vector2(dir * 2, 0)):
-		return false   # wall
+		return _is_step(Vector2(dir * 2, 0))   # a low step is fine, a wall isn't
 	# Test a copy of our body one body-width ahead: it only finds floor below it
 	# while our front edge is still over the floor.
 	var width := 12.0
@@ -211,6 +248,27 @@ func _can_walk(dir: int) -> bool:
 		width = shape.shape.size.x
 	var ahead := global_transform.translated(Vector2(dir * width, 0))
 	return test_move(ahead, Vector2(0, 6))
+
+
+# Is what's blocking a move by `ahead` low enough to step up onto?
+func _is_step(ahead: Vector2) -> bool:
+	var up := Vector2(0.0, -step_height)
+	if test_move(global_transform, up):
+		return false   # no headroom above us
+	return not test_move(global_transform.translated(up), ahead)
+
+
+# Walking into a low step: lift the body up by step_height so this frame's move
+# carries us over it (move_and_slide then snaps us down onto the step).
+# Returns true if we lifted.
+func _try_step_up(delta: float) -> bool:
+	if not is_on_floor() or velocity.x == 0.0 or velocity.y < 0.0:
+		return false
+	var ahead := Vector2(signf(velocity.x) * maxf(absf(velocity.x) * delta, 1.0), 0.0)
+	if not test_move(global_transform, ahead) or not _is_step(ahead):
+		return false
+	position.y -= step_height
+	return true
 
 
 # Does the player's collision box overlap a box of this size centered here?
@@ -373,6 +431,9 @@ func _process(delta: float) -> void:
 		return
 	bob_time += delta * 5.0
 	visual.scale = Vector2(facing, 1)   # the poses below are drawn facing right
+	if state == State.DESK:
+		_type_at_desk(delta)
+		return
 
 	var bob := Vector2(0, round(sin(bob_time)))
 	var front := front_home + bob
@@ -380,7 +441,7 @@ func _process(delta: float) -> void:
 	var hat_tilt := 0.0
 	var hat_pos := hat_home
 	match state:
-		State.ALERT:
+		State.ALERT, State.HOP:
 			hat_tilt = -0.35   # cap tilts up: "huh?"
 			hat_pos += Vector2(0, -2)
 		State.CHASE:
@@ -398,3 +459,20 @@ func _process(delta: float) -> void:
 	# Fists slide smoothly toward their pose, snapped to whole pixels.
 	front_fist.position = front_fist.position.lerp(front, 1.0 - exp(-30.0 * delta)).round()
 	back_fist.position = back_fist.position.lerp(back, 1.0 - exp(-20.0 * delta)).round()
+
+
+# One hand on each side of the body, tapping keys in turn, with a short pause
+# every so often like someone reading what they typed.
+func _type_at_desk(delta: float) -> void:
+	type_time += delta
+	hat.rotation = 0.0
+	hat.position = hat_home
+	var front := Vector2(7, 1)    # right of the body (when facing right)
+	var back := Vector2(-8, 1)    # left of the body
+	if fmod(type_time, 2.5) < 2.0:
+		if int(type_time * type_speed) % 2 == 0:
+			front.y -= 2
+		else:
+			back.y -= 2
+	front_fist.position = front
+	back_fist.position = back

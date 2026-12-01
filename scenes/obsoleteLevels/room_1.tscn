@@ -4,7 +4,7 @@
 [ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/TEMP/tile sets/dungeon_tileset.tres" id="1_tiles"]
 [ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="3_0akh5"]
 [ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="4_d0u7m"]
-[ext_resource type="PackedScene" path="res://scenes/lever.tscn" id="5_3wwl0"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/lever.tscn" id="5_3wwl0"]
 
 [node name="Room1" type="Node2D" unique_id=1232331332]
 script = ExtResource("1_irjyx")

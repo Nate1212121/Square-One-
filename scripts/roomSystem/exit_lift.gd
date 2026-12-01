@@ -1,56 +1,80 @@
 extends Node
-# Carries the player up through an open exit hatch onto the next room's floor,
-# so they can't drop back into the room below. The level generator creates it.
+# Carries the player up through an open hatch in the ceiling onto the floor of the
+# room above, so they don't drop straight back down. The Tower creates it and keeps
+# `room` set to the room the player is in.
+#
+# A hatch in the ceiling is either an open PistonDoor on the room's top edge (not an
+# entrance hatch), or a Marker2D whose name starts with "Exit" at the middle of a gap.
 
-const TILE := 16.0
-const LIFT_TIME := 0.8      # give up after this long
-const EXIT_HALF_WIDTH := 18.0
-const EXIT_DEPTH := 22.0    # how far below the room's top edge the lift starts
+const LIFT_TIME := 0.8          # give up after this long
+const EXIT_DEPTH := 22.0        # how far below the ceiling line the lift kicks in
+const MARKER_HALF_WIDTH := 18.0 # an Exit marker's reach to each side
+const RISE := 38.0              # carry the player this far above the line between the rooms
+const TOP_EDGE := 8.0           # an opening this close to the room's top counts as in the ceiling
 
 var player: Node2D
-var exit_point := Vector2.ZERO   # middle of the current room's exit, on its top edge
-var room_above: Node2D           # null at the top of the tower
-var lifting_into: Node2D         # the room we're carrying the player into (null = not lifting)
+var tower: Node                 # the Tower that made us (for finding the room above)
+var room: Node2D                # the room the player is in
+var target_y := 0.0             # carrying the player up to this y
+var lifting := false
 var time_left := 0.0
 
 
-# Called by the generator whenever the player is in a new room.
-func watch_exit(exit: Vector2, above: Node2D) -> void:
-	exit_point = exit
-	room_above = above
-
-
-# Start carrying the player onto this room's floor, unless already carrying them.
-func carry_into(room: Node2D) -> void:
-	if lifting_into == null:
-		lifting_into = room
+# Start carrying the player up past this line (the y between two rooms).
+func carry_up_to(line_y: float) -> void:
+	if not lifting:
+		lifting = true
+		target_y = line_y - RISE
 		time_left = LIFT_TIME
 
 
 func _physics_process(delta: float) -> void:
-	if player == null:
+	if player == null or not player is CharacterBody2D:
 		return
-	if is_instance_valid(room_above) and _head_in_exit():
-		carry_into(room_above)
-	_carry(delta)
+	if not lifting and is_instance_valid(room):
+		var line = _exit_overhead()
+		if line != null:
+			carry_up_to(line)
+	if lifting:
+		_carry(delta)
 
 
-func _head_in_exit() -> bool:
+# The y of the ceiling line if the player's head is in an open hatch with a room
+# above it, else null.
+func _exit_overhead():
+	var top: float = room.get_world_rect().position.y
 	var pos := player.global_position
-	return absf(pos.x - exit_point.x) < EXIT_HALF_WIDTH and pos.y < exit_point.y + EXIT_DEPTH
+	if pos.y >= top + EXIT_DEPTH:
+		return null
+	for opening in ceiling_openings(room):
+		var middle: float = opening.x
+		var reach: float = opening.y
+		if absf(pos.x - middle) < reach and tower.room_at(Vector2(middle, top - 4.0)) != null:
+			return top
+	return null
+
+
+# Every way up out of this room: Vector2(middle x in world, reach to each side).
+static func ceiling_openings(in_room: Node2D) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for child in in_room.get_children():
+		if child is PistonDoor:
+			if child.vertical or child.entrance or not child.is_open or child.position.y > TOP_EDGE:
+				continue
+			var width: float = child.get_gap_size().x
+			found.append(Vector2(child.global_position.x + width / 2.0, width / 2.0 - 6.0))
+		elif child is Marker2D and String(child.name).begins_with("Exit") and child.position.y <= TOP_EDGE:
+			found.append(Vector2(child.global_position.x, MARKER_HALF_WIDTH))
+	return found
 
 
 func _carry(delta: float) -> void:
-	if lifting_into == null or not is_instance_valid(lifting_into) or not player is CharacterBody2D:
-		lifting_into = null
-		return
-	time_left -= delta
 	var body := player as CharacterBody2D
-	var target: float = lifting_into.get_world_rect().end.y - TILE - 22.0   # a little above the new room's floor
-	if time_left <= 0.0 or body.global_position.y <= target + 1.0:
-		lifting_into = null
+	time_left -= delta
+	if time_left <= 0.0 or body.global_position.y <= target_y + 1.0:
+		lifting = false
 		return
 	# Just enough upward speed to reach the target against gravity
-	var rise: float = body.global_position.y - target
+	var rise: float = body.global_position.y - target_y
 	var speed := sqrt(2.0 * body.get_gravity().y * rise) + 20.0
 	body.velocity.y = minf(body.velocity.y, -speed)

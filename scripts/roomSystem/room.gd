@@ -15,8 +15,25 @@ const SCREEN := Vector2(400, 224)   # 25 x 14 tiles
 
 
 func _ready() -> void:
-	if not Engine.is_editor_hint():
+	if Engine.is_editor_hint():
+		set_notify_local_transform(true)   # so we can snap when moved inside a Tower
+	else:
 		add_to_group("rooms")
+
+
+# Editor: moving a room inside a Tower snaps it to the Tower's grid.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_LOCAL_TRANSFORM_CHANGED or not Engine.is_editor_hint():
+		return
+	var tower := get_parent()
+	if tower == null or not tower.has_method("snap_step"):   # not inside a Tower
+		return
+	var step: Vector2 = tower.snap_step()
+	if step == Vector2.ZERO:
+		return
+	var on_grid := position.snapped(step)
+	if on_grid != position:
+		position = on_grid
 
 
 # The room's area in world coordinates.

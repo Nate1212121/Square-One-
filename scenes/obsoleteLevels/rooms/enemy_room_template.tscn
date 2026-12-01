@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_room"]
 [ext_resource type="TileSet" uid="uid://dikurw2hkmen4" path="res://assets/TEMP/tile sets/dungeon_tileset.tres" id="2_tiles"]
-[ext_resource type="PackedScene" path="res://scenes/puzzle/piston_door.tscn" id="3_door"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="3_door"]
 
 [node name="EnemyRoomTemplate" type="Node2D"]
 script = ExtResource("1_room")
