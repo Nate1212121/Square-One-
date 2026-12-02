@@ -143,10 +143,21 @@ func _quip_kind(hit: KinematicCollision2D, plain: String) -> String:
 		var cell: Vector2i = thing.local_to_map(thing.to_local(hit.get_position() - hit.get_normal()))
 		var data: TileData = thing.get_cell_tile_data(cell)
 		# the strip curtain is the tile that only stops thrown kids (the HandBlocker physics layer)
-		if data and thing.tile_set.get_physics_layers_count() > 3 and data.get_collision_polygons_count(3) > 0 \
+		var blocker := _hand_blocker_layer(thing.tile_set)
+		if data and blocker >= 0 and data.get_collision_polygons_count(blocker) > 0 \
 				and data.get_collision_polygons_count(0) == 0:
 			return "curtain"
 	return plain
+
+
+# The tileset's physics layer on the HandBlocker collision layer (16), or -1.
+func _hand_blocker_layer(tile_set: TileSet) -> int:
+	if tile_set == null:
+		return -1
+	for i in tile_set.get_physics_layers_count():
+		if tile_set.get_physics_layer_collision_layer(i) == 16:
+			return i
+	return -1
 
 
 # Bouncy things (like slime blocks) add their own bounce, same as the physics engine did.

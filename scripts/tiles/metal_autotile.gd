@@ -1,8 +1,9 @@
 @tool
 class_name MetalAutotileLayer
 extends SpikeLayer
-## Auto-tiles the MetalOffice block, including the "depth" rings Godot's
-## built-in terrains can't do.
+## Auto-tiles the block in source 0 (Foreground) of any tileset laid out like
+## MetalOffice.png (the metal one and every office_*_tileset.tres), including
+## the "depth" rings Godot's built-in terrains can't do.
 ##
 ## How to use: paint with ANY metal block tile (the center one is easiest),
 ## or erase. Every cell nearby is re-picked automatically:
@@ -23,7 +24,7 @@ extends SpikeLayer
 ## Those, props, and tiles from other atlases are left alone and count as
 ## empty space for the blocks around them.
 
-const TILESET := preload("res://assets/tile sets/metal_office_tileset.tres")
+const TILESET := preload("res://assets/tile sets/office_lobby_tileset.tres")
 const SOURCE_ID := 0
 
 # --- Atlas coordinates in MetalOffice.png (8x8 tiles) ---------------------

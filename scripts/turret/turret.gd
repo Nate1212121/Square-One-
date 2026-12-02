@@ -20,12 +20,14 @@ const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 @export_node_path("Node2D") var lever: NodePath   # the lever that switches this turret off
 @export var start_on := true
 @export var sight_range := 133.0   # only shoots at a player this close (133 = a third of a room's width)
-@export var fire_interval := 1.6   # seconds between shots
+@export var lock_on_time := 0.75   # seconds it has to see the player before its first shot
+@export var fire_interval := 3.0   # seconds between shots while it keeps seeing them
 @export var bullet_speed := 130.0
 @export var stun_time := 3.0       # seconds a thrown fist knocks it out for
 
 var active := true
-var reload := 0.0   # counts down to the next shot
+var lock_time := 0.0   # how long it has seen the player without a break (0 = not locked on)
+var cooldown := 0.0    # counts down after each shot; the next one waits for it
 var player: CharacterBody2D
 var bullets: Array[Node] = []
 var bob_time := 0.0
@@ -70,7 +72,8 @@ func reset() -> void:
 		if is_instance_valid(bullet):
 			bullet.queue_free()
 	bullets.clear()
-	reload = fire_interval
+	lock_time = 0.0
+	cooldown = 0.0
 	barrel_pivot.rotation = -PI * 0.2   # up and to the right, clear of the feeder on top
 	body.position = Vector2.ZERO
 	body.frame = Look.READY
@@ -114,7 +117,7 @@ func _wake_up() -> void:
 		off_tween.kill()
 	body.frame = Look.READY
 	body.position = Vector2.ZERO
-	reload = fire_interval   # a moment to get away before the first shot
+	lock_time = 0.0   # has to lock on again before it shoots
 	# Barrel swings back up (it aims at the player again from here)
 	var tween := create_tween()
 	tween.tween_property(barrel_pivot, "rotation", -PI * 0.2, 0.25) \
@@ -164,22 +167,37 @@ func _physics_process(delta: float) -> void:
 		barrel_pivot.rotation = lerp_angle(barrel_pivot.rotation, player_angle, weight)
 		on_target = absf(angle_difference(barrel_pivot.rotation, player_angle)) < ON_TARGET_ANGLE
 
-	reload -= delta
-	if reload <= 0.0:
-		if in_range and on_target and _clear_shot():
-			_fire()
-			reload = fire_interval
-		else:
-			reload = 0.0   # ready: fire as soon as there's a shot
+	cooldown = maxf(cooldown - delta, 0.0)
+	# Locked on while it can see the player. Losing sight starts the lock-on over.
+	if in_range and _sees_player():
+		lock_time += delta
+	else:
+		lock_time = 0.0
+		return
+	if lock_time >= lock_on_time and cooldown <= 0.0 and on_target and _muzzle_clear():
+		_fire()
+		cooldown = fire_interval
 
 
-# Nothing solid between the turret and the player? (Shots go through one-way
-# platforms, so those don't count.) Checked from the turret's middle, not the
-# muzzle: aiming down, the muzzle can poke into the floor, and rays ignore
-# whatever they start inside of.
-func _clear_shot() -> bool:
+# Seconds until the next shot if it keeps seeing the player (INF if it isn't locked on).
+func time_to_shot() -> float:
+	if lock_time <= 0.0:
+		return INF
+	return maxf(lock_on_time - lock_time, cooldown)
+
+
+# Nothing solid between the turret's middle and the player? (Shots go through
+# one-way platforms, so those don't count.)
+func _sees_player() -> bool:
 	var exclude: Array[RID] = [get_rid(), player.get_rid()]
-	return LevelRay.cast(get_world_2d(), _muzzle(), player.global_position, exclude).is_empty()
+	return LevelRay.cast(get_world_2d(), barrel_pivot.global_position, player.global_position, exclude).is_empty()
+
+
+# Is the end of the barrel out in the open? Aimed into a wall or floor the muzzle pokes
+# inside it, and a shot from there would come out the other side. Checked from the
+# turret's middle out to the muzzle, since rays ignore whatever they start inside of.
+func _muzzle_clear() -> bool:
+	return LevelRay.cast(get_world_2d(), barrel_pivot.global_position, _muzzle(), [get_rid()]).is_empty()
 
 
 # Where shots come out: the end of the barrel.
@@ -257,8 +275,9 @@ func _process(delta: float) -> void:
 			body.frame = Look.OFF
 		return
 	# Just before a shot the light blinks white and the printer chugs, getting ready.
-	var warning := reload < WARNING_TIME and reload > 0.0 and player != null and not DeathEffect.is_dying(player)
-	if warning and int(reload * 20.0) % 2 == 0:
+	var wait := time_to_shot()
+	var warning := wait < WARNING_TIME and wait > 0.0 and player != null and not DeathEffect.is_dying(player)
+	if warning and int(wait * 20.0) % 2 == 0:
 		body.frame = Look.WARNING
 	else:
 		body.frame = Look.READY
