@@ -39,6 +39,7 @@ var charge_player: AudioStreamPlayer
 func _ready() -> void:
 	charge_player = AudioStreamPlayer.new()
 	charge_player.stream = charge_sound
+	charge_player.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
 	add_child(charge_player)
 
 

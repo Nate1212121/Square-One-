@@ -14,6 +14,9 @@ enum State { FLYING, ROLLING, RETURNING }
 const RADIUS := 2.5      # same as the circle in hand.tscn
 const MAX_HITS := 4      # bounces handled in one tick (e.g. into a corner)
 const MAX_SPEED := 1200.0
+const QUIP_HIT_SPEED := 60.0   # hitting a wall at least this fast can make the kid say something (kid_lines.gd)
+const SOUND_HIT_SPEED := 30.0  # hitting anything at least this fast makes a sound (sound_bank.gd)
+const LOUD_HIT_SPEED := 400.0  # hitting this fast or faster makes the sound at full volume
 
 @export var bounciness := 0.4           # speed kept bouncing off a plain wall or floor
 @export var stick_speed := 40.0         # bouncing off the floor slower than this = stay down
@@ -91,6 +94,8 @@ func bounce_off(hit: KinematicCollision2D) -> bool:
 	if normal.y < -0.7:   # the floor
 		if state == State.FLYING:
 			linear_velocity.x *= landing_keep_speed   # just landed: splat
+			KidQuip.maybe_say(self, _quip_kind(hit, "ground"))
+			_hit_sound(hit, -into, "kid_land")
 		var up_speed := linear_velocity.dot(normal)
 		if up_speed < stick_speed:
 			linear_velocity -= normal * up_speed   # too soft to bounce: stay on the floor
@@ -98,7 +103,41 @@ func bounce_off(hit: KinematicCollision2D) -> bool:
 
 	if absf(normal.x) > 0.7:
 		angular_velocity *= -0.6   # hit a wall: tumble the other way
+	if -into >= QUIP_HIT_SPEED:
+		KidQuip.maybe_say(self, _quip_kind(hit, "wall"))
+	_hit_sound(hit, -into, "kid_bonk")
 	return false
+
+
+# The bump of hitting something at `speed`: louder the faster, and printers and steel doors
+# clank, strip curtains flap. `plain` is the sound for anything else (the floor or a wall).
+func _hit_sound(hit: KinematicCollision2D, speed: float, plain: String) -> void:
+	if speed < SOUND_HIT_SPEED:
+		return
+	var sound := plain
+	var thing := hit.get_collider()
+	if thing is Turret or thing is DoorHalf:
+		sound = "kid_hit_metal"
+	elif _quip_kind(hit, plain) == "curtain":
+		sound = "kid_hit_curtain"
+	Sfx.play(self, sound, 1.0, linear_to_db(clampf(speed / LOUD_HIT_SPEED, 0.25, 1.0)))
+
+
+# Which of the kids' word banks (kid_lines.gd) a hit is: a printer, a strip curtain, or
+# `plain` (the ground or a wall).
+func _quip_kind(hit: KinematicCollision2D, plain: String) -> String:
+	var thing := hit.get_collider()
+	if thing is Turret:
+		return "printer"
+	if thing is TileMapLayer:
+		# the tile just behind the point it touched (collision bodies cover several tiles)
+		var cell: Vector2i = thing.local_to_map(thing.to_local(hit.get_position() - hit.get_normal()))
+		var data: TileData = thing.get_cell_tile_data(cell)
+		# the strip curtain is the tile that only stops thrown kids (the HandBlocker physics layer)
+		if data and thing.tile_set.get_physics_layers_count() > 3 and data.get_collision_polygons_count(3) > 0 \
+				and data.get_collision_polygons_count(0) == 0:
+			return "curtain"
+	return plain
 
 
 # Bouncy things (like slime blocks) add their own bounce, same as the physics engine did.
@@ -144,6 +183,7 @@ func go_home() -> void:
 	if state == State.RETURNING:
 		return
 	state = State.RETURNING
+	Sfx.play(self, "recall")
 	return_speed = return_start_speed
 	return_time = 0.0
 	# No collisions: it flies straight through walls
