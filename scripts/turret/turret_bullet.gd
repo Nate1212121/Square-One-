@@ -3,6 +3,7 @@ extends Node2D
 # A printer's shot, a crumpled paper ball: flies straight, tumbling, bursts on the level,
 # kills the player on touch. Made by turret.gd; not placed by hand.
 
+const GROUP := "printer_shots"      # every paper ball in flight (a thrown fist's shockwave bursts them)
 const RADIUS := 2.5                 # the ball is 6 px across (assets/sprites/pieces/paper_ball.png)
 const BALL := preload("res://assets/sprites/pieces/paper_ball.png")
 const TUMBLE_TIME := 0.08           # seconds per frame of the tumble
@@ -17,6 +18,7 @@ var _tumble := 0.0
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_add_look()
 
 
@@ -74,8 +76,14 @@ func _path_touches_player(from: Vector2, to: Vector2) -> bool:
 	return false
 
 
+# Knocked out of the air (by a thrown fist's shockwave): bursts right where it is.
+func burst() -> void:
+	_pop(global_position)
+
+
 # It bursts open where it hit, then it's gone.
 func _pop(at: Vector2) -> void:
+	remove_from_group(GROUP)   # can't be burst twice
 	set_physics_process(false)
 	global_position = at
 	Sfx.play(self, "paper_hit")

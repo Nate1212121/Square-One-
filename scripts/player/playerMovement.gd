@@ -85,8 +85,10 @@ var was_on_floor := false
 @onready var squash: PlayerSquash = $Squash
 @onready var fists: PlayerFists = $Fists
 @onready var afterimages: PlayerAfterimages = $Afterimages
+@onready var body_shape: CollisionShape2D = $CollisionShape2D
 
 const SHOCKWAVE_SCENE := preload("res://scenes/shockwave.tscn")
+const HitStop := preload("res://scripts/player/hit_stop.gd")
 const PLATFORM_SINK := 2.0   # a pound sinks this far into a thin platform to fall through it
 
 func _ready() -> void:
@@ -325,13 +327,6 @@ func _start_ground_pound() -> void:
 	velocity = Vector2(0.0, ground_pound_speed)
 	ground_pound_started.emit()
 
-# Slow the game almost to a stop for a split second, so the smash lands hard.
-func _hit_stop(duration: float) -> void:
-	Engine.time_scale = 0
-	# ignore_time_scale = true, so the timer runs in real time even while the game is slowed
-	var timer := get_tree().create_timer(duration, true, false, true)
-	timer.timeout.connect(Engine.set.bind("time_scale", 1.0))
-
 # A ground pound doesn't stop on thin one-way platforms: it drops straight through.
 # Only when every floor tile under Dad is a platform (half on solid ground = land).
 # Returns true if it dropped through (so this frame doesn't count as a landing).
@@ -397,20 +392,35 @@ func _smash_breakable_floor() -> bool:
 			continue
 		if layer.tile_set.get_custom_data_layer_by_name("breakable") < 0:
 			continue   # this tileset has no "breakable" data
-		# Check under both feet so a pound on the seam between two tiles breaks both
-		for foot_x in [-5.0, 5.0]:
-			var cell := layer.local_to_map(layer.to_local(global_position + Vector2(foot_x, 7.0)))
+		# Every tile Dad is standing on breaks at once, edge to edge. If one he only
+		# touches with his edge were left for the ripple, he'd land on it during the
+		# hit-stop and the pound would end there.
+		for cell in _cells_under_body(layer):
 			if _is_breakable(layer, cell):
 				_break_cell(layer, cell)
 				_ripple_break(layer, cell, -1)
 				_ripple_break(layer, cell, 1)
 				smashed = true
 
-
 	if smashed:
 		velocity = Vector2(0.0, ground_pound_speed)   # move_and_slide zeroed it; keep falling
-		_hit_stop(break_hit_stop_time)
+		HitStop.start(get_tree(), break_hit_stop_time)
 	return smashed
+
+
+# The row of tiles just under Dad, from his left edge to his right edge. The edges
+# reach a pixel further out: the collision margin lets him stand on a tile that his
+# edge only touches (e.g. his side lined up exactly with a tile's side).
+func _cells_under_body(layer: TileMapLayer) -> Array[Vector2i]:
+	var box: Rect2 = body_shape.shape.get_rect()
+	var left := global_position + body_shape.position + Vector2(box.position.x - 1.0, 7.0)
+	var right := global_position + body_shape.position + Vector2(box.end.x + 1.0, 7.0)
+	var first := layer.local_to_map(layer.to_local(left))
+	var last := layer.local_to_map(layer.to_local(right))
+	var cells: Array[Vector2i] = []
+	for x in range(first.x, last.x + 1):
+		cells.append(Vector2i(x, first.y))
+	return cells
 
 
 func _is_breakable(layer: TileMapLayer, cell: Vector2i) -> bool:

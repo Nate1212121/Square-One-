@@ -29,6 +29,12 @@ extends Node2D
 	set(value):
 		close_channel = value
 		queue_redraw()
+## Open by default: it stays open and only close triggers / close channel can shut it
+## (open triggers aren't needed). A keycard door starts already unlocked.
+@export var start_open := false:
+	set(value):
+		start_open = value
+		queue_redraw()
 @export var require_all_triggers := true   # off: any one trigger is enough to open it
 @export var entrance := false              # opens for the player coming up from below instead
 @export var color := Color(0.94, 0.77, 0.25)   # lamp color (match the button)
@@ -176,6 +182,8 @@ func _find_nodes(paths: Array[NodePath]) -> Array[Node]:
 func _wants_open() -> bool:
 	if _any_on(_close_triggers):
 		return false   # a closing trigger is on: shut, whatever else is on
+	if start_open:
+		return true
 	if _triggers.is_empty():
 		return not _close_triggers.is_empty()   # only closing triggers: open by default
 	if require_all_triggers:
@@ -320,8 +328,10 @@ func _draw() -> void:
 	draw_rect(Rect2(gap / 2.0 - Vector2(2, 2), Vector2(4, 4)), color)
 	# Channel names, so linked doors in other rooms are easy to spot
 	var label := ""
+	if start_open and not entrance:
+		label = "open"
 	if channel != "":
-		label = "ch: " + channel
+		label += ("  " if label != "" else "") + "ch: " + channel
 	if close_channel != "":
 		label += ("  " if label != "" else "") + "close: " + close_channel
 	if label != "":

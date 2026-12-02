@@ -8,6 +8,7 @@ extends CharacterBody2D
 # wall or get pushed out the far side like the old physics-engine kid could.
 
 signal came_home(hand: Hand)
+signal bounced   # hit something (wall, floor, printer...); sent at the touching point, before the bounce changes its speed
 
 enum State { FLYING, ROLLING, RETURNING, POPPED }
 
@@ -20,6 +21,7 @@ const POP_BURST_TIME := 0.35
 const QUIP_HIT_SPEED := 60.0   # hitting a wall at least this fast can make the kid say something (kid_lines.gd)
 const SOUND_HIT_SPEED := 30.0  # hitting anything at least this fast makes a sound (sound_bank.gd)
 const LOUD_HIT_SPEED := 400.0  # hitting this fast or faster makes the sound at full volume
+const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 
 @export var bounciness := 0.4           # speed kept bouncing off a plain wall or floor
 @export var stick_speed := 40.0         # bouncing off the floor slower than this = stay down
@@ -75,6 +77,7 @@ func fly(delta: float) -> void:
 		var hit := move_and_collide(linear_velocity * delta * time_left)
 		if hit == null:
 			break
+		bounced.emit()
 		var motion_length := (linear_velocity * delta * time_left).length()
 		time_left *= hit.get_remainder().length() / maxf(motion_length, 0.0001)
 		if bounce_off(hit):
@@ -284,3 +287,24 @@ static func predicted_position(start: Vector2, velocity: Vector2, time: float) -
 	var gravity: Vector2 = ProjectSettings.get_setting("physics/2d/default_gravity") \
 		* ProjectSettings.get_setting("physics/2d/default_gravity_vector")
 	return start + velocity * (ticks * tick) + gravity * (tick * tick * ticks * (ticks + 1.0) / 2.0)
+
+
+# What a thrown kid flying straight from `from` to `to` would hit first (like intersect_ray),
+# or {} if nothing. Kids fly up (and sideways) through one-way platforms and only land on
+# one when coming down onto its top, so that's the only time a platform counts. A plain
+# raycast stops at every platform, from any side.
+static func path_hit(world: World2D, from: Vector2, to: Vector2, exclude: Array[RID] = []) -> Dictionary:
+	var ray := PhysicsRayQueryParameters2D.create(from, to, HandThrower.WORLD_LAYER, exclude)
+	var dir := (to - from).normalized()
+	for i in LevelRay.MAX_PLATFORMS:
+		var hit := world.direct_space_state.intersect_ray(ray)
+		if hit.is_empty() or not LevelRay.is_platform(hit, HandThrower.WORLD_LAYER):
+			return hit
+		if dir.y > 0.0 and hit.normal.y < -0.5:
+			return hit   # falling onto the platform's top: the kid lands here
+		if hit.position.distance_to(to) <= 0.5:
+			return {}    # the platform is at the very end of this stretch
+		ray.from = hit.position + dir * 0.5   # carry on from inside it (rays ignore shapes they start in)
+		if LevelRay.solid_at(world, ray.from, HandThrower.WORLD_LAYER, exclude):
+			return hit   # clipped the end of a platform where it runs into a wall
+	return {}

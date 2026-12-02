@@ -38,6 +38,8 @@ var _face: Polygon2D
 
 
 func _ready() -> void:
+	if start_open and not Engine.is_editor_hint():
+		unlocked = true   # already unlocked: open from the start, no card needed
 	super._ready()
 	if Engine.is_editor_hint():
 		return
@@ -96,7 +98,7 @@ func _add_reader() -> void:
 	_reader.add_child(_face)
 	# The slot runs right across, open at both sides, as tall as the card
 	_reader.add_child(_poly(Rect2(top_left.x, SLOT_Y - CARD_HALF.y, size.x, CARD_HALF.y * 2.0), SLOT_COLOR))
-	_led = _poly(Rect2(-1, top_left.y + 2, 2, 2), LOCKED_COLOR)
+	_led = _poly(Rect2(-1, top_left.y + 2, 2, 2), OPEN_COLOR if unlocked else LOCKED_COLOR)
 	_reader.add_child(_led)
 
 
@@ -222,4 +224,4 @@ func _draw() -> void:
 	draw_rect(Rect2(top_left, READER_SIZE), FRAME_COLOR)
 	draw_rect(Rect2(top_left + Vector2.ONE, READER_SIZE - Vector2(2, 2)), FACE_COLOR)
 	draw_rect(Rect2(top_left.x, center.y + SLOT_Y - CARD_HALF.y, READER_SIZE.x, CARD_HALF.y * 2.0), SLOT_COLOR)
-	draw_rect(Rect2(center.x - 1, top_left.y + 2, 2, 2), LOCKED_COLOR)
+	draw_rect(Rect2(center.x - 1, top_left.y + 2, 2, 2), OPEN_COLOR if start_open else LOCKED_COLOR)

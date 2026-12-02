@@ -2,6 +2,8 @@ class_name Guard
 extends CharacterBody2D
 # Security guard: types at a desk (or patrols), spots the player, chases and punches them.
 # A ground pound or a fast thrown hand breaks it into pieces.
+# Guards are solid to each other (the Enemy layer is in their collision mask): a
+# patrolling guard that bumps into another one turns around, like at a wall.
 
 signal defeated
 
@@ -16,6 +18,7 @@ const PUNCH_SIZE := Vector2(10, 8)          # size of the punch's hit box
 const HIT_STOP_TIME := 0.06                 # freeze-frame when defeated (seconds)
 const DEBRIS_LIFETIME := 1.4                # seconds the flying pieces stay before fading
 const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
+const HitStop := preload("res://scripts/player/hit_stop.gd")
 
 @export var start_facing := 1         # 1 = right, -1 = left
 @export var starts_at_desk := true    # sits typing until it spots the player
@@ -248,7 +251,7 @@ func _face(dx: float) -> void:
 		facing = -1
 
 
-# Can we keep walking this way? No wall right in front, and floor ahead.
+# Can we keep walking this way? No wall (or other guard) right in front, and floor ahead.
 func _can_walk(dir: int) -> bool:
 	if test_move(global_transform, Vector2(dir * 2, 0)):
 		return _is_step(Vector2(dir * 2, 0))   # a low step is fine, a wall isn't
@@ -387,7 +390,7 @@ func _defeat(knock: Vector2) -> void:
 	visual.hide()
 	Sfx.play(self, "guard_ko")
 	Sfx.play(self, "guard_oof")
-	_hit_stop()
+	HitStop.start(get_tree(), HIT_STOP_TIME)
 
 
 # Copy one body part into its own RigidBody2D out in the level and throw it.
@@ -430,15 +433,6 @@ func _flash_then_fade(piece: Node2D, look: Polygon2D) -> void:
 	tween.tween_interval(DEBRIS_LIFETIME)
 	tween.tween_property(piece, "modulate:a", 0.0, 0.3)
 	tween.tween_callback(piece.queue_free)
-
-
-# Slow the game almost to a stop for a split second, so the hit lands hard.
-func _hit_stop() -> void:
-	Engine.time_scale = 0
-	# Real-time timer that sets Engine.time_scale back to 1 directly, so the game
-	# speeds up again even if this guard is freed in the meantime.
-	var timer := get_tree().create_timer(HIT_STOP_TIME, true, false, true)
-	timer.timeout.connect(Engine.set.bind("time_scale", 1.0))
 
 
 # Look ------------------------------------------------------------------------

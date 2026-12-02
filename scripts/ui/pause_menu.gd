@@ -11,6 +11,7 @@ extends CanvasLayer
 
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const THEME := preload("res://assets/ui/pixel_theme.tres")
+const HitStop := preload("res://scripts/player/hit_stop.gd")
 const LAYER := 60                  # above the story HUD (20) and the aim vignette (10)
 const DIM := Color(0, 0, 0, 0.55)  # the game shows through behind the menu
 const LABEL_WIDTH := 86.0
@@ -46,7 +47,7 @@ func is_open() -> bool:
 func can_pause() -> bool:
 	if get_tree().paused or _leave != Leave.NONE:
 		return false
-	if Engine.time_scale == 0.0:
+	if HitStop.is_active():
 		return false   # a hit-stop (a guard hit, a ground-pound smash)
 	var director := get_tree().get_first_node_in_group("story_director")
 	if director and (director.busy or director.climb_over):

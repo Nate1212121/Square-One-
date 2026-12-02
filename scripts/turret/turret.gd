@@ -14,20 +14,25 @@ const ON_TARGET_ANGLE := 0.25      # only fires when the barrel is this close to
 const MUZZLE_DISTANCE := 13.0      # shots come out this far along the barrel
 const HIT_BOX := Rect2(-7, -18, 14, 18)   # base + glass cage, in our own frame
 const HAND_HIT_SPEED := 60.0       # thrown fists slower than this just bump off
+const HAND_TOUCH_MARGIN := 1.0     # a fist this close to HIT_BOX (past its own edge) is touching us: always a hit
+const HAND_NEAR_MARGIN := 6.0      # a fist this close is a near miss: still a hit if it's flying toward us
 const STUN_BLINK_TIME := 0.5       # the light blinks red this long before it wakes up
+const BURST_GAP := 0.15            # seconds between the shots of one burst
 const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 
 @export_node_path("Node2D") var lever: NodePath   # the lever that switches this turret off
 @export var start_on := true
 @export var sight_range := 133.0   # only shoots at a player this close (133 = a third of a room's width)
 @export var lock_on_time := 0.75   # seconds it has to see the player before its first shot
-@export var fire_interval := 3.0   # seconds between shots while it keeps seeing them
+@export var fire_interval := 3.0   # seconds between bursts while it keeps seeing them (from a burst's last shot)
+@export_range(1, 20) var shots_per_burst := 1   # shots it fires each time, BURST_GAP seconds apart
 @export var bullet_speed := 130.0
-@export var stun_time := 3.0       # seconds a thrown fist knocks it out for
+@export var stun_time := 6.0       # seconds a thrown fist knocks it out for
 
 var active := true
 var lock_time := 0.0   # how long it has seen the player without a break (0 = not locked on)
 var cooldown := 0.0    # counts down after each shot; the next one waits for it
+var burst_left := 0    # shots still to come in the burst it's firing (0 = not mid-burst)
 var player: CharacterBody2D
 var bullets: Array[Node] = []
 var bob_time := 0.0
@@ -74,6 +79,7 @@ func reset() -> void:
 	bullets.clear()
 	lock_time = 0.0
 	cooldown = 0.0
+	burst_left = 0
 	barrel_pivot.rotation = -PI * 0.2   # up and to the right, clear of the feeder on top
 	body.position = Vector2.ZERO
 	body.frame = Look.READY
@@ -104,6 +110,7 @@ func stun() -> void:
 		return
 	var was_stunned := stun_left > 0.0
 	stun_left = stun_time
+	burst_left = 0   # a knockout cuts a burst short
 	if not was_stunned:
 		_show_off()
 	# Flash white on the hit
@@ -173,10 +180,19 @@ func _physics_process(delta: float) -> void:
 		lock_time += delta
 	else:
 		lock_time = 0.0
+		if burst_left > 0:
+			# Lost sight mid-burst: the rest of the burst is dropped, and the wait
+			# for the next one starts now.
+			burst_left = 0
+			cooldown = fire_interval
 		return
 	if lock_time >= lock_on_time and cooldown <= 0.0 and on_target and _muzzle_clear():
 		_fire()
-		cooldown = fire_interval
+		if burst_left > 0:
+			burst_left -= 1   # a follow-up shot in the burst
+		else:
+			burst_left = shots_per_burst - 1   # first shot of a new burst
+		cooldown = BURST_GAP if burst_left > 0 else fire_interval
 
 
 # Seconds until the next shot if it keeps seeing the player (INF if it isn't locked on).
@@ -244,7 +260,8 @@ func _check_thrown_hands() -> void:
 		hand_last[hand] = [hand.global_position, speed]
 		if hand.is_going_home() or hit:
 			continue
-		if maxf(speed, last[1]) >= HAND_HIT_SPEED and _path_hits_us(last[0], hand.global_position):
+		if maxf(speed, last[1]) >= HAND_HIT_SPEED \
+				and _path_hits_us(last[0], hand.global_position, hand.linear_velocity):
 			hit = true
 	for hand in hand_last.keys():
 		if not seen.has(hand):
@@ -253,11 +270,19 @@ func _check_thrown_hands() -> void:
 		stun()
 
 
-func _path_hits_us(from: Vector2, to: Vector2) -> bool:
-	var box := HIT_BOX.grow(Hand.RADIUS + 1.0)
+# Touching us counts from any direction. A near miss only counts while the fist is
+# heading toward our middle, so a fist thrown away from a printer Dad stands next to
+# (it starts out inside the near-miss box) doesn't knock it out.
+func _path_hits_us(from: Vector2, to: Vector2, velocity: Vector2) -> bool:
+	var touch_box := HIT_BOX.grow(Hand.RADIUS + HAND_TOUCH_MARGIN)
+	var near_box := HIT_BOX.grow(Hand.RADIUS + HAND_NEAR_MARGIN)
+	var heading := to_local(to + velocity) - to_local(to)   # in our own frame (we may be on a wall)
 	var steps := maxi(1, ceili(from.distance_to(to) / 2.0))   # a check every 2 pixels
 	for i in steps + 1:
-		if box.has_point(to_local(from.lerp(to, float(i) / steps))):
+		var point := to_local(from.lerp(to, float(i) / steps))
+		if touch_box.has_point(point):
+			return true
+		if near_box.has_point(point) and heading.dot(HIT_BOX.get_center() - point) > 0.0:
 			return true
 	return false
 
@@ -274,9 +299,11 @@ func _process(delta: float) -> void:
 		else:
 			body.frame = Look.OFF
 		return
-	# Just before a shot the light blinks white and the printer chugs, getting ready.
+	# Just before a burst the light blinks white and the printer chugs, getting ready.
+	# (Not again between the shots of a burst.)
 	var wait := time_to_shot()
-	var warning := wait < WARNING_TIME and wait > 0.0 and player != null and not DeathEffect.is_dying(player)
+	var warning := burst_left == 0 and wait < WARNING_TIME and wait > 0.0 \
+			and player != null and not DeathEffect.is_dying(player)
 	if warning and int(wait * 20.0) % 2 == 0:
 		body.frame = Look.WARNING
 	else:
