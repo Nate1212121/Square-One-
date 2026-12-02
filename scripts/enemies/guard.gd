@@ -23,8 +23,9 @@ const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 @export var type_speed := 9.0         # key presses per second while typing
 @export var patrol_speed := 35.0
 @export var chase_speed := 80.0
-@export var sight_range := 110.0      # notices the player this far away sideways...
-@export var sight_height := 24.0      # ...if they're at most this far above or below
+@export var sight_range := 110.0      # notices the player this far away in front of it...
+@export var sight_behind := 20.0      # ...or this close behind it (it hears you)...
+@export var sight_height := 24.0      # ...if they're at most this far above or below, and no wall is in the way
 @export var give_up_range := 180.0    # stops chasing when the player gets this far away
 @export var punch_range := 20.0       # starts a punch when this close
 @export var alert_time := 0.3         # pause after noticing the player
@@ -184,6 +185,10 @@ func _find_player() -> void:
 func _set_state(new_state: State) -> void:
 	state = new_state
 	state_time = 0.0
+	if new_state == State.ALERT:
+		Sfx.play(self, "guard_alert")
+	elif new_state == State.PUNCH:
+		Sfx.play(self, "guard_punch")
 
 
 # Stand still, then move on to the next state after `wait` seconds.
@@ -202,12 +207,19 @@ func _patrol(to_player: Vector2) -> void:
 		_set_state(State.ALERT)
 
 
-# Close enough, and nothing solid in between (one-way platforms don't block the view).
+# What the guard can see: the way its cap faces (and a little behind), at about its own
+# height, and never through walls, floors or closed doors (one-way platforms don't block it).
 func _sees_player(to_player: Vector2) -> bool:
-	if player == null or absf(to_player.x) >= sight_range or absf(to_player.y) >= sight_height:
+	if player == null or DeathEffect.is_dying(player):
 		return false
+	if absf(to_player.y) >= sight_height:
+		return false
+	var ahead := to_player.x * facing
+	if ahead >= sight_range or ahead <= -sight_behind:
+		return false
+	var eye := global_position + Vector2(0, -3)
 	var exclude: Array[RID] = [get_rid(), player.get_rid()]
-	return LevelRay.cast(get_world_2d(), global_position, player.global_position, exclude).is_empty()
+	return LevelRay.cast(get_world_2d(), eye, player.global_position, exclude).is_empty()   # (sees through one-way platforms)
 
 
 func _chase(to_player: Vector2) -> void:
@@ -319,6 +331,7 @@ func _check_thrown_hands() -> void:
 			# The hand bounces back off us.
 			hand.linear_velocity = Vector2(-hand_velocity.x * 0.4, -absf(hand_velocity.y) * 0.3 - 60.0)
 			_defeat(hand_velocity.normalized())
+			KidQuip.maybe_say(hand, "guard")
 			return
 	# Forget hands that were recalled or freed.
 	for hand in hand_last_position.keys():
@@ -370,6 +383,8 @@ func _defeat(knock: Vector2) -> void:
 	_launch_piece(front_fist, Vector2(3, 3),   knock * 260.0 + Vector2(side * 40.0, -220), side * 30.0)
 	_launch_piece(back_fist,  Vector2(3, 3),   knock * 170.0 + Vector2(-side * 50.0, -240), -side * 30.0)
 	visual.hide()
+	Sfx.play(self, "guard_ko")
+	Sfx.play(self, "guard_oof")
 	_hit_stop()
 
 
