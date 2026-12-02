@@ -4,7 +4,10 @@ extends RefCounted
 # hatch debris and finding rooms and hatches. Use them as CutsceneTools.play_sound(self, ...).
 
 const GUARD_SCENE := preload("res://scenes/guard.tscn")
-const SLAB := preload("res://assets/TEMP/sprites/door_slab.png")
+const DAD_BODY := preload("res://assets/TEMP/sprites/slime_body.png")
+const KID_BODY := preload("res://assets/TEMP/sprites/slime_baby.png")
+const DAD_GREEN := Color(0.45, 0.86, 0.33)   # the player's colour (player.tscn tints the grey sprites)
+const SLAB := preload("res://assets/sprites/pieces/hatch.png")   # a broken hatch's bits fly off it
 
 
 # Plays a sound once (as a child of `parent`) and frees the player when it's done.
@@ -15,6 +18,7 @@ static func play_sound(parent: Node, stream: AudioStream, pitch: float, volume_d
 	player.stream = stream
 	player.pitch_scale = pitch
 	player.volume_db = volume_db
+	player.bus = &"SFX" if AudioServer.get_bus_index(&"SFX") >= 0 else &"Master"
 	parent.add_child(player)
 	player.play()
 	player.finished.connect(player.queue_free)
@@ -39,6 +43,31 @@ static func guard_puppet() -> Node2D:
 	var look: Node2D = guard.get_node("Visual").duplicate()
 	guard.free()
 	return look
+
+
+# Dad for cutscenes, with no brain: his body (12 x 12, its middle at 0, 0) and a kid on
+# each side where his fists are ("LeftKid" and "RightKid", 5 x 5).
+static func dad_puppet() -> Node2D:
+	var dad := Node2D.new()
+	var body := Sprite2D.new()
+	body.name = "Body"
+	body.texture = DAD_BODY
+	body.self_modulate = DAD_GREEN
+	dad.add_child(body)
+	for side in [-1, 1]:
+		var kid := kid_puppet()
+		kid.name = "RightKid" if side > 0 else "LeftKid"
+		kid.position = Vector2(9 * side, 2)
+		dad.add_child(kid)
+	return dad
+
+
+# One of Dad's kids (his fists) for cutscenes.
+static func kid_puppet() -> Sprite2D:
+	var kid := Sprite2D.new()
+	kid.texture = KID_BODY
+	kid.self_modulate = DAD_GREEN
+	return kid
 
 
 # Throws 14 bits of a broken hatch up from `at` (in `parent`'s coordinates).
