@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://0oiib7o4kmaw"
+path="res://.godot/imported/mouserelease1.ogg-1a5144a9381be399605fdb591a634dee.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/mouserelease1.ogg"
+dest_files=["res://.godot/imported/mouserelease1.ogg-1a5144a9381be399605fdb591a634dee.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

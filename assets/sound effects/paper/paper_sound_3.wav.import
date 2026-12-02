@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://c7xywkcc0ettg"
+path="res://.godot/imported/paper_sound_3.wav-d86647bd7e775721e7a9c1a26364e90b.sample"
+
+[deps]
+
+source_file="res://assets/sound effects/paper/paper_sound_3.wav"
+dest_files=["res://.godot/imported/paper_sound_3.wav-d86647bd7e775721e7a9c1a26364e90b.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://c6uvb2dotsixl"
+path="res://.godot/imported/impactPunch_heavy_000.ogg-e0e1cb5f017e3f9c771bdcd8d889ed1d.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/impactPunch_heavy_000.ogg"
+dest_files=["res://.godot/imported/impactPunch_heavy_000.ogg-e0e1cb5f017e3f9c771bdcd8d889ed1d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

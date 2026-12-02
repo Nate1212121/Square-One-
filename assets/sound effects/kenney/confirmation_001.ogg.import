@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://r5lprerwm8f"
+path="res://.godot/imported/confirmation_001.ogg-f9271115948e9e98e152f0f2f69f8e42.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/confirmation_001.ogg"
+dest_files=["res://.godot/imported/confirmation_001.ogg-f9271115948e9e98e152f0f2f69f8e42.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

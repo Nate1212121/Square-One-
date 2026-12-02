@@ -93,6 +93,7 @@ func _ready() -> void:
 	# Draw the body last so the fists pass behind it when they swing back
 	move_child($MainBody, -1)
 	peak_y = global_position.y
+	add_child(PlayerSounds.new())   # jump, landing and ground pound sounds (player_sounds.gd)
 
 
 func _physics_process(delta: float) -> void:

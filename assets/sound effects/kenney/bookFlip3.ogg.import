@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://odmyx16rfqmq"
+path="res://.godot/imported/bookFlip3.ogg-65fb5b3962e115c5e6fa4664e8e9ddef.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/bookFlip3.ogg"
+dest_files=["res://.godot/imported/bookFlip3.ogg-65fb5b3962e115c5e6fa4664e8e9ddef.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

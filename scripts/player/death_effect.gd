@@ -12,8 +12,6 @@ const WIPE_IN_TIME := 0.3      # black slides in until it covers the screen
 const WIPE_HOLD_TIME := 0.12   # fully black (the respawn happens here)
 const WIPE_OUT_TIME := 0.35    # black slides off, revealing the player
 const SLANT := 0.5             # how slanted the band's edges are (0 = straight, 1 = 45 degrees)
-const DEATH_SOUND := preload("res://assets/sound effects/crash.wav")
-const DEATH_SOUND_VOLUME_DB := 0.0
 
 var player: CharacterBody2D
 
@@ -84,14 +82,10 @@ func _run() -> void:
 	queue_free()
 
 
-# The sound lives on the tree root so it keeps playing even if the scene restarts.
+# A hit with the old crash under it (sound_bank.gd: "death" and "death_crash").
 func _play_death_sound() -> void:
-	var p := AudioStreamPlayer.new()
-	p.stream = DEATH_SOUND
-	p.volume_db = DEATH_SOUND_VOLUME_DB
-	get_tree().root.add_child(p)
-	p.play()
-	p.finished.connect(p.queue_free)
+	Sfx.play(player, "death")
+	Sfx.play(player, "death_crash")
 
 
 # Ring of blue dots flying outward from where the player died.

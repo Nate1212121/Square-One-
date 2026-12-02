@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://wwyw564ry8wq"
+path="res://.godot/imported/tick_004.ogg-36fe1148424b251a0628a9dce4efd036.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/tick_004.ogg"
+dest_files=["res://.godot/imported/tick_004.ogg-36fe1148424b251a0628a9dce4efd036.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

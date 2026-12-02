@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://cqvbxsd43qxkp"
+path="res://.godot/imported/impactWood_heavy_003.ogg-fc264ff6c0b02303eb6b9ee000cbc55b.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/impactWood_heavy_003.ogg"
+dest_files=["res://.godot/imported/impactWood_heavy_003.ogg-fc264ff6c0b02303eb6b9ee000cbc55b.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

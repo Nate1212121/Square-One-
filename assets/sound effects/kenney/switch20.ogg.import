@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://b3bcv5ats0utb"
+path="res://.godot/imported/switch20.ogg-151ee657017f5a945375aef508e8032e.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/switch20.ogg"
+dest_files=["res://.godot/imported/switch20.ogg-151ee657017f5a945375aef508e8032e.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://buf2v8t6p6cj3"
+path="res://.godot/imported/question_004.ogg-a056db192268bf3831376aa34dfdad18.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/question_004.ogg"
+dest_files=["res://.godot/imported/question_004.ogg-a056db192268bf3831376aa34dfdad18.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -16,22 +16,14 @@ const WORLD_LAYER := 1 | 16   # what thrown kids bump into: World + HandBlocker
 @export var fling_lean := 0.25       # Dad leans into the throw...
 @export var fling_hold := 0.08       # ...holds it for a moment...
 @export var fling_time := 0.35       # ...then wobbles back upright
-@export var throw_sound: AudioStream = preload("res://assets/sound effects/throw.wav")
 
 var thrown := {}          # fist -> its Hand out in the level, in the order they were thrown
 var hidden_shapes := {}   # fist -> its polygon while the kid is away
 var lean_tween: Tween
-var throw_player: AudioStreamPlayer
 
 @onready var player: PlayerMovement = get_parent()
 @onready var body: Polygon2D = player.get_node("MainBody")
 @onready var fists: Array[Polygon2D] = [player.get_node("LeftFist"), player.get_node("RightFist")]
-
-
-func _ready() -> void:
-	throw_player = AudioStreamPlayer.new()
-	throw_player.stream = throw_sound
-	add_child(throw_player)
 
 
 func _physics_process(_delta: float) -> void:
@@ -68,7 +60,7 @@ func throw_at(target: Vector2, from := Vector2.INF) -> bool:
 
 	thrown[fist] = hand
 	hide_fist(fist)
-	throw_player.play()
+	Sfx.play(self, "throw")
 	fling(target)
 	hand_thrown.emit()
 	return true
@@ -166,5 +158,6 @@ func _on_hand_came_home(hand: Hand) -> void:
 	thrown.erase(hand.home)
 	show_fist(hand.home)
 	hand.queue_free()
+	Sfx.play(self, "catch")
 	hand_returned.emit()
 
