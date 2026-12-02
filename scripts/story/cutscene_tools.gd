@@ -76,10 +76,9 @@ static func room_at(tree: SceneTree, point: Vector2) -> Node2D:
 static func hatch_x(room: Node2D) -> float:
 	var hatch := room.get_node_or_null("EntranceHatch") as Node2D
 	if hatch:
-		var tiles = hatch.get("size_tiles")
-		if tiles == null:
-			tiles = 3
-		return hatch.global_position.x + tiles * 8.0
+		if hatch.has_method("get_gap_size"):
+			return hatch.global_position.x + hatch.get_gap_size().x / 2.0
+		return hatch.global_position.x + 24.0
 	var marker := room.get_node_or_null("Entrance") as Node2D
 	if marker:
 		return marker.global_position.x

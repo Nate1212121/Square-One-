@@ -12,6 +12,10 @@ const HAND_HIT_SPEED := 40.0        # a thrown hand at least this fast flicks it
 const OFF_COLOR := Color(0.95, 0.2, 0.2)
 const ON_COLOR := Color(0.3, 0.95, 0.4)
 
+## Doors with the same Channel (or Close Channel) listen to this lever from
+## any room in the tower. Leave empty to only link doors by their trigger paths.
+@export var channel := ""
+
 var is_flipped := false
 var player: CharacterBody2D
 
@@ -21,6 +25,7 @@ var player: CharacterBody2D
 
 
 func _ready() -> void:
+	add_to_group("puzzle_triggers")
 	var room := _my_room()
 	if room:
 		room.reset.connect(reset)

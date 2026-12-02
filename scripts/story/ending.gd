@@ -219,8 +219,8 @@ func _burst_the_hatch() -> Vector2:
 	var door := Vector2(5.5 * 16.0, 13.0 * 16.0)
 	if hatch:
 		var half_width := 24.0
-		if hatch.get("size_tiles") != null:
-			half_width = hatch.get("size_tiles") * 8.0
+		if hatch.has_method("get_gap_size"):
+			half_width = hatch.get_gap_size().x / 2.0
 		door = hatch.position + Vector2(half_width, 0)
 		hatch.hide()
 		hatch.process_mode = Node.PROCESS_MODE_DISABLED

@@ -1,6 +1,6 @@
 @tool
 class_name MetalAutotileLayer
-extends TileMapLayer
+extends SpikeLayer
 ## Auto-tiles the MetalOffice block, including the "depth" rings Godot's
 ## built-in terrains can't do.
 ##
@@ -8,13 +8,17 @@ extends TileMapLayer
 ## or erase. Every cell nearby is re-picked automatically:
 ##   outer ring  -> corners / edges / inner corners / 1-thick pillar pieces
 ##   everything inside -> the center tile
-## Straight edges use the clean middle edge tile 70% of the time and each of
-## the two scuffed ones 15%.
+## Straight edges use the clean middle edge tile 86% of the time and each of
+## the two scuffed ones 7%.
 ## Thin platforms join up the same way: paint any platform piece and the
 ## ends get capped (a platform running into a wall stays open on that side).
 ##
 ## Special tiles (one tile each, no auto-tiling):
 ##   grid  (6,3) blocks the player, lets hands through   (PlayerBlocker)
+##   plus  (6,2) same as grid, bigger-looking art
+##   breakable (6,4) checkerboard: solid, smashed by a high ground pound
+##   spikes (0,6) plain, (1,6) slimed: kill the player (SpikeLayer).
+##     Alternatives: 0 up, 1 down, 2 pointing right, 3 pointing left.
 ##   water (0,5) lets the player through, blocks hands   (HandBlocker), animated
 ## Those, props, and tiles from other atlases are left alone and count as
 ## empty space for the blocks around them.
@@ -60,6 +64,10 @@ const PLATFORM_MID := Vector2i(5, 5)
 const PLATFORM_RIGHT := Vector2i(6, 5)
 # Special tiles (not auto-tiled, listed here so you can find them)
 const GRID := Vector2i(6, 3)
+const PLUS_GRID := Vector2i(6, 2)
+const BREAKABLE := Vector2i(6, 4)
+const SPIKES := Vector2i(0, 6)
+const SPIKES_SLIMED := Vector2i(1, 6)
 const WATER := Vector2i(0, 5)
 
 const TRANSPOSE := TileSetAtlasSource.TRANSFORM_TRANSPOSE
@@ -210,12 +218,12 @@ func _outer_tile(p: Vector2i) -> Array:
 	return [SINGLE, 0]
 
 
-## Straight edges: the clean middle tile (index 1) 70%, the others 15% each.
+## Straight edges: the clean middle tile (index 1) 86%, the others 7% each.
 func _vary_edge(options: Array[Vector2i], p: Vector2i) -> Vector2i:
 	var r := posmod(_roll(p, 1), 100)
-	if r < 70:
+	if r < 86:
 		return options[1]
-	if r < 85:
+	if r < 93:
 		return options[0]
 	return options[2]
 

@@ -1,9 +1,27 @@
 [gd_scene format=3 uid="uid://bdbydkanlrsjq"]
 
 [ext_resource type="Script" uid="uid://ptxqj18huy4r" path="res://scripts/roomSystem/tower.gd" id="1_p8022"]
+[ext_resource type="PackedScene" uid="uid://6oo8robtdgev" path="res://scenes/rooms/platforming1.tscn" id="2_ay4al"]
+[ext_resource type="PackedScene" uid="uid://ckxig3h4kiixm" path="res://scenes/rooms/platforming2.tscn" id="5_jfguu"]
+[ext_resource type="PackedScene" uid="uid://deenjscr7hdi6" path="res://scenes/rooms/combat2.tscn" id="6_85u2j"]
 [ext_resource type="PackedScene" uid="uid://yubbfjuoy7hr" path="res://scenes/rooms/combat1.tscn" id="11_olwqo"]
+[ext_resource type="Script" uid="uid://nytkc3runk2h" path="res://scripts/roomSystem/debug_start.gd" id="12_dbgst"]
 
-[node name="Tower" type="Node2D" unique_id=1862635730]
+[node name="Tower" type="Node2D" unique_id=1862635730 node_paths=PackedStringArray("start_room")]
 script = ExtResource("1_p8022")
+start_room = NodePath("SampleRoom")
 
-[node name="SampleRoom" parent="." unique_id=1189043717 instance=ExtResource("11_olwqo")]
+[node name="SampleRoom" parent="." unique_id=1189043717 instance=ExtResource("2_ay4al")]
+
+[node name="SampleRoom2" parent="." unique_id=2139497440 instance=ExtResource("11_olwqo")]
+position = Vector2(400, 0)
+
+[node name="DebugStart" type="Marker2D" parent="." unique_id=1955314717]
+position = Vector2(1240, 199)
+script = ExtResource("12_dbgst")
+
+[node name="Platformin2" parent="." unique_id=818877800 instance=ExtResource("5_jfguu")]
+position = Vector2(800, 0)
+
+[node name="SampleRoom3" parent="." unique_id=1145517259 instance=ExtResource("6_85u2j")]
+position = Vector2(1200, 0)

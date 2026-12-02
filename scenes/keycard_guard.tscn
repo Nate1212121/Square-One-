@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="1_guard"]
+[ext_resource type="Script" path="res://scripts/enemies/keycard_guard.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://scenes/items/keycard.tscn" id="3_card"]
+
+[node name="KeycardGuard" instance=ExtResource("1_guard")]
+script = ExtResource("2_script")
+
+[node name="Outline" type="Polygon2D" parent="Visual/BackFist" index="0"]
+show_behind_parent = true
+color = Color(0.34, 0.03, 0.07, 1)
+polygon = PackedVector2Array(-2, -2, 3, -2, 3, 3, -2, 3)
+
+[node name="Outline" type="Polygon2D" parent="Visual/Body" index="0"]
+show_behind_parent = true
+color = Color(0.34, 0.03, 0.07, 1)
+polygon = PackedVector2Array(-7, -7, 7, -7, 7, 7, -7, 7)
+
+[node name="Outline" type="Polygon2D" parent="Visual/Hat" index="0"]
+show_behind_parent = true
+color = Color(0.34, 0.03, 0.07, 1)
+polygon = PackedVector2Array(-5, -5, 5, -5, 5, -2, 8, -2, 8, 1, -6, 1, -6, -2, -5, -2)
+
+[node name="Outline" type="Polygon2D" parent="Visual/FrontFist" index="0"]
+show_behind_parent = true
+color = Color(0.34, 0.03, 0.07, 1)
+polygon = PackedVector2Array(-2, -2, 3, -2, 3, 3, -2, 3)
+
+[node name="Keycard" parent="Visual" index="2" instance=ExtResource("3_card")]
+position = Vector2(2, 3)

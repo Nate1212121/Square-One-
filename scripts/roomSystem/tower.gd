@@ -27,6 +27,9 @@ extends Node2D
 signal room_entered(room: Room)   # the player just walked/climbed/fell into this room
 
 const ExitLift := preload("res://scripts/roomSystem/exit_lift.gd")
+# By path, not by class name, so this script still loads in the editor before
+# Godot has registered the DebugStart class.
+const DebugStartScript := preload("res://scripts/roomSystem/debug_start.gd")
 const TILE := 8.0
 
 enum Snap { SCREENS, TILES, OFF }
@@ -72,6 +75,10 @@ func _ready() -> void:
 
 	player = get_tree().root.find_child("Player", true, false) as Node2D
 	exit_lift.player = player
+	var debug_start := _active_debug_start()
+	if debug_start:
+		_start_at_debug_start(debug_start)
+		return
 	var start := start_room if start_room else rooms[0]
 	_move_player_to_start(start)
 	_enter(start)
@@ -181,6 +188,33 @@ func _move_player_to_start(room: Room) -> void:
 		player.global_position = spawn.global_position
 		if player is CharacterBody2D:
 			player.velocity = Vector2.ZERO
+
+
+# The first DebugStart under the Tower that's switched on, or null.
+func _active_debug_start() -> Node2D:
+	for node in find_children("*", "", true, false):
+		if node.get_script() == DebugStartScript and node.active:
+			return node
+	return null
+
+
+# Testing: start at a DebugStart instead of the start room. Dying before
+# landing anywhere puts you back on it too.
+func _start_at_debug_start(marker: Node2D) -> void:
+	var room := room_at(marker.global_position)
+	if room == null:
+		push_warning("Tower: DebugStart '%s' isn't inside any room, ignoring it." % marker.name)
+		var start := start_room if start_room else get_rooms()[0]
+		_move_player_to_start(start)
+		_enter(start)
+		return
+	print("Tower: starting at DebugStart '%s' (untick Active on it to start normally)." % marker.name)
+	if player:
+		player.global_position = marker.global_position
+		if player is CharacterBody2D:
+			player.velocity = Vector2.ZERO
+	_enter(room)
+	entry_spot = marker.global_position
 
 
 # If the player just came up from `below` into `room` through an entrance hatch

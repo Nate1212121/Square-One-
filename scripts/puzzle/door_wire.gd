@@ -26,16 +26,16 @@ func _draw() -> void:
 	var target := door.to_global(door.get_gap_size() / 2.0).round()
 	var lit_color := door.color
 	lit_color.a = 0.9
-	_draw_wires(door, door.trigger_paths, target, lit_color, false)
-	_draw_wires(door, door.close_trigger_paths, target, lit_color, true)
+	_draw_wires(door.get_wired_triggers(false), target, lit_color, false)
+	_draw_wires(door.get_wired_triggers(true), target, lit_color, true)
 
 
 # Each wire runs in a straight line from the trigger to the middle of the door.
-func _draw_wires(door: PistonDoor, paths: Array[NodePath], target: Vector2, lit_color: Color, dashed: bool) -> void:
-	for path in paths:
-		var trigger := door.get_node_or_null(path) as Node2D
-		if trigger == null:
+func _draw_wires(triggers: Array[Node], target: Vector2, lit_color: Color, dashed: bool) -> void:
+	for node in triggers:
+		if not is_instance_valid(node) or not node is Node2D:
 			continue
+		var trigger := node as Node2D
 		var wire_color := COLOR
 		if _is_on(trigger):
 			wire_color = lit_color

@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[node name="Keycard" type="Node2D"]
+
+[node name="Card" type="Polygon2D" parent="."]
+color = Color(0.22, 0.47, 0.98, 1)
+polygon = PackedVector2Array(-3, -2, 3, -2, 3, 2, -3, 2)
+
+[node name="Stripe" type="Polygon2D" parent="."]
+color = Color(0.09, 0.18, 0.5, 1)
+polygon = PackedVector2Array(-3, -1, 3, -1, 3, 0, -3, 0)
+
+[node name="Chip" type="Polygon2D" parent="."]
+color = Color(0.95, 0.8, 0.3, 1)
+polygon = PackedVector2Array(-2, 0, -1, 0, -1, 1, -2, 1)
+
+[node name="Shine" type="Polygon2D" parent="."]
+color = Color(0.65, 0.85, 1, 1)
+polygon = PackedVector2Array(1, 0, 2, 0, 2, 1, 1, 1)

@@ -9,11 +9,15 @@ extends CharacterBody2D
 
 signal came_home(hand: Hand)
 
-enum State { FLYING, ROLLING, RETURNING }
+enum State { FLYING, ROLLING, RETURNING, POPPED }
 
 const RADIUS := 2.5      # same as the circle in hand.tscn
 const MAX_HITS := 4      # bounces handled in one tick (e.g. into a corner)
 const MAX_SPEED := 1200.0
+const POP_DOTS := 6          # popped on spikes: a mini version of Dad's death burst
+const POP_RADIUS := 10.0
+const POP_BURST_TIME := 0.35
+const POP_SOUND := preload("res://assets/sound effects/crash.wav")
 
 @export var bounciness := 0.4           # speed kept bouncing off a plain wall or floor
 @export var stick_speed := 40.0         # bouncing off the floor slower than this = stay down
@@ -25,6 +29,7 @@ const MAX_SPEED := 1200.0
 @export var return_start_speed := 150.0
 @export var return_accel := 1500.0
 @export var return_time_limit := 2.0    # a recall never takes longer than this: it just reappears on Dad
+@export var pop_time := 4.0             # popped on spikes: this long before it pops back onto Dad
 
 # Kept under the RigidBody names so guards, levers and buttons can read and set them.
 var linear_velocity := Vector2.ZERO
@@ -35,6 +40,7 @@ var home: Node2D          # the fist this kid flies back to
 var return_speed := 0.0
 var return_time := 0.0
 var stuck_time := 0.0
+var pop_time_left := 0.0
 
 var gravity: Vector2 = ProjectSettings.get_setting("physics/2d/default_gravity") \
 	* ProjectSettings.get_setting("physics/2d/default_gravity_vector")
@@ -51,6 +57,10 @@ func _physics_process(delta: float) -> void:
 			check_stuck(delta)
 		State.RETURNING:
 			fly_home(delta)
+		State.POPPED:
+			pop_time_left -= delta
+			if pop_time_left <= 0.0:
+				came_home.emit(self)   # HandThrower pops the fist back into place
 
 
 func fly(delta: float) -> void:
@@ -141,7 +151,7 @@ func stick() -> void:
 
 
 func go_home() -> void:
-	if state == State.RETURNING:
+	if state == State.RETURNING or state == State.POPPED:
 		return
 	state = State.RETURNING
 	return_speed = return_start_speed
@@ -165,6 +175,63 @@ func fly_home(delta: float) -> void:
 
 func is_going_home() -> bool:
 	return state == State.RETURNING
+
+
+func is_popped() -> bool:
+	return state == State.POPPED
+
+
+# Spikes call this. The kid bursts like a tiny Dad death and is out of play for
+# pop_time seconds, then pops back onto Dad.
+func pop() -> void:
+	if state == State.RETURNING or state == State.POPPED:
+		return
+	state = State.POPPED
+	pop_time_left = pop_time
+	remove_from_group("thrown_hands")   # guards, levers and spikes ignore it now
+	collision_layer = 0                 # buttons stop feeling it
+	collision_mask = 0
+	linear_velocity = Vector2.ZERO
+	angular_velocity = 0.0
+	pop_burst()
+	hide()
+
+
+func pop_burst() -> void:
+	var world := get_parent()
+	var color := Color.WHITE
+	for child in get_children():
+		if child is Polygon2D:
+			color = child.color
+			break
+	var dot_shape := PackedVector2Array()
+	for i in 6:
+		dot_shape.append(Vector2.from_angle(TAU * i / 6.0) * 1.5)
+	for i in POP_DOTS:
+		var dot := Polygon2D.new()
+		dot.polygon = dot_shape
+		dot.color = color
+		dot.z_index = 50
+		world.add_child(dot)
+		dot.global_position = global_position
+		var dir := Vector2.from_angle(TAU * i / POP_DOTS - PI / 2.0)
+		var t := dot.create_tween().set_parallel()
+		t.tween_property(dot, "position", dot.position + dir * POP_RADIUS, POP_BURST_TIME) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		t.tween_property(dot, "scale", Vector2(0.3, 0.3), POP_BURST_TIME) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		t.tween_property(dot, "modulate:a", 0.0, POP_BURST_TIME * 0.5).set_delay(POP_BURST_TIME * 0.5)
+		t.chain().tween_callback(dot.queue_free)
+
+	# A small, high-pitched version of Dad's death sound
+	var sound := AudioStreamPlayer2D.new()
+	sound.stream = POP_SOUND
+	sound.pitch_scale = 1.8
+	sound.volume_db = -6.0
+	world.add_child(sound)
+	sound.global_position = global_position
+	sound.play()
+	sound.finished.connect(sound.queue_free)
 
 
 # Where a thrown kid will be after `time` seconds. It steps one physics tick at a

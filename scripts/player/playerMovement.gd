@@ -10,7 +10,7 @@ signal sprint_started                 # reached afterimage speed
 signal sprint_ended
 signal ground_pound_started
 signal ground_pound_landed            # landed fires too
-signal landing_boost(amount: float)   # jumped right after landing and got faster (0.0 to 1.0)
+signal super_jumped(strength: float)  # jumped right after a ground pound (0.0 = minor, 1.0 = major boost)
 signal wall_slide_started
 signal wall_slide_ended
 signal wall_jumped
@@ -32,44 +32,46 @@ signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" t
 
 @export_group("Ground Pound")
 @export var ground_pound_speed := 800.0   # straight-down speed while pounding
-@export var pound_jump_window := 0.25      # jump this soon after a pound landing for a super jump
+@export var pound_jump_window := 0.20      # jump this soon after a pound landing for a super jump
 # The super jump grows with how far the pound fell, counted in normal jump heights.
-@export var pound_jump_min_fall := 2.0     # this many or less = minor boost
+# Measured from where the pound STARTED (not the top of the jump before it), so
+# pounding late in a fall, or after a long wall slide, only counts the dive itself.
+@export var pound_jump_min_fall := 1.5     # this many or less = minor boost
 @export var pound_jump_full_fall := 5.0    # this many or more = major boost
-@export var pound_jump_minor := 1.5        # minor boost: jump this many times as high
+@export var pound_jump_minor := 1.3        # minor boost: jump this many times as high
 @export var pound_jump_minor_speed := 1.1  # minor boost: max running speed x this
-@export var pound_jump_major_height := 4.0 # major boost: jump this many times as high
+@export var pound_jump_major_height := 3.0 # major boost: jump this many times as high
 @export var pound_jump_major_speed := 1.5  # major boost: max running speed x this
+@export var pound_jump_steer_window := 0.03  # super jump with no direction held: press one this soon after for the sideways boost
 @export var shockwave_min_fall := 1.0
 @export var shockwave_full_fall := 5.0
 @export var shockwave_minor_distance := 30
 @export var shockwave_major_distance := 150
 
 @export_group("Breakable Blocks")
-@export var break_min_fall := 48.0  # pound from at least this high (pixels) to smash "breakable" tiles (48 = 6 metal tiles)
-@export var break_hit_stop_time := 0.1   # freeze-frame when blocks smash (seconds, real time)
+@export var break_min_fall := 96.0  # pound from at least this high (pixels) to smash "breakable" tiles (96 = 12 metal tiles)
+@export var break_hit_stop_time := 0.05   # freeze-frame when blocks smash (seconds, real time)
+@export var break_ripple_delay := 0.03   # the rest of the row breaks outward, one tile every this many seconds
 
 @export_group("Wall Slide & Jump")
 @export var wall_slide_gravity_scale := 0.1  # gravity while sliding (0.3 = 30% of normal)
 @export var wall_slide_max_fall := 60.0      # fastest you can slide down a wall
-@export var wall_jump_velocity := -200.0     # upward kick of a wall jump
+@export var wall_jump_velocity := -250.0     # upward kick of a wall jump
 @export var wall_jump_push := 120.0          # sideways kick away from the wall
 @export var wall_jump_lock_time := 0.15      # seconds you can't steer after a wall jump
 @export var wall_coyote_duration := 0.1      # can still wall jump briefly after leaving the wall
-@export var neutral_wall_jump_velocity := -218.0  # wall jump with no direction held: higher...
+@export var neutral_wall_jump_velocity := -250.0  # wall jump with no direction held: higher...
 @export var neutral_wall_jump_push := 80.0        # ...with only a small push...
 @export var neutral_wall_jump_lock_time := 0.06   # ...and a shorter steering lock
 
-@export_group("Landing Boost")
-@export var landing_boost_window := 0.2     # jump this soon after a ground pound landing for a speed boost
-@export var landing_boost_max := 85.0       # extra running speed from the biggest fall
-@export var landing_boost_min_fall := 16.0  # falls shorter than this (pixels) give no boost
-@export var landing_boost_max_fall := 136.0 # falls this tall or taller give the full boost
 
 
 var is_ground_pounding := false
 var pound_jump_timer := 0.0      # jump while > 0 for a super jump (slime blocks use this too)
 var pound_fall := 0.0            # how far the last ground pound fell, in pixels
+var pound_start_y := 0.0         # where the current ground pound started (its fall is measured from here)
+var super_jump_steer_timer := 0.0   # > 0: the super jump's sideways boost is still waiting for a direction
+var super_jump_speed_mult := 1.0    # ...and this is how big it'll be
 var is_wall_sliding := false
 var wall_normal_x := 0.0         # +1 = wall on our left (jump pushes right), -1 = wall on our right
 var is_sprinting := false
@@ -78,21 +80,18 @@ var coyote_timer := 0.0
 var jump_buffer_timer := 0.0
 var wall_coyote_timer := 0.0
 var wall_jump_lock_timer := 0.0
-var landing_boost_timer := 0.0
-var landing_boost_amount := 0.0  # how big a boost the last landing earned (0 to 1)
 var was_on_floor := false
-var peak_y := 0.0                # highest point (smallest y) since we left the ground
 
 @onready var squash: PlayerSquash = $Squash
 @onready var fists: PlayerFists = $Fists
 @onready var afterimages: PlayerAfterimages = $Afterimages
 
 const SHOCKWAVE_SCENE := preload("res://scenes/shockwave.tscn")
+const PLATFORM_SINK := 2.0   # a pound sinks this far into a thin platform to fall through it
 
 func _ready() -> void:
 	# Draw the body last so the fists pass behind it when they swing back
 	move_child($MainBody, -1)
-	peak_y = global_position.y
 
 
 func _physics_process(delta: float) -> void:
@@ -111,6 +110,7 @@ func _physics_process(delta: float) -> void:
 		_buffer_jump(delta)
 		_try_jump()
 		_cut_jump_short()
+		_late_super_jump_boost(delta)
 		if wall_jump_lock_timer > 0.0:
 			wall_jump_lock_timer -= delta   # right after a wall jump you can't steer
 		else:
@@ -123,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		floor_snap_length = step_height + snap   # settle onto the step's top this move
 	move_and_slide()
 	floor_snap_length = snap
-	if not _smash_breakable_floor():
+	if not _pound_through_platform() and not _smash_breakable_floor():
 		_check_landing(fall_speed)
 	_update_sprint()
 	afterimages.update(delta)
@@ -155,7 +155,6 @@ func _count_down_timers(delta: float) -> void:
 		coyote_timer = coyote_duration
 	else:
 		coyote_timer -= delta
-	landing_boost_timer -= delta
 	pound_jump_timer -= delta
 
 
@@ -183,8 +182,6 @@ func _jump() -> void:
 	jumped.emit()
 	if pound_jump_timer > 0.0:
 		_super_jump()
-	elif landing_boost_timer > 0.0:
-		_landing_boost()
 
 
 # Let go of jump early for a short hop.
@@ -275,25 +272,9 @@ func _wall_jump() -> void:
 	wall_jumped.emit()
 
 
-# Jumping right after a ground pound landing gives extra running speed.
-func _landing_boost() -> void:
-	landing_boost_timer = 0.0   # one boost per landing
-	if landing_boost_amount <= 0.0:
-		return
-	var dir := _boost_direction()
-	if dir == 0.0:
-		return
-	var boost := landing_boost_max * landing_boost_amount
-	# Going above max_speed is fine: _run() eases back down to it
-	var base := maxf(velocity.x * dir, walk_speed)
-	velocity.x = dir * (base + boost)
-	landing_boost.emit(landing_boost_amount)
-
-
 # Jumping right after a ground pound: the higher the pound started, the bigger the jump.
 func _super_jump() -> void:
 	pound_jump_timer = 0.0
-	landing_boost_timer = 0.0
 	# Jump height = v^2 / 2g
 	var normal_jump_height := jump_velocity * jump_velocity / (2.0 * get_gravity().y)
 	var falls := pound_fall / normal_jump_height
@@ -302,10 +283,30 @@ func _super_jump() -> void:
 	var speed_mult := lerpf(pound_jump_minor_speed, pound_jump_major_speed, t)
 	# N times the height needs sqrt(N) times the launch speed
 	velocity.y = jump_velocity * sqrt(height_mult)
+	super_jump_speed_mult = speed_mult
 	var dir := _boost_direction()
 	if dir != 0.0:
-		velocity.x = dir * maxf(absf(velocity.x), max_speed) * speed_mult
-	landing_boost.emit(t)
+		_super_jump_sideways(dir)
+	else:
+		# No direction yet (e.g. a jump buffered during the pound fires the moment
+		# we land, before the stick is pushed): the sideways boost waits a moment.
+		super_jump_steer_timer = pound_jump_steer_window
+	super_jumped.emit(t)
+
+
+func _super_jump_sideways(dir: float) -> void:
+	super_jump_steer_timer = 0.0
+	velocity.x = dir * maxf(absf(velocity.x), max_speed) * super_jump_speed_mult
+
+
+# The first direction pressed shortly after a super jump without one still gets its boost.
+func _late_super_jump_boost(delta: float) -> void:
+	if super_jump_steer_timer <= 0.0:
+		return
+	super_jump_steer_timer -= delta
+	var dir := signf(Input.get_axis("move_left", "move_right"))
+	if dir != 0.0:
+		_super_jump_sideways(dir)
 
 
 # The direction being held, or the direction we're already moving. 0 if neither.
@@ -318,6 +319,8 @@ func _boost_direction() -> float:
 
 func _start_ground_pound() -> void:
 	is_ground_pounding = true
+	pound_start_y = global_position.y
+	super_jump_steer_timer = 0.0
 	velocity = Vector2(0.0, ground_pound_speed)
 	ground_pound_started.emit()
 
@@ -328,13 +331,62 @@ func _hit_stop(duration: float) -> void:
 	var timer := get_tree().create_timer(duration, true, false, true)
 	timer.timeout.connect(Engine.set.bind("time_scale", 1.0))
 
+# A ground pound doesn't stop on thin one-way platforms: it drops straight through.
+# Only when every floor tile under Dad is a platform (half on solid ground = land).
+# Returns true if it dropped through (so this frame doesn't count as a landing).
+func _pound_through_platform() -> bool:
+	if not is_ground_pounding or not is_on_floor():
+		return false
+	var on_platform := false
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		if hit.get_normal().y > -0.7:
+			continue   # a wall, not the floor
+		var layer := hit.get_collider() as TileMapLayer
+		if layer == null:
+			return false   # a door, a slime block, a guard...: land on it
+		# Check under both feet, like the breakable-floor smash
+		for foot_x in [-5.0, 5.0]:
+			var cell := layer.local_to_map(layer.to_local(global_position + Vector2(foot_x, 7.0)))
+			match _floor_kind(layer, cell):
+				FloorKind.SOLID:
+					return false
+				FloorKind.PLATFORM:
+					on_platform = true
+	if not on_platform:
+		return false
+	# One-way shapes ignore a body that's already inside them, so sinking in a
+	# little lets the pound carry on down through it next frame.
+	global_position.y += PLATFORM_SINK
+	velocity = Vector2(0.0, ground_pound_speed)   # move_and_slide zeroed it; keep diving
+	return true
+
+
+enum FloorKind { NONE, PLATFORM, SOLID }
+
+func _floor_kind(layer: TileMapLayer, cell: Vector2i) -> FloorKind:
+	var data := layer.get_cell_tile_data(cell)
+	if data == null or layer.tile_set == null:
+		return FloorKind.NONE
+	var kind := FloorKind.NONE
+	for physics_layer in layer.tile_set.get_physics_layers_count():
+		if layer.tile_set.get_physics_layer_collision_layer(physics_layer) & collision_mask == 0:
+			continue   # a layer Dad doesn't collide with (hand blockers etc.)
+		for polygon in data.get_collision_polygons_count(physics_layer):
+			if not data.is_collision_polygon_one_way(physics_layer, polygon):
+				return FloorKind.SOLID
+			kind = FloorKind.PLATFORM
+	return kind
+
+
 # Pounding onto "breakable" tiles from high enough smashes them and you keep diving.
+# The rest of that row of breakable tiles then breaks outward to the left and right.
 # The pound always falls at ground_pound_speed, so "hard enough" is measured by fall height.
 # Returns true if anything broke (so this frame doesn't count as a landing).
 func _smash_breakable_floor() -> bool:
 	if not is_ground_pounding or not is_on_floor():
 		return false
-	if global_position.y - peak_y < break_min_fall:
+	if _pound_height() < break_min_fall:
 		return false   # not high enough: land normally
 
 	var smashed := false
@@ -347,10 +399,10 @@ func _smash_breakable_floor() -> bool:
 		# Check under both feet so a pound on the seam between two tiles breaks both
 		for foot_x in [-5.0, 5.0]:
 			var cell := layer.local_to_map(layer.to_local(global_position + Vector2(foot_x, 7.0)))
-			var data := layer.get_cell_tile_data(cell)
-			if data and data.get_custom_data("breakable"):
-				layer.erase_cell(cell)
-				block_smashed.emit(layer.to_global(layer.map_to_local(cell)))
+			if _is_breakable(layer, cell):
+				_break_cell(layer, cell)
+				_ripple_break(layer, cell, -1)
+				_ripple_break(layer, cell, 1)
 				smashed = true
 
 
@@ -360,16 +412,32 @@ func _smash_breakable_floor() -> bool:
 	return smashed
 
 
+func _is_breakable(layer: TileMapLayer, cell: Vector2i) -> bool:
+	var data := layer.get_cell_tile_data(cell)
+	return data != null and data.get_custom_data("breakable")
+
+
+func _break_cell(layer: TileMapLayer, cell: Vector2i) -> void:
+	layer.erase_cell(cell)
+	block_smashed.emit(layer.to_global(layer.map_to_local(cell)))
+
+
+# Breaks the breakable tiles next to `cell` one at a time, heading in `step` (-1 left, 1 right),
+# until the row runs out. Runs on game time, so it waits out the hit stop first.
+func _ripple_break(layer: TileMapLayer, cell: Vector2i, step: int) -> void:
+	var next := cell + Vector2i(step, 0)
+	while _is_breakable(layer, next):
+		await get_tree().create_timer(break_ripple_delay, false).timeout
+		if not is_instance_valid(layer) or not _is_breakable(layer, next):
+			return
+		_break_cell(layer, next)
+		next += Vector2i(step, 0)
+
+
 func _check_landing(fall_speed: float) -> void:
 	if is_on_floor() and not was_on_floor:
-		# y grows downward, so landing y - peak y = how far we fell
-		_on_landed(fall_speed, global_position.y - peak_y)
+		_on_landed(fall_speed)
 	was_on_floor = is_on_floor()
-
-	if is_on_floor():
-		peak_y = global_position.y
-	else:
-		peak_y = minf(peak_y, global_position.y)
 
 func _spawn_shockwaves(fall_distance: float) -> void:
 	for dir in [-1.0, 1.0]:
@@ -385,22 +453,25 @@ func _spawn_shockwaves(fall_distance: float) -> void:
 		
 		get_parent().add_child(wave)
 
-func _on_landed(fall_speed: float, fall_distance: float) -> void:
+func _on_landed(fall_speed: float) -> void:
 	# The impact (for squash and sounds) uses landing speed
 	var impact := clampf(inverse_lerp(soft_landing_speed, hard_landing_speed, fall_speed), 0.0, 1.0)
 	landed.emit(impact)
-	# Only ground pound landings earn a landing boost; normal landings get none.
-	landing_boost_amount = 0.0
-	landing_boost_timer = 0.0
 	if is_ground_pounding:
-		# The landing boost uses fall distance, so a pound from a tiny hop earns only a tiny boost
-		landing_boost_amount = clampf(inverse_lerp(landing_boost_min_fall, landing_boost_max_fall, fall_distance), 0.0, 1.0)
-		landing_boost_timer = landing_boost_window
+		# Everything a pound earns uses how far the pound itself fell, so a pound
+		# from a tiny hop (or started just above the floor) earns only a little
+		var pound_height := _pound_height()
 		is_ground_pounding = false
 		pound_jump_timer = pound_jump_window
-		pound_fall = fall_distance
-		_spawn_shockwaves(fall_distance)
+		pound_fall = pound_height
+		_spawn_shockwaves(pound_height)
 		ground_pound_landed.emit()
+
+
+# How far the current ground pound has fallen since it started, in pixels.
+# Dropping through platforms and smashing blocks doesn't restart it.
+func _pound_height() -> float:
+	return maxf(global_position.y - pound_start_y, 0.0)
 
 
 func _update_sprint() -> void:

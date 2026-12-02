@@ -9,19 +9,43 @@ const RIVET := Color(0.77, 0.79, 0.86)
 
 var closed_position: Vector2
 var open_position: Vector2
+var _size: Vector2
+var _gap: Rect2   # the door's gap, in the parent's coordinates: the hitbox never leaves it
+var _shape: CollisionShape2D
+var _box: RectangleShape2D
 
 
 # size: this half's size. index: 0 = left/top half, 1 = right/bottom half.
 # vertical: the door is in a wall, so the halves slide up and down.
-func setup(size: Vector2, index: int, vertical: bool) -> void:
+# gap: the whole door opening (parent coordinates). Anything outside it is cut off.
+func setup(size: Vector2, index: int, vertical: bool, gap: Rect2) -> void:
 	sync_to_physics = false   # the collision moves exactly with the picture
 	collision_layer = 1       # World: solid for the player and the babies
 	collision_mask = 0
+	_size = size
+	_gap = gap
 	_place(size, index, vertical)
 	_add_collision(size)
 	_add_slab(size)
 	_add_frame(size, index, vertical)
 	_add_rivets(size)
+
+
+# Moves the half (the door tweens this) and trims its hitbox to match.
+func slide_to(pos: Vector2) -> void:
+	position = pos
+	clip_collision()
+
+
+# Shrinks the hitbox to the part of this half still inside the gap.
+func clip_collision() -> void:
+	var inside := Rect2(position - _size / 2.0, _size).intersection(_gap)
+	if inside.size.x < 0.5 or inside.size.y < 0.5:
+		_shape.set_deferred("disabled", true)
+		return
+	_box.size = inside.size
+	_shape.position = inside.get_center() - position
+	_shape.set_deferred("disabled", false)
 
 
 func get_target(open: bool) -> Vector2:
@@ -48,11 +72,11 @@ func _place(size: Vector2, index: int, vertical: bool) -> void:
 
 
 func _add_collision(size: Vector2) -> void:
-	var rect := RectangleShape2D.new()
-	rect.size = size
-	var shape := CollisionShape2D.new()
-	shape.shape = rect
-	add_child(shape)
+	_box = RectangleShape2D.new()
+	_box.size = size
+	_shape = CollisionShape2D.new()
+	_shape.shape = _box
+	add_child(_shape)
 
 
 func _add_slab(size: Vector2) -> void:

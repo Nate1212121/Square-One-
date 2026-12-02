@@ -31,7 +31,6 @@ const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 @export var windup_time := 0.35       # warning before the punch
 @export var punch_time := 0.15        # how long the punch can hit
 @export var recover_time := 0.5       # pause after punching
-@export var stomp_bounce := -320.0    # player's upward speed after pounding a guard
 @export var step_height := 4.0        # walks up ledges this tall instead of turning around
 
 var state := State.PATROL
@@ -336,9 +335,8 @@ func _path_hits_us(from: Vector2, to: Vector2, radius: float) -> bool:
 	return false
 
 
+# The pound smashes straight through us and keeps going (no bounce back up).
 func _stomped() -> void:
-	player.is_ground_pounding = false
-	player.velocity.y = stomp_bounce
 	# The pieces burst out sideways, away from the player.
 	var away := signf(global_position.x - player.global_position.x)
 	if away == 0.0:
@@ -349,7 +347,11 @@ func hit_with_shockwave(dir: float) -> void:
 	print_debug("hit")
 	if state == State.DEAD:
 		return
-	_defeat(Vector2(dir, -0.3).normalized())
+	# The shockwave tells us from inside a physics callback (body_entered), where
+	# new physics bodies can't be set up, so break apart right after it. Dead now,
+	# though, so we can't still kill the player or get hit twice meanwhile.
+	_set_state(State.DEAD)
+	_defeat.call_deferred(Vector2(dir, -0.3).normalized())
 	
 
 

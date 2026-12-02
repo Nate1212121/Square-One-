@@ -17,6 +17,7 @@ const WORLD_LAYER := 1 | 16   # what thrown kids bump into: World + HandBlocker
 @export var fling_hold := 0.08       # ...holds it for a moment...
 @export var fling_time := 0.35       # ...then wobbles back upright
 @export var throw_sound: AudioStream = preload("res://assets/sound effects/throw.wav")
+@export var pop_back_time := 0.3     # a kid popped on spikes grows back onto Dad this fast
 
 var thrown := {}          # fist -> its Hand out in the level, in the order they were thrown
 var hidden_shapes := {}   # fist -> its polygon while the kid is away
@@ -44,7 +45,7 @@ func _physics_process(_delta: float) -> void:
 
 	# A kid that fell way below Dad (into a pit, or its room got deleted) comes back
 	for hand: Hand in thrown.values():
-		if not hand.is_going_home() and hand.global_position.y > player.global_position.y + 400.0:
+		if not hand.is_going_home() and not hand.is_popped() and hand.global_position.y > player.global_position.y + 400.0:
 			recall_all()
 			break
 
@@ -74,10 +75,10 @@ func throw_at(target: Vector2, from := Vector2.INF) -> bool:
 	return true
 
 
-# Right click: only the kid that was thrown first comes back.
+# Right click: only the kid that was thrown first comes back (a popped kid can't be called).
 func recall_one() -> void:
 	for hand: Hand in thrown.values():
-		if not hand.is_going_home():
+		if not hand.is_going_home() and not hand.is_popped():
 			hand.go_home()
 			return
 
@@ -92,6 +93,7 @@ func bring_all_home() -> void:
 	for fist: Polygon2D in thrown.keys():
 		thrown[fist].queue_free()
 		show_fist(fist)
+		fist.scale = Vector2.ONE   # in case it was mid pop-back
 	thrown.clear()
 
 
@@ -165,6 +167,16 @@ func copy_of(fist: Polygon2D) -> Polygon2D:
 func _on_hand_came_home(hand: Hand) -> void:
 	thrown.erase(hand.home)
 	show_fist(hand.home)
+	if hand.is_popped():
+		pop_back(hand.home)
 	hand.queue_free()
 	hand_returned.emit()
+
+
+# A kid that popped on spikes grows back into place with a little overshoot.
+func pop_back(fist: Polygon2D) -> void:
+	fist.scale = Vector2.ZERO
+	var t := fist.create_tween()
+	t.tween_property(fist, "scale", Vector2.ONE, pop_back_time) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 

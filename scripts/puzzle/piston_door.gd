@@ -5,7 +5,9 @@ extends Node2D
 # Opened by buttons/levers, or (entrance hatch) by the player coming up from below.
 
 # The node's position is the TOP-LEFT corner of the gap.
-@export var size_tiles := 3:            # how many tiles the gap is (wide, or tall if vertical)
+# Opening, the halves slide away from the middle and are cut off at the gap's edges
+# (picture and hitbox), so nothing sticks out past the door.
+@export var size_tiles := 4:            # how many 8px metal tiles the gap is (wide, or tall if vertical)
 	set(value):
 		size_tiles = maxi(value, 1)
 		queue_redraw()
@@ -15,11 +17,23 @@ extends Node2D
 		queue_redraw()
 @export var trigger_paths: Array[NodePath] = []         # buttons / levers that open it
 @export var close_trigger_paths: Array[NodePath] = []   # buttons / levers that keep it SHUT while on
+## Also opened by every button / lever with this Channel, in any room (for puzzles
+## that span rooms). Wires are only drawn to the ones in this door's own room.
+@export var channel := "":
+	set(value):
+		channel = value
+		queue_redraw()
+## Also kept SHUT while any button / lever with this channel is on, in any room.
+@export var close_channel := "":
+	set(value):
+		close_channel = value
+		queue_redraw()
 @export var require_all_triggers := true   # off: any one trigger is enough to open it
 @export var entrance := false              # opens for the player coming up from below instead
 @export var color := Color(0.94, 0.77, 0.25)   # lamp color (match the button)
 
-const TILE := 16.0
+const TILE := 8.0
+const THICKNESS := 16.0         # how thick the door is (across the floor/wall)
 const SLIDE_TIME := 0.15        # seconds to open or close
 const ENTRANCE_REACH := 96.0    # entrance: opens when the player is this close below it (pixels)
 const ENTRANCE_OPEN_COLOR := Color(0.3, 0.95, 0.4)
@@ -34,6 +48,9 @@ var _lamp: Polygon2D
 var _lamp_socket: Polygon2D
 var _tween: Tween
 var _player: Node2D
+var _wired_open: Array[Node] = []    # in game: the wires' triggers, found once
+var _wired_close: Array[Node] = []
+var _wired_found := false
 
 
 func _ready() -> void:
@@ -53,6 +70,17 @@ func _ready() -> void:
 		_set_open(false, true)
 	else:
 		_set_open(_wants_open(), true)
+		# Buttons in rooms after ours aren't ready yet: look for channels once they are.
+		_add_channel_triggers.call_deferred()
+
+
+# Waking up after the Tower put our room to sleep: a button or lever in another
+# room may have changed meanwhile. Nobody could see us, so jump straight there.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_ENABLED or Engine.is_editor_hint() or entrance or _lamp == null:
+		return
+	if _wants_open() != is_open:
+		_set_open(not is_open, true)
 
 
 func _physics_process(_delta: float) -> void:
@@ -69,8 +97,48 @@ func _physics_process(_delta: float) -> void:
 
 func get_gap_size() -> Vector2:
 	if vertical:
-		return Vector2(TILE, size_tiles * TILE)
-	return Vector2(size_tiles * TILE, TILE)
+		return Vector2(THICKNESS, size_tiles * TILE)
+	return Vector2(size_tiles * TILE, THICKNESS)
+
+
+# Every button / lever in the game whose channel matches (they join the
+# "puzzle_triggers" group when they're ready).
+func _add_channel_triggers() -> void:
+	for trigger in get_tree().get_nodes_in_group("puzzle_triggers"):
+		var ch = trigger.get("channel")
+		if channel != "" and ch == channel and not _triggers.has(trigger):
+			_triggers.append(trigger)
+		if close_channel != "" and ch == close_channel and not _close_triggers.has(trigger):
+			_close_triggers.append(trigger)
+	_wired_open = get_wired_triggers(false)
+	_wired_close = get_wired_triggers(true)
+	_wired_found = true
+	_set_open(_wants_open(), true)
+
+
+## The buttons / levers the wires run to: the trigger paths, plus channel triggers
+## in this door's own room (wires don't run between rooms). Works in the editor too.
+func get_wired_triggers(closing: bool) -> Array[Node]:
+	if _wired_found:
+		return _wired_close if closing else _wired_open
+	var nodes := _find_nodes(close_trigger_paths if closing else trigger_paths)
+	var ch := close_channel if closing else channel
+	var room := _my_room()
+	if ch == "" or room == null:
+		return nodes
+	for node in room.find_children("*", "", true, false):
+		if node is PistonDoor or nodes.has(node):
+			continue
+		if node.get("channel") == ch:
+			nodes.append(node)
+	return nodes
+
+
+func _my_room() -> Node:
+	var node := get_parent()
+	while node != null and not node is Room:
+		node = node.get_parent()
+	return node
 
 
 func _find_nodes(paths: Array[NodePath]) -> Array[Node]:
@@ -154,11 +222,11 @@ func _slide_halves(instant: bool) -> void:
 		_tween.kill()
 	if instant:
 		for half in _halves:
-			half.position = half.get_target(is_open)
+			half.slide_to(half.get_target(is_open))
 		return
 	_tween = create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
 	for half in _halves:
-		_tween.tween_property(half, "position", half.get_target(is_open), SLIDE_TIME) \
+		_tween.tween_method(half.slide_to, half.position, half.get_target(is_open), SLIDE_TIME) \
 			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
@@ -183,15 +251,22 @@ func _update_lamp() -> void:
 # --- Building the door ---
 
 func _add_halves() -> void:
-	var half_size := get_gap_size()
+	var gap := get_gap_size()
+	var half_size := gap
 	if vertical:
 		half_size.y /= 2.0
 	else:
 		half_size.x /= 2.0
+	# Only the part of the halves inside the gap is drawn
+	var clip := Polygon2D.new()
+	clip.name = "Clip"
+	clip.polygon = _rect(Vector2.ZERO, gap)
+	clip.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	add_child(clip)
 	for i in 2:
 		var half := DoorHalf.new()
-		half.setup(half_size, i, vertical)
-		add_child(half)
+		half.setup(half_size, i, vertical, Rect2(Vector2.ZERO, gap))
+		clip.add_child(half)
 		_halves.append(half)
 
 
@@ -225,3 +300,11 @@ func _draw() -> void:
 	else:
 		draw_line(Vector2(gap.x / 2.0, 0), Vector2(gap.x / 2.0, gap.y), Color(0.1, 0.1, 0.12))
 	draw_rect(Rect2(gap / 2.0 - Vector2(2, 2), Vector2(4, 4)), color)
+	# Channel names, so linked doors in other rooms are easy to spot
+	var label := ""
+	if channel != "":
+		label = "ch: " + channel
+	if close_channel != "":
+		label += ("  " if label != "" else "") + "close: " + close_channel
+	if label != "":
+		draw_string(ThemeDB.fallback_font, Vector2(0, -3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
