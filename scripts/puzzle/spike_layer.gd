@@ -50,4 +50,5 @@ func _hurt_box(cell: Vector2i, data: TileData) -> Rect2:
 		for point in points:
 			box = box.expand(point)
 		return Rect2(center + box.position, box.size)
-	return Rect2(center + Vector2(-7, 0), Vector2(14, 8))
+	var ts := Vector2(tile_set.tile_size)     # no hazard shape: the bottom half, 1 px in from the sides
+	return Rect2(center + Vector2(-ts.x / 2.0 + 1.0, 0.0), Vector2(ts.x - 2.0, ts.y / 2.0))

@@ -1,11 +1,12 @@
 @tool
 class_name PistonDoor
 extends Node2D
-# Two stone halves that slide apart to open a gap in a floor, ceiling or wall.
+# Two steel halves that slide apart to open a gap in a floor, ceiling or wall (a hatch, or a
+# shutter in a wall: see door_half.gd).
 # Opened by buttons/levers, or (entrance hatch) by the player coming up from below.
 
 # The node's position is the TOP-LEFT corner of the gap.
-@export var size_tiles := 3:            # how many tiles the gap is (wide, or tall if vertical)
+@export var size_tiles := 3:            # how many 16 px blocks the gap is (wide, or tall if vertical); 1 block = 2 tiles
 	set(value):
 		size_tiles = maxi(value, 1)
 		queue_redraw()
@@ -18,27 +19,30 @@ extends Node2D
 @export var require_all_triggers := true   # off: any one trigger is enough to open it
 @export var entrance := false              # opens for the player coming up from below instead
 @export var color := Color(0.94, 0.77, 0.25)   # lamp color (match the button)
+@export var show_wires := true             # off: no wires drawn to its triggers (the lobby's trophy hatch)
 
 const TILE := 16.0
 const SLIDE_TIME := 0.15        # seconds to open or close
 const ENTRANCE_REACH := 96.0    # entrance: opens when the player is this close below it (pixels)
 const ENTRANCE_OPEN_COLOR := Color(0.3, 0.95, 0.4)
 const ENTRANCE_SHUT_COLOR := Color(0.95, 0.2, 0.2)
+const LAMP := preload("res://assets/sprites/pieces/door_lamp.png")   # its middle is tinted to the lamp's colour
+const DOORWAY_MARGIN := 1.0     # the doorway check is this much smaller all round, so standing on or beside a shut door doesn't count
+const DOORWAY_BODIES := 2 | 8   # who a door never shuts on: the Player and Enemy (guard) physics layers
 
 var is_open := false
 var _passed := false   # entrance: the player has come up through it, so it stays shut
 var _triggers: Array[Node] = []
 var _close_triggers: Array[Node] = []
 var _halves: Array[DoorHalf] = []
-var _lamp: Polygon2D
-var _lamp_socket: Polygon2D
+var _lamp: Sprite2D
 var _tween: Tween
 var _player: Node2D
 
 
 func _ready() -> void:
 	# The wires are added in the editor too (they're not saved into the scene)
-	if not entrance and get_node_or_null("Wires") == null:
+	if not entrance and show_wires and get_node_or_null("Wires") == null:
 		var wires := DoorWire.new()
 		wires.name = "Wires"
 		add_child(wires)
@@ -63,8 +67,25 @@ func _physics_process(_delta: float) -> void:
 		want_open = _entrance_wants_open()
 	else:
 		want_open = _wants_open()
+	# Never shut on Dad or a guard: stay open (or slide back open) until the doorway is clear.
+	var closing_or_open := is_open or (_tween != null and _tween.is_running())
+	if not want_open and closing_or_open and _someone_in_doorway():
+		want_open = true
 	if want_open != is_open:
 		_set_open(want_open, false)
+
+
+# Is the player or a guard inside the gap the halves close over? (Thrown kids don't hold a
+# door: one caught in a shutting door is sent home, see hand.gd.)
+func _someone_in_doorway() -> bool:
+	var gap := get_gap_size()
+	var rect := RectangleShape2D.new()
+	rect.size = gap - Vector2.ONE * DOORWAY_MARGIN * 2.0
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = rect
+	query.transform = global_transform * Transform2D(0.0, gap / 2.0)   # the gap's middle, turned like the door
+	query.collision_mask = DOORWAY_BODIES
+	return not get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func get_gap_size() -> Vector2:
@@ -147,6 +168,8 @@ func _set_open(open: bool, instant: bool) -> void:
 	is_open = open
 	_update_lamp()
 	_slide_halves(instant)
+	if not instant:
+		Sfx.play(self, "door_open" if open else "door_close")
 
 
 func _slide_halves(instant: bool) -> void:
@@ -168,16 +191,15 @@ func _update_lamp() -> void:
 	if entrance:
 		_lamp.visible = true
 		if is_open:
-			_lamp.color = ENTRANCE_OPEN_COLOR
+			_lamp.modulate = ENTRANCE_OPEN_COLOR
 		else:
-			_lamp.color = ENTRANCE_SHUT_COLOR
+			_lamp.modulate = ENTRANCE_SHUT_COLOR
 	else:
 		_lamp.visible = not is_open
 		if is_open:
-			_lamp.color = color
+			_lamp.modulate = color
 		else:
-			_lamp.color = color.darkened(0.6)
-	_lamp_socket.visible = _lamp.visible
+			_lamp.modulate = color.darkened(0.6)
 
 
 # --- Building the door ---
@@ -195,22 +217,15 @@ func _add_halves() -> void:
 		_halves.append(half)
 
 
-# A gem on the seam in the color of the button/lever that opens it
+# A lamp on the seam in the color of the button/lever that opens it
 func _add_lamp() -> void:
-	var center := get_gap_size() / 2.0
-	_lamp_socket = Polygon2D.new()
-	_lamp_socket.color = Color(0.08, 0.08, 0.1)
-	_lamp_socket.polygon = _rect(center - Vector2(2.5, 2.5), Vector2(5, 5))
-	_lamp_socket.z_index = 1
-	add_child(_lamp_socket)
-	_lamp = Polygon2D.new()
-	_lamp.polygon = _rect(center - Vector2(1.5, 1.5), Vector2(3, 3))
+	_lamp = Sprite2D.new()
+	_lamp.texture = LAMP
+	_lamp.centered = false
+	_lamp.position = (get_gap_size() / 2.0 - Vector2(2, 2)).floor()
 	_lamp.z_index = 1
 	add_child(_lamp)
 
-
-func _rect(pos: Vector2, size: Vector2) -> PackedVector2Array:
-	return PackedVector2Array([pos, pos + Vector2(size.x, 0), pos + size, pos + Vector2(0, size.y)])
 
 
 # In the editor: draw the closed door so you can see where it sits.

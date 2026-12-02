@@ -1,7 +1,8 @@
 class_name Turret
 extends StaticBody2D
-# Security turret with a tiny operator in a glass cage. Aims at the player in
-# any direction (all the way around) when they come close, and fires slow shots. Only its lever (the "Lever" setting) can switch it off.
+# An office printer that shoots crumpled paper balls: its output chute swivels to aim at
+# the player, and its status light blinks white just before each shot. Only its lever
+# (the "Lever" setting) can switch it off. (Still called Turret in the code and scenes.)
 
 signal fired
 signal turned_off
@@ -22,20 +23,17 @@ var active := true
 var reload := 0.0   # counts down to the next shot
 var player: CharacterBody2D
 var bullets: Array[Node] = []
-var operator_home := Vector2.ZERO
 var bob_time := 0.0
+
+enum Look { READY, WARNING, OFF }   # the frames of printer.png: its status light red, white, dark
 
 @onready var barrel_pivot: Node2D = $BarrelPivot
 @onready var barrel: Node2D = $BarrelPivot/Barrel
-@onready var light: Polygon2D = $Light
-@onready var operator: Polygon2D = $Operator
-@onready var light_color := light.color
-@onready var operator_color := operator.color
+@onready var body: Sprite2D = $Body
 
 
 func _ready() -> void:
 	add_to_group("turrets")
-	operator_home = operator.position
 	_connect_lever()
 	var room := _my_room()
 	if room:
@@ -65,10 +63,9 @@ func reset() -> void:
 			bullet.queue_free()
 	bullets.clear()
 	reload = fire_interval
-	barrel_pivot.rotation = -PI * 0.2   # up and to the right, clear of the cage
-	operator.position = operator_home
-	operator.color = operator_color
-	light.color = light_color
+	barrel_pivot.rotation = -PI * 0.2   # up and to the right, clear of the feeder on top
+	body.position = Vector2.ZERO
+	body.frame = Look.READY
 	active = start_on
 	if not active:
 		_show_off()
@@ -80,11 +77,12 @@ func turn_off() -> void:
 		return
 	active = false
 	_show_off()
+	Sfx.play(self, "printer_off")
 	turned_off.emit()
 
 
 func _show_off() -> void:
-	light.color = Color(0.15, 0.15, 0.18)
+	body.frame = Look.OFF
 	var tween := create_tween().set_parallel()
 	# The barrel droops toward the floor on whichever side it was pointing.
 	var side := 1.0
@@ -92,10 +90,9 @@ func _show_off() -> void:
 		side = -1.0
 	tween.tween_property(barrel_pivot, "rotation", PI / 2 - side * 1.2, 0.5) \
 		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	# The operator hops in surprise, then slumps and goes grey.
-	tween.tween_property(operator, "position", operator_home + Vector2(0, -3), 0.12).set_ease(Tween.EASE_OUT)
-	tween.chain().tween_property(operator, "position", operator_home + Vector2(0, 1), 0.2).set_ease(Tween.EASE_IN)
-	tween.tween_property(operator, "color", operator_color.darkened(0.55), 0.3)
+	# The printer gives a last jolt as it powers down.
+	tween.tween_property(body, "position", Vector2(0, -2), 0.08).set_ease(Tween.EASE_OUT)
+	tween.chain().tween_property(body, "position", Vector2.ZERO, 0.15).set_ease(Tween.EASE_IN)
 
 
 # Aiming and shooting ---------------------------------------------------------
@@ -133,7 +130,7 @@ func _physics_process(delta: float) -> void:
 # whatever they start inside of.
 func _clear_shot() -> bool:
 	var exclude: Array[RID] = [get_rid(), player.get_rid()]
-	return LevelRay.cast(get_world_2d(), barrel_pivot.global_position, player.global_position, exclude).is_empty()
+	return LevelRay.cast(get_world_2d(), _muzzle(), player.global_position, exclude).is_empty()
 
 
 # Where shots come out: the end of the barrel.
@@ -153,6 +150,7 @@ func _fire() -> void:
 	# Recoil: the barrel kicks back a bit.
 	barrel.position.x = -2
 	create_tween().tween_property(barrel, "position:x", 0.0, 0.15)
+	Sfx.play(self, "printer_fire")
 	fired.emit()
 
 
@@ -169,17 +167,17 @@ func _forget_gone_bullets() -> void:
 func _process(delta: float) -> void:
 	if not active:
 		return
-	# Just before a shot the light blinks white and the operator bounces faster.
+	# Just before a shot the light blinks white and the printer chugs, getting ready.
 	var warning := reload < WARNING_TIME and reload > 0.0 and player != null and not DeathEffect.is_dying(player)
 	if warning and int(reload * 20.0) % 2 == 0:
-		light.color = Color.WHITE
+		body.frame = Look.WARNING
 	else:
-		light.color = light_color
+		body.frame = Look.READY
 	if warning:
-		bob_time += delta * 14.0
+		bob_time += delta * 30.0
+		var up := sin(bob_time) > 0.0
+		if up and body.position.y == 0.0 and player.global_position.distance_to(global_position) <= sight_range:
+			Sfx.play(self, "printer_chug")   # each chug up (not the blink when its room starts up)
+		body.position.y = -1.0 if up else 0.0
 	else:
-		bob_time += delta * 4.0
-	if sin(bob_time) > 0.6:
-		operator.position = operator_home + Vector2(0, -1)
-	else:
-		operator.position = operator_home
+		body.position.y = 0.0

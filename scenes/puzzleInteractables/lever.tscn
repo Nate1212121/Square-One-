@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://dc0lfc83yyebo" path="res://scripts/roomSystem/lever.gd" id="1_lever"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pieces/lever_handle.png" id="2_handle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pieces/lever_base.png" id="3_base"]
 
 [node name="Lever" type="Node2D"]
 script = ExtResource("1_lever")
@@ -9,18 +11,13 @@ script = ExtResource("1_lever")
 position = Vector2(0, -3)
 rotation = -0.6
 
-[node name="Stick" type="Polygon2D" parent="HandlePivot"]
-color = Color(0.55, 0.57, 0.62, 1)
-polygon = PackedVector2Array(-0.5, -9, 0.5, -9, 0.5, 0, -0.5, 0)
+[node name="Handle" type="Sprite2D" parent="HandlePivot"]
+texture = ExtResource("2_handle")
+centered = false
+offset = Vector2(-1, -12)
 
-[node name="Knob" type="Polygon2D" parent="HandlePivot"]
-color = Color(0.95, 0.78, 0.25, 1)
-polygon = PackedVector2Array(-1.5, -11, 1.5, -11, 1.5, -8, -1.5, -8)
-
-[node name="Base" type="Polygon2D" parent="."]
-color = Color(0.36, 0.38, 0.45, 1)
-polygon = PackedVector2Array(-5, -4, 5, -4, 5, 0, -5, 0)
-
-[node name="Light" type="Polygon2D" parent="."]
-color = Color(0.95, 0.2, 0.2, 1)
-polygon = PackedVector2Array(-1, -3, 1, -3, 1, -1, -1, -1)
+[node name="Base" type="Sprite2D" parent="."]
+texture = ExtResource("3_base")
+centered = false
+offset = Vector2(-5, -4)
+hframes = 2

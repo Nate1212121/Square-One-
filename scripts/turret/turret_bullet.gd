@@ -1,16 +1,19 @@
 class_name TurretBullet
 extends Node2D
-# A turret shot: flies straight (through one-way platforms), pops on the level,
-# kills the player on touch.
-# Made by turret.gd; not placed by hand.
+# A printer's shot, a crumpled paper ball: flies straight, tumbling, bursts on the level,
+# kills the player on touch. Made by turret.gd; not placed by hand.
 
-const RADIUS := 2.0
+const RADIUS := 2.5                 # the ball is 6 px across (assets/sprites/pieces/paper_ball.png)
+const BALL := preload("res://assets/sprites/pieces/paper_ball.png")
+const TUMBLE_TIME := 0.08           # seconds per frame of the tumble
 const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 
 var velocity := Vector2.ZERO
 var player: CharacterBody2D
 var ignore: Array[RID] = []   # the turret's own body
 var life := 4.0               # seconds left before it disappears on its own
+var _look: Sprite2D
+var _tumble := 0.0
 
 
 func _ready() -> void:
@@ -18,18 +21,17 @@ func _ready() -> void:
 
 
 func _add_look() -> void:
-	var glow := Polygon2D.new()
-	glow.color = Color(1.0, 0.55, 0.15)
-	glow.polygon = PackedVector2Array([Vector2(-2, -1), Vector2(-1, -2), Vector2(1, -2), Vector2(2, -1),
-		Vector2(2, 1), Vector2(1, 2), Vector2(-1, 2), Vector2(-2, 1)])
-	add_child(glow)
-	var core := Polygon2D.new()
-	core.color = Color(1.0, 0.92, 0.6)
-	core.polygon = PackedVector2Array([Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)])
-	add_child(core)
+	_look = Sprite2D.new()
+	_look.texture = BALL
+	_look.hframes = 2
+	add_child(_look)
 
 
 func _physics_process(delta: float) -> void:
+	_tumble += delta
+	if _tumble >= TUMBLE_TIME:
+		_tumble = 0.0
+		_look.frame = 1 - _look.frame
 	life -= delta
 	if life <= 0.0:
 		queue_free()
@@ -50,7 +52,7 @@ func _physics_process(delta: float) -> void:
 
 
 # Raycast against the level (not the turret or the player). One-way platforms
-# don't count: the shot flies straight through them.
+# don't count: the ball flies straight through them, the same way the printer sees.
 func _level_in_the_way(from: Vector2, to: Vector2) -> Dictionary:
 	var exclude: Array[RID] = ignore.duplicate()
 	if player:
@@ -72,10 +74,11 @@ func _path_touches_player(from: Vector2, to: Vector2) -> bool:
 	return false
 
 
-# Little burst where it hit, then gone.
+# It bursts open where it hit, then it's gone.
 func _pop(at: Vector2) -> void:
 	set_physics_process(false)
 	global_position = at
+	Sfx.play(self, "paper_hit")
 	var tween := create_tween().set_parallel()
 	tween.tween_property(self, "scale", Vector2(2, 2), 0.08)
 	tween.tween_property(self, "modulate:a", 0.0, 0.12)

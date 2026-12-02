@@ -31,6 +31,8 @@ func _on_body_entered(body: Node) -> void:
 		return
 	if body is Hand:
 		body.stick()
+		if not body.is_going_home():
+			KidQuip.maybe_say(body, "button")
 	elif body is RigidBody2D:
 		_stick(body)
 	_bodies[body] = true
@@ -55,6 +57,8 @@ func _update() -> void:
 	active = pressed
 	if active:
 		plate.position.y = 1.0   # pushed down
+		Sfx.play(self, "button_down")
 	else:
 		plate.position.y = 0.0
+		Sfx.play(self, "button_up")
 	active_changed.emit(active)
