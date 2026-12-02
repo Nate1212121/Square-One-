@@ -1,8 +1,9 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/title_screen.gd" id="1_title"]
 [ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" path="res://assets/TEMP/sprites/slime_body.png" id="3_body"]
+[ext_resource type="Texture2D" path="res://assets/sprites/story/title_backdrop.png" id="4_backdrop"]
 
 [node name="Title" type="Control"]
 layout_mode = 3
@@ -23,6 +24,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 color = Color(0.09, 0.086, 0.15, 1)
+
+[node name="Backdrop" type="TextureRect" parent="."]
+z_index = -2
+layout_mode = 0
+offset_right = 400.0
+offset_bottom = 225.0
+mouse_filter = 2
+texture = ExtResource("4_backdrop")
 
 [node name="TitleText" type="Label" parent="."]
 layout_mode = 0
@@ -67,7 +76,7 @@ text = "quit"
 visible = false
 layout_mode = 0
 offset_left = 60.0
-offset_top = 28.0
+offset_top = 27.0
 offset_right = 340.0
 offset_bottom = 204.0
 
@@ -89,6 +98,38 @@ layout_mode = 2
 text = "volume"
 
 [node name="Slider" type="HSlider" parent="SettingsPanel/Rows/Volume"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="Music" type="HBoxContainer" parent="SettingsPanel/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsPanel/Rows/Music"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "music"
+
+[node name="Slider" type="HSlider" parent="SettingsPanel/Rows/Music"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="Sounds" type="HBoxContainer" parent="SettingsPanel/Rows"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="SettingsPanel/Rows/Sounds"]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "sounds"
+
+[node name="Slider" type="HSlider" parent="SettingsPanel/Rows/Sounds"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4

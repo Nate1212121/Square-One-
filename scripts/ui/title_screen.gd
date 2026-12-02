@@ -1,7 +1,8 @@
 class_name TitleScreen
 extends Control
 # Home screen: the title, the square slime bouncing, guards peeking up from the bottom,
-# and Play / Settings / Quit. Settings (volume, fullscreen) are saved by GameSettings.
+# and Play / Settings / Quit. Settings (volume, music, sounds, fullscreen) are saved by
+# GameSettings; the pause menu in the game (pause_menu.gd) changes the same ones.
 
 const FIRST_SCENE := "res://scenes/story/intro.tscn"
 
@@ -13,8 +14,12 @@ const FIRST_SCENE := "res://scenes/story/intro.tscn"
 @onready var slime: Sprite2D = $Slime
 @onready var settings_panel: Control = $SettingsPanel
 @onready var volume_slider: HSlider = $SettingsPanel/Rows/Volume/Slider
+@onready var music_slider: HSlider = $SettingsPanel/Rows/Music/Slider
+@onready var sounds_slider: HSlider = $SettingsPanel/Rows/Sounds/Slider
 @onready var fullscreen_box: CheckBox = $SettingsPanel/Rows/Fullscreen
 @onready var back_button: Button = $SettingsPanel/Rows/Back
+
+var ambience: MenuAmbience   # the rain and the quiet tune (menu_ambience.gd)
 
 
 func _ready() -> void:
@@ -28,9 +33,15 @@ func _ready() -> void:
 	settings_button.pressed.connect(_open_settings)
 	back_button.pressed.connect(_close_settings)
 	volume_slider.value_changed.connect(_on_volume_changed)
+	music_slider.value_changed.connect(_on_music_changed)
+	sounds_slider.value_changed.connect(_on_sounds_changed)
+	sounds_slider.drag_ended.connect(_play_sound_sample)
 	fullscreen_box.toggled.connect(_on_fullscreen_toggled)
 	if OS.has_feature("web"):
 		quit_button.hide()   # nothing to quit to in a browser
+
+	ambience = MenuAmbience.new()
+	get_tree().root.add_child.call_deferred(ambience)   # on the root, so it can fade out after we're gone
 
 	_bounce_slime()
 	for i in 5:
@@ -38,7 +49,13 @@ func _ready() -> void:
 
 
 func _on_play_pressed() -> void:
-	get_tree().change_scene_to_file(FIRST_SCENE)
+	get_tree().change_scene_to_file(FIRST_SCENE)   # (the rain fades out over the start of the intro)
+
+
+# Leaving the title screen (Play, or quitting): the rain and tune fade out.
+func _exit_tree() -> void:
+	if is_instance_valid(ambience):
+		ambience.leave()
 
 
 func _on_quit_pressed() -> void:
@@ -50,6 +67,23 @@ func _on_volume_changed(value: float) -> void:
 	GameSettings.apply_volume()
 
 
+func _on_music_changed(value: float) -> void:
+	GameSettings.music = value
+	GameSettings.apply_volume()
+
+
+func _on_sounds_changed(value: float) -> void:
+	GameSettings.sounds = value
+	GameSettings.apply_volume()
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_play_sound_sample()   # moved with the keys or the wheel (a mouse drag plays it on letting go)
+
+
+# A click on the sounds slider, so you can hear how loud the sound effects are.
+func _play_sound_sample(_changed := true) -> void:
+	Sfx.play(self, "button_down")
+
+
 func _on_fullscreen_toggled(on: bool) -> void:
 	GameSettings.fullscreen = on
 	GameSettings.apply_fullscreen()
@@ -57,6 +91,8 @@ func _on_fullscreen_toggled(on: bool) -> void:
 
 func _open_settings() -> void:
 	volume_slider.set_value_no_signal(GameSettings.volume)
+	music_slider.set_value_no_signal(GameSettings.music)
+	sounds_slider.set_value_no_signal(GameSettings.sounds)
 	fullscreen_box.set_pressed_no_signal(GameSettings.is_fullscreen())
 	buttons.hide()
 	title_text.hide()
