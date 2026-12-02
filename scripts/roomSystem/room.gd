@@ -6,7 +6,7 @@ extends Node2D
 
 signal reset   # the player died in this room: guards, turrets and levers go back to how they started
 
-const SCREEN := Vector2(400, 224)   # 25 x 14 tiles
+const SCREEN := Vector2(400, 224)   # 50 x 28 tiles (8 px)
 
 @export var size_in_screens := Vector2i(1, 1):
 	set(value):
