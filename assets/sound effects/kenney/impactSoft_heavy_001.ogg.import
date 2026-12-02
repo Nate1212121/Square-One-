@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bmovsdchtbiso"
+path="res://.godot/imported/impactSoft_heavy_001.ogg-96fcec158c2fb664867104c72ea01901.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/impactSoft_heavy_001.ogg"
+dest_files=["res://.godot/imported/impactSoft_heavy_001.ogg-96fcec158c2fb664867104c72ea01901.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

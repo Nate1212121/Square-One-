@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://da3gc44l6j0en"
+path="res://.godot/imported/hurt_02.wav-b3530b1a98ed6224ddcc4a057cde5766.sample"
+
+[deps]
+
+source_file="res://assets/sound effects/voices/hurt_02.wav"
+dest_files=["res://.godot/imported/hurt_02.wav-b3530b1a98ed6224ddcc4a057cde5766.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

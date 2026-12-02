@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://vh36v7b20xyl"
+path="res://.godot/imported/cloth1.ogg-8ac9b5d3f691ae5dad4acb6381b3bc4d.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/cloth1.ogg"
+dest_files=["res://.godot/imported/cloth1.ogg-8ac9b5d3f691ae5dad4acb6381b3bc4d.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

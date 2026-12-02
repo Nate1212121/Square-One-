@@ -37,6 +37,8 @@ func _on_body_entered(body: Node) -> void:
 	# Only movable things count (not the floor tiles, walls or doors)
 	if not (body is CharacterBody2D or body is RigidBody2D):
 		return
+	if body is Hand and not body.is_going_home():
+		KidQuip.maybe_say(body, "button")
 	# Kids get held once they've landed (see _physics_process), not the moment they
 	# touch: one thrown from Dad standing on the button starts out inside it.
 	if body is RigidBody2D:
@@ -70,6 +72,8 @@ func _update() -> void:
 	active = pressed
 	if active:
 		plate.position.y = 1.0   # pushed down
+		Sfx.play(self, "button_down")
 	else:
 		plate.position.y = 0.0
+		Sfx.play(self, "button_up")
 	active_changed.emit(active)

@@ -92,6 +92,7 @@ const PLATFORM_SINK := 2.0   # a pound sinks this far into a thin platform to fa
 func _ready() -> void:
 	# Draw the body last so the fists pass behind it when they swing back
 	move_child($MainBody, -1)
+	add_child(PlayerSounds.new())   # jump, landing and ground pound sounds (player_sounds.gd)
 
 
 func _physics_process(delta: float) -> void:

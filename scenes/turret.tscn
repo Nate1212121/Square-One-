@@ -1,74 +1,48 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" uid="uid://dtm3xrthbo840" path="res://scripts/turret/turret.gd" id="1_turret"]
-[ext_resource type="Script" uid="uid://c8ldu80irt3tr" path="res://scripts/turret/turret_wire.gd" id="2_wire"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pieces/printer.png" id="2_printer"]
+[ext_resource type="Texture2D" path="res://assets/sprites/pieces/printer_chute.png" id="3_chute"]
+[ext_resource type="Script" path="res://scripts/turret/turret_wire.gd" id="4_wire"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_base"]
 size = Vector2(14, 10)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_cage"]
-size = Vector2(10, 8)
+size = Vector2(10, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tray"]
+size = Vector2(6, 4)
 
 [node name="Turret" type="StaticBody2D"]
 collision_layer = 1
 collision_mask = 0
 script = ExtResource("1_turret")
 
+[node name="Wire" type="Node2D" parent="."]
+script = ExtResource("4_wire")
+
 [node name="BaseShape" type="CollisionShape2D" parent="."]
 position = Vector2(0, -5)
 shape = SubResource("RectangleShape2D_base")
 
 [node name="CageShape" type="CollisionShape2D" parent="."]
-position = Vector2(0, -14)
+position = Vector2(0, -12)
 shape = SubResource("RectangleShape2D_cage")
+
+[node name="TrayShape" type="CollisionShape2D" parent="."]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_tray")
 
 [node name="BarrelPivot" type="Node2D" parent="."]
 position = Vector2(0, -5)
 
-[node name="Barrel" type="Polygon2D" parent="BarrelPivot"]
-color = Color(0.2, 0.21, 0.25, 1)
-polygon = PackedVector2Array(0, -2, 12, -2, 12, 2, 0, 2)
+[node name="Barrel" type="Sprite2D" parent="BarrelPivot"]
+texture = ExtResource("3_chute")
+centered = false
+offset = Vector2(0, -2)
 
-[node name="BarrelTip" type="Polygon2D" parent="BarrelPivot/Barrel"]
-color = Color(0.12, 0.12, 0.15, 1)
-polygon = PackedVector2Array(10, -2, 12, -2, 12, 2, 10, 2)
-
-[node name="Base" type="Polygon2D" parent="."]
-color = Color(0.36, 0.38, 0.45, 1)
-polygon = PackedVector2Array(-7, -10, 7, -10, 7, 0, -7, 0)
-
-[node name="BaseTrim" type="Polygon2D" parent="Base"]
-color = Color(0.26, 0.27, 0.33, 1)
-polygon = PackedVector2Array(-7, -2, 7, -2, 7, 0, -7, 0)
-
-[node name="Light" type="Polygon2D" parent="."]
-color = Color(0.95, 0.2, 0.2, 1)
-polygon = PackedVector2Array(-1, -7, 1, -7, 1, -5, -1, -5)
-
-[node name="Operator" type="Polygon2D" parent="."]
-position = Vector2(0, -10)
-color = Color(0.82, 0.18, 0.2, 1)
-polygon = PackedVector2Array(-1, -2, 1, -2, 1, 0, -1, 0)
-
-[node name="Glass" type="Polygon2D" parent="."]
-color = Color(0.6, 0.85, 1, 0.22)
-polygon = PackedVector2Array(-5, -18, 5, -18, 5, -10, -5, -10)
-
-[node name="GlassTop" type="Polygon2D" parent="Glass"]
-color = Color(0.78, 0.93, 1, 0.85)
-polygon = PackedVector2Array(-5, -18, 5, -18, 5, -17, -5, -17)
-
-[node name="GlassLeft" type="Polygon2D" parent="Glass"]
-color = Color(0.78, 0.93, 1, 0.85)
-polygon = PackedVector2Array(-5, -17, -4, -17, -4, -10, -5, -10)
-
-[node name="GlassRight" type="Polygon2D" parent="Glass"]
-color = Color(0.78, 0.93, 1, 0.85)
-polygon = PackedVector2Array(4, -17, 5, -17, 5, -10, 4, -10)
-
-[node name="Glint" type="Polygon2D" parent="Glass"]
-color = Color(1, 1, 1, 0.9)
-polygon = PackedVector2Array(2, -16, 3, -16, 3, -14, 2, -14)
-
-[node name="Wire" type="Node2D" parent="."]
-script = ExtResource("2_wire")
+[node name="Body" type="Sprite2D" parent="."]
+texture = ExtResource("2_printer")
+hframes = 3
+offset = Vector2(0, -9)

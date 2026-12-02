@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bplgxweqegoat"
+path="res://.godot/imported/siren.wav-e5403ebdd07c3edd3a6533e8eb5c75bf.sample"
+
+[deps]
+
+source_file="res://assets/sound effects/freesound/siren.wav"
+dest_files=["res://.godot/imported/siren.wav-e5403ebdd07c3edd3a6533e8eb5c75bf.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

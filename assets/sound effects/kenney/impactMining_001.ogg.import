@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://de5dsbkxa2g7l"
+path="res://.godot/imported/impactMining_001.ogg-a80cc26b52fac54512c13b0b4c555182.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/sound effects/kenney/impactMining_001.ogg"
+dest_files=["res://.godot/imported/impactMining_001.ogg-a80cc26b52fac54512c13b0b4c555182.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

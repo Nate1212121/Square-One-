@@ -1,0 +1,87 @@
+GIMP Palette
+Name: Square One
+Columns: 8
+#
+ 23  21  31	outline & steel: ink
+ 38  40  56	outline & steel: navy
+ 58  61  82	outline & steel: slate_d
+ 85  90 114	outline & steel: slate
+127 133 156	outline & steel: slate_l
+184 188 203	outline & steel: silver
+242 239 230	outline & steel: white
+ 28  30  43	night walls: bg_d
+ 33  36  54	night walls: bg_seam
+ 38  42  61	night walls: bg
+ 48  53  77	night walls: bg_l
+ 62  69  98	night walls: bg_trim
+ 20  27  48	night walls: glass_d
+ 29  40  68	night walls: glass
+ 15  20  34	night walls: city
+138 116  64	night walls: city_lit
+ 47  69 102	carpet: carpet_d
+ 63  95 140	carpet: carpet
+ 90 127 176	carpet: carpet_l
+ 78  49  39	wood: wood_d
+122  76  51	wood: wood
+168 113  74	wood: wood_l
+125 106  85	beige: beige_d
+168 147 122	beige: beige
+214 199 168	beige: beige_l
+ 74 158  54	dad: dad_d
+115 219  84	dad: dad
+180 245 154	dad: dad_l
+153  28  36	guard: guard_d
+209  46  51	guard: guard
+ 59  64  88	guard: cap
+242 199  64	guard: badge
+ 40  82 153	clerk: clerk_d
+ 61 123 214	clerk: clerk
+ 27 111 107	it: it_d
+ 42 166 160	it: it
+145  61  92	hr: hr_d
+209 111 147	hr: hr
+156  90  28	intern: intern_d
+224 137  47	intern: intern
+ 95  99 119	boss: boss_d
+157 161 179	boss: boss
+ 75  52 127	purple: council_d
+122  92 196	purple: council
+180 156 240	purple: council_l
+176 132  42	gold: gold_d
+240 196  64	gold: gold
+255 241 168	gold: gold_l
+156  36  51	red: red_d
+232  66  63	red: red
+255 138 114	red: red_l
+ 43 127 179	screens: screen_d
+111 211 255	screens: screen
+ 44  74  68	plants: plant_d
+ 63 107  95	plants: plant
+ 90 143 122	plants: plant_l
+140  78 103	hr floor carpet: pink_d
+198 122 144	hr floor carpet: pink
+234 166 182	hr floor carpet: pink_l
+ 61  63  74	concrete: conc_d
+ 91  94 107	concrete: conc
+128 131 143	concrete: conc_l
+ 46 107  94	mint: mint_d
+ 79 163 140	mint: mint
+143 217 191	mint: mint_l
+ 79 111 168	pastel blue: sky_d
+127 163 217	pastel blue: sky
+181 207 240	pastel blue: sky_l
+ 92  42  42	brick: brick_d
+138  63  54	brick: brick
+176  97  78	brick: brick_l
+ 11  13  26	night sky: night_d
+ 20  26  51	night sky: night
+232 228 201	night sky: star
+ 58  31  26	leather: leather_d
+ 94  51  40	leather: leather
+138  77  59	leather: leather_l
+110  67  34	janitor: janitor_d
+168 105  58	janitor: janitor
+154 151 141	scientist: sci_d
+217 214 204	scientist: sci
+ 58  74 117	mail carrier: mail_d
+ 90 111 168	mail carrier: mail

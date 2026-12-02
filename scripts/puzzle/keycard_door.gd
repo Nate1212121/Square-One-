@@ -66,7 +66,6 @@ func _wants_open() -> bool:
 # The reader has its own light, so the piston door's lamp stays hidden.
 func _update_lamp() -> void:
 	_lamp.visible = false
-	_lamp_socket.visible = false
 
 
 # --- The reader ---

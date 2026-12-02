@@ -7,7 +7,7 @@ size = Vector2(12, 12)
 
 [node name="Guard" type="CharacterBody2D"]
 collision_layer = 8
-collision_mask = 1
+collision_mask = 33
 script = ExtResource("1_guard")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]

@@ -31,6 +31,22 @@ var _pitch_fx: AudioEffectPitchShift
 var _over := false               # stop_for_good() was called: the music stays off
 
 
+func _ready() -> void:
+	# The music plays on while the game is paused (the pause menu), so its volume can be
+	# set by ear. Its players are children, so they keep going too.
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+# While paused, update() isn't called (the countdown is frozen), so keep each playing
+# layer looping here. Layer changes, the crossfade and the pitch wait for the game.
+func _process(_delta: float) -> void:
+	if _now == null or not get_tree().paused:
+		return
+	_keep_in_layer(_now, _layer)
+	if _old.playing:
+		_keep_in_layer(_old, _old_layer)
+
+
 func is_started() -> bool:
 	return _now != null
 

@@ -1,11 +1,14 @@
 class_name GameSettings
 extends RefCounted
-# The player's settings from the title screen (volume, fullscreen), saved in
-# user://settings.cfg so they're remembered next time. Everything here is static.
+# The player's settings (volume, music, sounds, fullscreen), saved in user://settings.cfg
+# so they're remembered next time. The title screen's settings and the pause menu
+# (pause_menu.gd) both change these. Everything here is static.
 
 const PATH := "user://settings.cfg"
 
-static var volume := 1.0           # 0 = silent, 1 = full (the Master bus)
+static var volume := 1.0           # 0 = silent, 1 = full (the Master bus: everything)
+static var music := 1.0            # the "Music" bus (the chase music)
+static var sounds := 1.0           # the "SFX" bus (the sound effects)
 static var fullscreen := true      # the project starts fullscreen
 static var _loaded := false
 
@@ -18,18 +21,31 @@ static func load_settings() -> void:
 	if cfg.load(PATH) != OK:
 		return
 	volume = cfg.get_value("audio", "volume", volume)
+	music = cfg.get_value("audio", "music", music)
+	sounds = cfg.get_value("audio", "sounds", sounds)
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
 
 
 static func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("audio", "volume", volume)
+	cfg.set_value("audio", "music", music)
+	cfg.set_value("audio", "sounds", sounds)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.save(PATH)
 
 
+# Sets all three buses (they're in res://default_bus_layout.tres). A missing bus is skipped.
 static func apply_volume() -> void:
-	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(volume, 0.0001)))
+	_set_bus_volume("Master", volume)
+	_set_bus_volume("Music", music)
+	_set_bus_volume("SFX", sounds)
+
+
+static func _set_bus_volume(bus_name: String, amount: float) -> void:
+	var i := AudioServer.get_bus_index(bus_name)
+	if i >= 0:
+		AudioServer.set_bus_volume_db(i, linear_to_db(maxf(amount, 0.0001)))
 
 
 static func apply_fullscreen() -> void:

@@ -1,11 +1,12 @@
 class_name DoorHalf
 extends AnimatableBody2D
-# One sliding half of a piston door: a solid stone slab with an iron frame and rivets.
-# PistonDoor makes two of these in code and slides them between closed and open.
+# One sliding half of a piston door. In a floor or ceiling it's a steel hatch with a hazard
+# stripe on top; in a wall it's a steel security shutter. PistonDoor makes two of these in
+# code and slides them between closed and open.
 
-const SLAB := preload("res://assets/TEMP/sprites/door_slab.png")   # dungeon brick with iron bands
-const IRON := Color(0.15, 0.16, 0.2)
-const RIVET := Color(0.77, 0.79, 0.86)
+const HATCH := preload("res://assets/sprites/pieces/hatch.png")       # floor/ceiling half
+const SHUTTER := preload("res://assets/sprites/pieces/shutter.png")   # wall half
+const EDGE := 2   # the art's ends (2 px) stay as they are; the middle repeats to fit the half
 
 var closed_position: Vector2
 var open_position: Vector2
@@ -26,9 +27,7 @@ func setup(size: Vector2, index: int, vertical: bool, gap: Rect2) -> void:
 	_gap = gap
 	_place(size, index, vertical)
 	_add_collision(size)
-	_add_slab(size)
-	_add_frame(size, index, vertical)
-	_add_rivets(size)
+	_add_look(size, vertical)
 
 
 # Moves the half (the door tweens this) and trims its hitbox to match.
@@ -79,43 +78,21 @@ func _add_collision(size: Vector2) -> void:
 	add_child(_shape)
 
 
-func _add_slab(size: Vector2) -> void:
-	var slab := Polygon2D.new()
-	slab.texture = SLAB
-	slab.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
-	slab.polygon = _rect(-size / 2.0, size)
-	slab.texture_offset = size / 2.0
-	add_child(slab)
-
-
-# Iron bars down both sides. In a wall door the seam between the halves gets one too
-# (the slab texture already has bands across the top and bottom).
-func _add_frame(size: Vector2, index: int, vertical: bool) -> void:
-	var top_left := -size / 2.0
-	_add_bar(Rect2(top_left.x, top_left.y, 1, size.y))
-	_add_bar(Rect2(size.x / 2.0 - 1, top_left.y, 1, size.y))
+# The art (assets/sprites/pieces), stretched to the half's size: the ends stay, the middle repeats.
+func _add_look(size: Vector2, vertical: bool) -> void:
+	var look := NinePatchRect.new()
+	look.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if vertical:
-		var seam_y := top_left.y
-		if index == 0:
-			seam_y = size.y / 2.0 - 1
-		_add_bar(Rect2(top_left.x, seam_y, size.x, 1))
+		look.texture = SHUTTER
+		look.patch_margin_top = EDGE
+		look.patch_margin_bottom = EDGE
+		look.axis_stretch_vertical = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	else:
+		look.texture = HATCH
+		look.patch_margin_left = EDGE
+		look.patch_margin_right = EDGE
+		look.axis_stretch_horizontal = NinePatchRect.AXIS_STRETCH_MODE_TILE
+	look.position = -size / 2.0
+	look.size = size
+	add_child(look)
 
-
-func _add_bar(area: Rect2) -> void:
-	var bar := Polygon2D.new()
-	bar.color = IRON
-	bar.polygon = _rect(area.position, area.size)
-	add_child(bar)
-
-
-func _add_rivets(size: Vector2) -> void:
-	var inset := size / 2.0 - Vector2(2.5, 0.5)
-	for corner in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
-		var rivet := Polygon2D.new()
-		rivet.color = RIVET
-		rivet.polygon = _rect(corner * inset - Vector2(0.5, 0.5), Vector2.ONE)
-		add_child(rivet)
-
-
-func _rect(pos: Vector2, size: Vector2) -> PackedVector2Array:
-	return PackedVector2Array([pos, pos + Vector2(size.x, 0), pos + size, pos + Vector2(0, size.y)])
