@@ -5,7 +5,7 @@ extends Node
 # "world's best dad." Then the building wakes up: a cut outside to the tower, where the alarm
 # light on the roof flares and the guards march in (AlarmCutaway). Back inside, the room
 # flashes red, shutters slam down over the windows, the camera pulls back out, and Dad tucks
-# the trophy away. The story director plays this, then the warning and the countdown.
+# the trophy away. The story director plays this, then the warning.
 
 const ZOOM := Vector2(2.4, 2.4)
 const CAPTION := "world's best dad."

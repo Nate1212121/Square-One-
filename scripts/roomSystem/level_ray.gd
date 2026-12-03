@@ -41,7 +41,7 @@ static func cast(world: World2D, from: Vector2, to: Vector2, exclude: Array[RID]
 # stored in one cell but reaches over the cells next to it.
 static func is_platform(hit: Dictionary, mask: int = LEVEL_LAYER) -> bool:
 	var layer := hit.collider as TileMapLayer
-	return layer != null and _tile_kind(layer, hit.position, mask) == Kind.PLATFORM
+	return layer != null and tile_kind(layer, hit.position, mask) == Kind.PLATFORM
 
 
 # Is this point inside something solid (not a one-way platform) on `mask`? A ray
@@ -54,7 +54,7 @@ static func solid_at(world: World2D, point: Vector2, mask: int, exclude: Array[R
 	query.exclude = exclude
 	for found in world.direct_space_state.intersect_point(query):
 		var layer := found.collider as TileMapLayer
-		if layer == null or _tile_kind(layer, point, mask) == Kind.SOLID:
+		if layer == null or tile_kind(layer, point, mask) == Kind.SOLID:
 			return true   # a tile wall, or a door, a printer...
 	return false
 
@@ -63,7 +63,8 @@ enum Kind { NONE, PLATFORM, SOLID }
 
 # What the tiles of `layer` have at this point (inside or on the edge of their
 # collision polygons, on physics layers in `mask`). Solid wins over platform.
-static func _tile_kind(layer: TileMapLayer, global_point: Vector2, mask: int) -> Kind:
+# The player's ground pound uses this too, to check what's under his feet.
+static func tile_kind(layer: TileMapLayer, global_point: Vector2, mask: int) -> Kind:
 	var tile_set := layer.tile_set
 	if tile_set == null:
 		return Kind.NONE

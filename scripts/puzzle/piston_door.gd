@@ -2,16 +2,21 @@
 class_name PistonDoor
 extends Node2D
 # Two steel halves that slide apart to open a gap in a floor, ceiling or wall (a hatch, or a
-# shutter in a wall: see door_half.gd).
+# shutter in a wall: see door_half.gd). Always 4 tiles long and 2 tiles thick (32x16).
 # Opened by buttons/levers, or (entrance hatch) by the player coming up from below.
+#
+# The art is a sprite sheet: assets/sprites/pieces/piston_door.png (source: art/pieces/piston_door.aseprite).
+# 16x16 cells. Rows: hatch left half, hatch right half, shutter top half, shutter bottom half, puffs.
+# Each half has 5 frames: 0 locked, 1-2 bolts pulling back (1 = warning flash), 3 unlocked, 4 slam.
+#
+# Opening: the lamp lights up, the bolts pull back while the halves strain against each other
+# (a shudder), steam hisses out of the seam, then the pistons shove the halves into the walls.
+# Closing: the halves slam together, dust puffs out, they bounce a pixel and the bolts shoot back in.
 
 # The node's position is the TOP-LEFT corner of the gap.
 # Opening, the halves slide away from the middle and are cut off at the gap's edges
-# (picture and hitbox), so nothing sticks out past the door.
-@export var size_tiles := 4:            # how many 8px metal tiles the gap is (wide, or tall if vertical)
-	set(value):
-		size_tiles = maxi(value, 1)
-		queue_redraw()
+# (picture and hitbox), so nothing sticks out past the door. They stop LIP pixels short, so a
+# strip of each half stays in the gap (solid: a 4 px step, which Dad and guards walk over).
 @export var vertical := false:          # false = hatch in a floor/ceiling, true = door in a wall
 	set(value):
 		vertical = value
@@ -41,8 +46,24 @@ extends Node2D
 @export var show_wires := true             # off: no wires drawn to its triggers (the lobby's trophy hatch)
 
 const TILE := 8.0
+const SIZE_TILES := 4           # how long the gap is in 8px tiles (wide, or tall if vertical)
 const THICKNESS := 16.0         # how thick the door is (across the floor/wall)
-const SLIDE_TIME := 0.15        # seconds to open or close
+const LIP := 4.0                # pixels of each half left in the gap when open
+const SHEET := preload("res://assets/sprites/pieces/piston_door.png")
+const PUFF_ROW := 4             # row of the sheet with the puff frames
+const PUFF_FRAMES := 5
+const FRAME_UNLOCKED := 3       # a half's frames: 0 locked .. 3 unlocked (the bolts pulling back)
+const FRAME_SLAM := 4           # the seam flashing as the halves bang together
+# The animation (seconds)
+const UNLOCK_TIME := 0.1        # the bolts pull back and the door shudders
+const OPEN_TIME := 0.16         # the pistons shove the halves into the walls
+const SLAM_TIME := 0.12         # the halves slam shut (faster and faster)
+const BOUNCE_TIME := 0.05       # the seam flashes and the halves bounce back a pixel (picture only)
+const LOCK_TIME := 0.09         # the bolts shoot back in
+const PUFF_TIME := 0.3          # a puff of steam (opening) or dust (slamming) at each end of the seam
+const PUFF_DRIFT := 6.0         # how far a puff drifts out (pixels)
+const STEAM_COLOR := Color(1, 1, 1, 0.85)
+const DUST_COLOR := Color(0.72, 0.69, 0.62, 0.9)
 const ENTRANCE_REACH := 96.0    # entrance: opens when the player is this close below it (pixels)
 const ENTRANCE_OPEN_COLOR := Color(0.3, 0.95, 0.4)
 const ENTRANCE_SHUT_COLOR := Color(0.95, 0.2, 0.2)
@@ -57,6 +78,8 @@ var _close_triggers: Array[Node] = []
 var _halves: Array[DoorHalf] = []
 var _lamp: Sprite2D
 var _tween: Tween
+var _shut := true     # the halves meet at the seam (closed, or only just starting to open)
+var _bolt := 0.0      # the seam bolts: 0 = in (locked), 1 = pulled all the way back
 var _player: Node2D
 var _wired_open: Array[Node] = []    # in game: the wires' triggers, found once
 var _wired_close: Array[Node] = []
@@ -64,8 +87,9 @@ var _wired_found := false
 
 
 func _ready() -> void:
-	# The wires are added in the editor too (they're not saved into the scene)
-	if not entrance and show_wires and get_node_or_null("Wires") == null:
+	# The wires are added in the editor too (they're not saved into the scene). Every door
+	# gets them, even one that shows none: they tell other doors' wires to go round it.
+	if get_node_or_null("Wires") == null:
 		var wires := DoorWire.new()
 		wires.name = "Wires"
 		add_child(wires)
@@ -124,8 +148,8 @@ func _someone_in_doorway() -> bool:
 
 func get_gap_size() -> Vector2:
 	if vertical:
-		return Vector2(THICKNESS, size_tiles * TILE)
-	return Vector2(size_tiles * TILE, THICKNESS)
+		return Vector2(THICKNESS, SIZE_TILES * TILE)
+	return Vector2(SIZE_TILES * TILE, THICKNESS)
 
 
 # Every button / lever in the game whose channel matches (they join the
@@ -242,26 +266,151 @@ func _find_player() -> bool:
 
 func _set_open(open: bool, instant: bool) -> void:
 	is_open = open
+	if instant:
+		_snap()
+	else:
+		_animate()
+		if open:
+			Sfx.play(self, "door_open")   # (the closing bang plays when the halves meet)
 	_update_lamp()
-	_slide_halves(instant)
-	if not instant:
-		Sfx.play(self, "door_open" if open else "door_close")
 
 
-func _slide_halves(instant: bool) -> void:
+# Straight to open or shut, no animation (loading in, or waking up out of sight).
+func _snap() -> void:
 	if _tween:
 		_tween.kill()
-	if instant:
-		for half in _halves:
-			half.slide_to(half.get_target(is_open))
-		return
-	_tween = create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	_shut = not is_open
+	_bolt = 1.0 if is_open else 0.0
 	for half in _halves:
-		_tween.tween_method(half.slide_to, half.position, half.get_target(is_open), SLIDE_TIME) \
-			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		half.slide_to(half.get_target(is_open))
+		half.set_nudge(0.0)
+	_show_bolt()
 
 
-# Door lamp: the button color, dim while shut and hidden while open.
+# Also picks up wherever the last animation was cut off (a door told to close while still
+# opening, or to open again because Dad walked into it while it was slamming).
+func _animate() -> void:
+	if _tween:
+		_tween.kill()
+	_tween = create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	if is_open:
+		_animate_open()
+	else:
+		_animate_close()
+
+
+func _animate_open() -> void:
+	if _shut:
+		# 1. The bolts pull back while the halves strain against each other
+		_tween.tween_method(_unlocking, _bolt, 1.0, UNLOCK_TIME * (1.0 - _bolt))
+		# 2. The seam unseals with a hiss of steam
+		_tween.tween_callback(_unseal)
+	# 3. The pistons shove the halves into the walls
+	_slide(OPEN_TIME, Tween.TRANS_CUBIC, Tween.EASE_IN_OUT)
+
+
+func _animate_close() -> void:
+	if _shut:
+		# It never got going: the bolts just go back in
+		_tween.tween_method(_locking, _bolt, 0.0, LOCK_TIME * _bolt)
+		return
+	# 1. The halves slam together
+	_slide(SLAM_TIME, Tween.TRANS_QUAD, Tween.EASE_IN)
+	# 2. Bang: the seam flashes, dust puffs out and the halves bounce back a pixel
+	_tween.tween_callback(_slam)
+	_tween.tween_method(_bounce, 1.0, 0.0, BOUNCE_TIME)
+	# 3. The bolts shoot back in
+	_tween.tween_method(_locking, 1.0, 0.0, LOCK_TIME)
+
+
+# Both halves to where they're going, at the same time.
+func _slide(time: float, trans: Tween.TransitionType, easing: Tween.EaseType) -> void:
+	for i in _halves.size():
+		var half := _halves[i]
+		var tween := _tween.parallel() if i > 0 else _tween
+		tween.tween_method(half.slide_to, half.position, half.get_target(is_open), time) \
+			.set_trans(trans).set_ease(easing)
+
+
+# bolt: 0 = in .. 1 = pulled back. The seam cracks open a pixel and shuts again, three times.
+func _unlocking(bolt: float) -> void:
+	_bolt = bolt
+	_show_bolt()
+	var crack := 1.0 if int(bolt * 6.0) % 2 == 1 else 0.0
+	for half in _halves:
+		half.set_nudge(crack)
+
+
+func _unseal() -> void:
+	_shut = false
+	_update_lamp()
+	for half in _halves:
+		half.set_nudge(0.0)
+	_puff_seam(STEAM_COLOR)
+
+
+func _slam() -> void:
+	_shut = true
+	_update_lamp()
+	for half in _halves:
+		half.set_frame(FRAME_SLAM)
+	Sfx.play(self, "door_close")
+	_puff_seam(DUST_COLOR)
+
+
+func _bounce(pixels: float) -> void:
+	for half in _halves:
+		half.set_nudge(pixels)
+
+
+func _locking(bolt: float) -> void:
+	_bolt = bolt
+	_show_bolt()
+	for half in _halves:
+		half.set_nudge(0.0)
+
+
+func _show_bolt() -> void:
+	for half in _halves:
+		half.set_frame(roundi(_bolt * FRAME_UNLOCKED))
+
+
+# A puff out of each end of the seam (both faces of the door).
+func _puff_seam(tint: Color) -> void:
+	var gap := get_gap_size()
+	if vertical:
+		_puff(Vector2(0, gap.y / 2.0), Vector2.LEFT, tint)
+		_puff(Vector2(gap.x, gap.y / 2.0), Vector2.RIGHT, tint)
+	else:
+		_puff(Vector2(gap.x / 2.0, 0), Vector2.UP, tint)
+		_puff(Vector2(gap.x / 2.0, gap.y), Vector2.DOWN, tint)
+
+
+func _puff(at: Vector2, out: Vector2, tint: Color) -> void:
+	var puff := Sprite2D.new()
+	puff.texture = SHEET
+	puff.region_enabled = true
+	puff.flip_h = randf() < 0.5
+	puff.modulate = tint
+	puff.z_index = 2   # in front of the room's tiles (the door itself is behind them)
+	puff.position = at
+	add_child(puff)
+	_puff_frame(0.0, puff)
+	var drift := out * PUFF_DRIFT + out.orthogonal() * randf_range(-2.0, 2.0)
+	var tween := puff.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	tween.tween_method(_puff_frame.bind(puff), 0.0, 1.0, PUFF_TIME)
+	tween.parallel().tween_property(puff, "position", at + drift, PUFF_TIME) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_callback(puff.queue_free)
+
+
+func _puff_frame(t: float, puff: Sprite2D) -> void:
+	var frame := mini(int(t * PUFF_FRAMES), PUFF_FRAMES - 1)
+	puff.region_rect = Rect2(frame * DoorHalf.CELL, PUFF_ROW * DoorHalf.CELL, DoorHalf.CELL, DoorHalf.CELL)
+
+
+# Door lamp: it sits on the seam, so it only shows while the halves meet. The button color:
+# dim while shut, lit up while the door unlocks.
 # Entrance hatch lamp: always shown, green while open and red while shut.
 func _update_lamp() -> void:
 	if entrance:
@@ -271,7 +420,7 @@ func _update_lamp() -> void:
 		else:
 			_lamp.modulate = ENTRANCE_SHUT_COLOR
 	else:
-		_lamp.visible = not is_open
+		_lamp.visible = _shut
 		if is_open:
 			_lamp.modulate = color
 		else:
@@ -295,9 +444,18 @@ func _add_halves() -> void:
 	add_child(clip)
 	for i in 2:
 		var half := DoorHalf.new()
-		half.setup(half_size, i, vertical, Rect2(Vector2.ZERO, gap))
+		half.setup(half_size, i, vertical, Rect2(Vector2.ZERO, gap), LIP, _sheet(), _half_row(i))
 		clip.add_child(half)
 		_halves.append(half)
+
+
+# The sprite sheet the halves come from, and which row each half is (KeycardDoor has its own).
+func _sheet() -> Texture2D:
+	return SHEET
+
+
+func _half_row(index: int) -> int:
+	return (2 if vertical else 0) + index
 
 
 # A lamp on the seam in the color of the button/lever that opens it
@@ -305,9 +463,13 @@ func _add_lamp() -> void:
 	_lamp = Sprite2D.new()
 	_lamp.texture = LAMP
 	_lamp.centered = false
-	_lamp.position = (get_gap_size() / 2.0 - Vector2(2, 2)).floor()
+	_lamp.position = _lamp_position()
 	_lamp.z_index = 1
 	add_child(_lamp)
+
+
+func _lamp_position() -> Vector2:
+	return (get_gap_size() / 2.0 - Vector2(2, 2)).floor()
 
 
 func _rect(pos: Vector2, size: Vector2) -> PackedVector2Array:
@@ -318,14 +480,11 @@ func _rect(pos: Vector2, size: Vector2) -> PackedVector2Array:
 func _draw() -> void:
 	if not Engine.is_editor_hint():
 		return
-	var gap := get_gap_size()
-	draw_rect(Rect2(Vector2.ZERO, gap), Color(0.38, 0.4, 0.49))
-	draw_rect(Rect2(Vector2.ZERO, gap), Color(0.18, 0.2, 0.25), false, 1.0)
-	if vertical:
-		draw_line(Vector2(0, gap.y / 2.0), Vector2(gap.x, gap.y / 2.0), Color(0.1, 0.1, 0.12))
-	else:
-		draw_line(Vector2(gap.x / 2.0, 0), Vector2(gap.x / 2.0, gap.y), Color(0.1, 0.1, 0.12))
-	draw_rect(Rect2(gap / 2.0 - Vector2(2, 2), Vector2(4, 4)), color)
+	var cell := Vector2(DoorHalf.CELL, DoorHalf.CELL)
+	for i in 2:
+		var at := Vector2(0, i * cell.y) if vertical else Vector2(i * cell.x, 0)
+		draw_texture_rect_region(_sheet(), Rect2(at, cell), Rect2(Vector2(0, _half_row(i) * cell.y), cell))
+	_draw_lamp()
 	# Channel names, so linked doors in other rooms are easy to spot
 	var label := ""
 	if start_open and not entrance:
@@ -336,3 +495,8 @@ func _draw() -> void:
 		label += ("  " if label != "" else "") + "close: " + close_channel
 	if label != "":
 		draw_string(ThemeDB.fallback_font, Vector2(0, -3), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
+
+
+# The lamp on the seam (KeycardDoor draws its reader here instead).
+func _draw_lamp() -> void:
+	draw_texture(LAMP, _lamp_position(), ENTRANCE_SHUT_COLOR if entrance else color)

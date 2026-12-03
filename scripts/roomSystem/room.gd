@@ -13,6 +13,14 @@ const SCREEN := Vector2(400, 224)   # 50 x 28 tiles (8 px)
 		size_in_screens = value.max(Vector2i.ONE)
 		queue_redraw()
 
+## Editor: paints office wall into every empty cell of this room's Background
+## layer (anything already painted there, like windows, stays), auto-tiled the
+## same way as painting it by hand (see BackgroundAutotileLayer): a crown
+## molding right under each ceiling, plain wall everywhere else. The city
+## (CityBackdrop) only shows through what's left see-through, so paint windows
+## over the wall afterwards. Ctrl+Z undoes it.
+@export_tool_button("Fill Background With Wall", "Paint") var fill_background_button := fill_background_with_wall
+
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -39,6 +47,75 @@ func _notification(what: int) -> void:
 # The room's area in world coordinates.
 func get_world_rect() -> Rect2:
 	return Rect2(global_position, SCREEN * Vector2(size_in_screens))
+
+
+# --- Editor: Fill Background With Wall --------------------------------------
+
+func fill_background_with_wall() -> void:
+	var background := get_node_or_null("Background") as BackgroundAutotileLayer
+	if background == null:
+		push_warning("%s: needs a Background TileMapLayer with scripts/tiles/background_autotile.gd on it." % name)
+		return
+	var source := background.source_id()
+	if source == -1:
+		push_warning("%s: the Background layer's tile set has no \"Background\" atlas (use an office_*_tileset)." % name)
+		return
+	var tile := Vector2(background.tile_set.tile_size)
+	var first := background.local_to_map(background.to_local(global_position))
+	var count := Vector2i((SCREEN * Vector2(size_in_screens) / tile).round())
+	var under_props := _covered_by_big_tiles(background)
+	var painted := {}
+	for y in count.y:
+		for x in count.x:
+			var cell := first + Vector2i(x, y)
+			if background.get_cell_source_id(cell) == -1 and not under_props.has(cell):
+				painted[cell] = background.wall_tile_for(cell)
+	if not under_props.is_empty():
+		push_warning("%s: left the cells under the props on the Background layer empty. Move those props to the Props layer to put wall behind them." % name)
+	if painted.is_empty():
+		print("%s: the Background layer is already full." % name)
+		return
+	var undo_redo = null
+	if Engine.is_editor_hint() and Engine.has_singleton(&"EditorInterface"):
+		undo_redo = Engine.get_singleton(&"EditorInterface").get_editor_undo_redo()
+	if undo_redo:
+		undo_redo.create_action("Fill Background With Wall", UndoRedo.MERGE_DISABLE, background)
+		undo_redo.add_do_method(self, &"_set_background_cells", background, source, painted)
+		undo_redo.add_undo_method(self, &"_erase_background_cells", background, painted.keys())
+		undo_redo.commit_action()
+	else:
+		_set_background_cells(background, source, painted)
+
+
+func _set_background_cells(layer: TileMapLayer, source: int, cells: Dictionary) -> void:
+	for cell: Vector2i in cells:
+		layer.set_cell(cell, source, cells[cell])
+
+
+func _erase_background_cells(layer: TileMapLayer, cells: Array) -> void:
+	for cell: Vector2i in cells:
+		layer.erase_cell(cell)
+
+
+# Cells that a bigger-than-one-cell tile (a prop) on `layer` is drawn over.
+func _covered_by_big_tiles(layer: TileMapLayer) -> Dictionary:
+	var covered := {}
+	var tile := Vector2(layer.tile_set.tile_size)
+	for cell in layer.get_used_cells():
+		var atlas := layer.tile_set.get_source(layer.get_cell_source_id(cell)) as TileSetAtlasSource
+		if atlas == null:
+			continue
+		var size := Vector2(atlas.get_tile_size_in_atlas(layer.get_cell_atlas_coords(cell)))
+		if size == Vector2.ONE:
+			continue
+		var center := (Vector2(cell) + Vector2(0.5, 0.5)) * tile - Vector2(layer.get_cell_tile_data(cell).texture_origin)
+		var drawn := Rect2(center - size * tile / 2.0, size * tile)
+		var from := Vector2i((drawn.position / tile).floor())
+		var to := Vector2i((drawn.end / tile).ceil())
+		for y in range(from.y, to.y):
+			for x in range(from.x, to.x):
+				covered[Vector2i(x, y)] = true
+	return covered
 
 
 # Editor only: the outline, with dashed lines where each screen ends.

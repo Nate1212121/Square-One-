@@ -12,6 +12,9 @@ const WIPE_IN_TIME := 0.3      # black slides in until it covers the screen
 const WIPE_HOLD_TIME := 0.12   # fully black (the respawn happens here)
 const WIPE_OUT_TIME := 0.35    # black slides off, revealing the player
 const SLANT := 0.5             # how slanted the band's edges are (0 = straight, 1 = 45 degrees)
+const SLIME_DROPS := 28        # droplets of slime flung around where the player died...
+const SLIME_DROP_SPEED := 220.0
+const Slime := preload("res://scripts/slime/slime_trails.gd")
 
 var player: CharacterBody2D
 
@@ -44,6 +47,7 @@ func _run() -> void:
 	player.hide()
 	_play_death_sound()
 	_burst(player.global_position)
+	Slime.burst(player, player.global_position, SLIME_DROPS, SLIME_DROP_SPEED)   # they stick where they land, and stay
 	await get_tree().create_timer(WIPE_DELAY).timeout
 
 	# 2. Black slides in
@@ -127,7 +131,7 @@ func _respawn() -> bool:
 			if start == null:
 				break
 			spot = start.global_position
-		player.global_position = spot
+		player.global_position = spot   # the slime he left (and his death splat) stays put
 		player.velocity = Vector2.ZERO
 		if "is_ground_pounding" in player:
 			player.is_ground_pounding = false

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_xxb1a"]
 [ext_resource type="TileSet" uid="uid://s62ynxx52o1c" path="res://assets/tile sets/office_lobby_tileset.tres" id="2_bwcxm"]
 [ext_resource type="Script" uid="uid://j230mp4rs5y8" path="res://scripts/tiles/metal_autotile.gd" id="3_v6xqg"]
+[ext_resource type="Script" uid="uid://5pahkej6wd1d" path="res://scripts/tiles/background_autotile.gd" id="20_bgauto"]
 
 [node name="Platformin2" type="Node2D" unique_id=1189043717]
 script = ExtResource("1_xxb1a")
@@ -11,6 +12,7 @@ size_in_screens = Vector2i(2, 2)
 [node name="Background" type="TileMapLayer" parent="." unique_id=945797870]
 z_index = -2
 tile_set = ExtResource("2_bwcxm")
+script = ExtResource("20_bgauto")
 
 [node name="Props" type="TileMapLayer" parent="." unique_id=1713597410]
 z_index = -1

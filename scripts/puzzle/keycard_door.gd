@@ -1,26 +1,44 @@
 @tool
 class_name KeycardDoor
 extends PistonDoor
-# Placeholder piston door with a keycard reader on it (meant for wall doors).
+# A piston door with a keycard reader on it (meant for wall doors): a heavier security door
+# with blue rails and a deadbolt across the seam. It opens and slams like any piston door.
 # Stand next to it holding the blue keycard and press E: Dad's fist takes the card
 # off his body, carries it over to the slot and pushes it in, the light turns green
 # and the door opens for good (the reader keeps the card). Without a card the
 # light just blinks. Buttons / levers can still be wired to it like any piston door.
+#
+# Art: assets/sprites/pieces/keycard_door.png (source: art/pieces/keycard_door.aseprite), 16x16 cells.
+# Rows: wall door top half, bottom half, floor hatch left half, right half (same five frames as a
+# piston door), then the reader's frames (10x11, at the top-left of each cell).
 
+const KEYCARD_SHEET := preload("res://assets/sprites/pieces/keycard_door.png")
+const READER_ROW := 4
 const READER_SIZE := Vector2(10, 11)
+const READER_OFFSET := Vector2(-5, -5)   # the reader's top-left, from the slot's reference point
+# The reader's frames
+const READER_LOCKED := 0      # red light
+const READER_OFF := 1         # light off (the idle wink, and the deny blink)
+const READER_READING := 2     # amber light, scanner lit, card in the slot
+const READER_ACCEPTED := 3    # the whole face flashes
+const READER_UNLOCKED := 4    # green light, keeps the card
+const READER_DENIED := 5      # bright red
+const READER_OPEN := 6        # green light, no card (a door that starts unlocked)
+
 const SLOT_HEIGHT := 6.0          # middle of the slot, this far above the bottom of the door (a player's middle)
-const SLOT_Y := 1.0               # the slot's middle, from the reader's center
+const SLOT_Y := 1.0               # the slot's middle, from the reader's reference point
 const REACH := 10.0               # the player can stand this far from the door and still press E
 const CARD_HALF := Vector2(3, 2)  # half the card's size
 const FIST_HALF := 2.5            # half a fist's size
-const FRAME_COLOR := Color(0.12, 0.13, 0.17)
-const FACE_COLOR := Color(0.32, 0.34, 0.42)
-const SLOT_COLOR := Color(0.03, 0.03, 0.05)
-const LOCKED_COLOR := Color(0.95, 0.2, 0.2)
-const OPEN_COLOR := Color(0.3, 0.95, 0.4)
 const BEEP_SOUND := preload("res://assets/sound effects/button.wav")
 const DENIED_SOUND := preload("res://assets/sound effects/tick.wav")
 const Keycards := preload("res://scripts/items/keycards.gd")
+
+const IDLE_WINK_EVERY := 1.4  # the locked light winks off this often (seconds)...
+const IDLE_WINK_TIME := 0.1   # ...for this long
+const DENY_TIME := 0.32       # no card: the light blinks bright red and off
+const DENY_BLINK := 0.08
+const FLASH_TIME := 0.12      # card accepted: the face flashes white
 
 # Hand-over animation (about 1.1 seconds in all)
 const GRAB_TIME := 0.18      # card hops from his body into his fist
@@ -32,9 +50,12 @@ const LEAN := 0.18           # body leans toward the door while reaching (skew)
 
 var unlocked := false
 var _busy := false
-var _reader: Node2D
-var _led: Polygon2D
-var _face: Polygon2D
+var _reader: Sprite2D
+var _reading := false        # a card is going into the slot
+var _card_kept := false      # the reader has a card in it
+var _deny_left := 0.0
+var _flash_left := 0.0
+var _clock := 0.0
 
 
 func _ready() -> void:
@@ -48,7 +69,10 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	if Engine.is_editor_hint() or unlocked or _busy or _reader == null:
+	if Engine.is_editor_hint() or _reader == null:
+		return
+	_update_reader(delta)
+	if unlocked or _busy:
 		return
 	if not Input.is_action_just_pressed("interact"):
 		return
@@ -70,9 +94,17 @@ func _update_lamp() -> void:
 	_lamp.visible = false
 
 
+func _sheet() -> Texture2D:
+	return KEYCARD_SHEET
+
+
+func _half_row(index: int) -> int:
+	return (0 if vertical else 2) + index
+
+
 # --- The reader ---
 
-# Middle of the reader, in the door's own coordinates.
+# The reader's reference point (the slot's mouth is level with it), in the door's own coordinates.
 func _reader_center() -> Vector2:
 	var gap := get_gap_size()
 	if vertical:
@@ -80,26 +112,48 @@ func _reader_center() -> Vector2:
 	return gap / 2.0
 
 
-# The reader sits on the half it's on top of, so it slides away with it when the door opens.
+# The reader sits on the half it's on top of, so it shudders and slides away with it.
 func _add_reader() -> void:
 	var center := _reader_center()
 	var gap := get_gap_size()
 	var half := _halves[0]
 	if (vertical and center.y > gap.y / 2.0) or (not vertical and center.x > gap.x / 2.0):
 		half = _halves[1]
-	_reader = Node2D.new()
+	_reader = Sprite2D.new()
 	_reader.name = "Reader"
+	_reader.texture = KEYCARD_SHEET
+	_reader.region_enabled = true
+	_reader.centered = false
+	_reader.offset = READER_OFFSET
 	_reader.position = center - half.closed_position
-	half.add_child(_reader)
-	var size := READER_SIZE
-	var top_left := -size / 2.0
-	_reader.add_child(_poly(Rect2(top_left, size), FRAME_COLOR))
-	_face = _poly(Rect2(top_left + Vector2.ONE, size - Vector2(2, 2)), FACE_COLOR)
-	_reader.add_child(_face)
-	# The slot runs right across, open at both sides, as tall as the card
-	_reader.add_child(_poly(Rect2(top_left.x, SLOT_Y - CARD_HALF.y, size.x, CARD_HALF.y * 2.0), SLOT_COLOR))
-	_led = _poly(Rect2(-1, top_left.y + 2, 2, 2), OPEN_COLOR if unlocked else LOCKED_COLOR)
-	_reader.add_child(_led)
+	half.attach(_reader)
+	_update_reader(0.0)
+
+
+func _update_reader(delta: float) -> void:
+	_clock += delta
+	_deny_left = maxf(_deny_left - delta, 0.0)
+	_flash_left = maxf(_flash_left - delta, 0.0)
+	_reader.region_rect = _reader_region(_reader_frame())
+
+
+func _reader_frame() -> int:
+	if _flash_left > 0.0:
+		return READER_ACCEPTED
+	if unlocked:
+		return READER_UNLOCKED if _card_kept else READER_OPEN
+	if _reading:
+		return READER_READING
+	if _deny_left > 0.0:
+		var blink := int((DENY_TIME - _deny_left) / DENY_BLINK)
+		return READER_DENIED if blink % 2 == 0 else READER_OFF
+	if fmod(_clock, IDLE_WINK_EVERY) > IDLE_WINK_EVERY - IDLE_WINK_TIME:
+		return READER_OFF
+	return READER_LOCKED
+
+
+func _reader_region(frame: int) -> Rect2:
+	return Rect2(Vector2(frame * DoorHalf.CELL, READER_ROW * DoorHalf.CELL), READER_SIZE)
 
 
 func _player_in_reach() -> bool:
@@ -108,16 +162,13 @@ func _player_in_reach() -> bool:
 	return absf(to_player.x) <= reach and absf(to_player.y - SLOT_Y) <= 10.0
 
 
-# No card: the light blinks off and on.
+# No card: the light blinks bright red and off.
 func _deny() -> void:
 	_busy = true
+	_deny_left = DENY_TIME
 	CutsceneTools.play_sound(self, DENIED_SOUND, 0.7)
 	var tween := create_tween()
-	for i in 2:
-		tween.tween_property(_led, "modulate:a", 0.15, 0.0)
-		tween.tween_interval(0.08)
-		tween.tween_property(_led, "modulate:a", 1.0, 0.0)
-		tween.tween_interval(0.08)
+	tween.tween_interval(DENY_TIME)
 	tween.tween_callback(func() -> void: _busy = false)
 
 
@@ -160,15 +211,17 @@ func _hand_over_card(player: CharacterBody2D) -> void:
 	if fist:
 		tween.parallel().tween_property(fist, "position", at_slot, REACH_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tween.parallel().tween_property(body, "skew", dir * LEAN, REACH_TIME)
-	# 3. Pushes it in: the card's front edge stays at the slot while the rest disappears into it
+	# 3. Pushes it in: the card's front edge stays at the slot while the rest disappears into it.
+	#    The reader lights up amber and scans it.
+	tween.tween_callback(func() -> void: _reading = true)
 	tween.tween_method(_slide_in.bind(card, mouth, dir), 0.0, 1.0, INSERT_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	if fist:
 		tween.parallel().tween_property(fist, "position", at_slot + Vector2(dir * CARD_HALF.x * 2.0, 0), INSERT_TIME) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	# 4. Beep, green light
+	# 4. Beep, flash, green light
 	tween.tween_callback(_accept_card.bind(card))
 	tween.tween_interval(BEEP_HOLD)
-	# 5. Door opens while the fist goes home and Dad straightens up
+	# 5. Door unlocks (the deadbolt pulls back, then it opens) while the fist goes home and Dad straightens up
 	tween.tween_callback(func() -> void: unlocked = true)
 	if fist:
 		tween.tween_property(fist, "position", fist_home, RETURN_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -201,27 +254,14 @@ func _slide_in(t: float, card: Node2D, mouth: Vector2, dir: float) -> void:
 
 func _accept_card(card: Node2D) -> void:
 	card.queue_free()
-	_led.color = OPEN_COLOR
+	_reading = false
+	_card_kept = true
+	_flash_left = FLASH_TIME
 	CutsceneTools.play_sound(self, BEEP_SOUND, 1.3)
-	_face.color = Color.WHITE
-	create_tween().tween_property(_face, "color", FACE_COLOR, 0.15)
 
 
-func _poly(area: Rect2, poly_color: Color) -> Polygon2D:
-	var poly := Polygon2D.new()
-	poly.color = poly_color
-	poly.polygon = _rect(area.position, area.size)
-	return poly
-
-
-# In the editor: the reader on top of the closed door.
-func _draw() -> void:
-	super._draw()
-	if not Engine.is_editor_hint():
-		return
-	var center := _reader_center()
-	var top_left := center - READER_SIZE / 2.0
-	draw_rect(Rect2(top_left, READER_SIZE), FRAME_COLOR)
-	draw_rect(Rect2(top_left + Vector2.ONE, READER_SIZE - Vector2(2, 2)), FACE_COLOR)
-	draw_rect(Rect2(top_left.x, center.y + SLOT_Y - CARD_HALF.y, READER_SIZE.x, CARD_HALF.y * 2.0), SLOT_COLOR)
-	draw_rect(Rect2(center.x - 1, top_left.y + 2, 2, 2), OPEN_COLOR if start_open else LOCKED_COLOR)
+# In the editor: the reader on the closed door, instead of the piston door's lamp.
+func _draw_lamp() -> void:
+	var top_left := _reader_center() + READER_OFFSET
+	draw_texture_rect_region(KEYCARD_SHEET, Rect2(top_left, READER_SIZE),
+		_reader_region(READER_OPEN if start_open else READER_LOCKED))

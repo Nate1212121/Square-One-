@@ -89,12 +89,15 @@ var was_on_floor := false
 
 const SHOCKWAVE_SCENE := preload("res://scenes/shockwave.tscn")
 const HitStop := preload("res://scripts/player/hit_stop.gd")
+const PlayerSlime := preload("res://scripts/player/player_slime.gd")
+const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 const PLATFORM_SINK := 2.0   # a pound sinks this far into a thin platform to fall through it
 
 func _ready() -> void:
 	# Draw the body last so the fists pass behind it when they swing back
 	move_child($MainBody, -1)
 	add_child(PlayerSounds.new())   # jump, landing and ground pound sounds (player_sounds.gd)
+	add_child(PlayerSlime.new())    # the slime trail and splashes he leaves on the tiles (player_slime.gd)
 
 
 func _physics_process(delta: float) -> void:
@@ -341,14 +344,16 @@ func _pound_through_platform() -> bool:
 		var layer := hit.get_collider() as TileMapLayer
 		if layer == null:
 			return false   # a door, a slime block, a guard...: land on it
-		# Check under both feet, like the breakable-floor smash
+		# Check under both feet, like the breakable-floor smash. This looks at the
+		# real collision shapes there, not just the tile in the cell under each
+		# foot: a prop (a desk, a computer) is stored in one cell, but its top
+		# reaches over the cells next to it.
 		for foot_x in [-5.0, 5.0]:
-			var cell := layer.local_to_map(layer.to_local(global_position + Vector2(foot_x, 7.0)))
-			match _floor_kind(layer, cell):
-				FloorKind.SOLID:
-					return false
-				FloorKind.PLATFORM:
-					on_platform = true
+			var kind := LevelRay.tile_kind(layer, global_position + Vector2(foot_x, 7.0), collision_mask)
+			if kind == LevelRay.Kind.SOLID:
+				return false
+			if kind == LevelRay.Kind.PLATFORM:
+				on_platform = true
 	if not on_platform:
 		return false
 	# One-way shapes ignore a body that's already inside them, so sinking in a
@@ -356,23 +361,6 @@ func _pound_through_platform() -> bool:
 	global_position.y += PLATFORM_SINK
 	velocity = Vector2(0.0, ground_pound_speed)   # move_and_slide zeroed it; keep diving
 	return true
-
-
-enum FloorKind { NONE, PLATFORM, SOLID }
-
-func _floor_kind(layer: TileMapLayer, cell: Vector2i) -> FloorKind:
-	var data := layer.get_cell_tile_data(cell)
-	if data == null or layer.tile_set == null:
-		return FloorKind.NONE
-	var kind := FloorKind.NONE
-	for physics_layer in layer.tile_set.get_physics_layers_count():
-		if layer.tile_set.get_physics_layer_collision_layer(physics_layer) & collision_mask == 0:
-			continue   # a layer Dad doesn't collide with (hand blockers etc.)
-		for polygon in data.get_collision_polygons_count(physics_layer):
-			if not data.is_collision_polygon_one_way(physics_layer, polygon):
-				return FloorKind.SOLID
-			kind = FloorKind.PLATFORM
-	return kind
 
 
 # Pounding onto "breakable" tiles from high enough smashes them and you keep diving.

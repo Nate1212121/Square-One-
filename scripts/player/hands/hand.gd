@@ -22,6 +22,10 @@ const QUIP_HIT_SPEED := 60.0   # hitting a wall at least this fast can make the 
 const SOUND_HIT_SPEED := 30.0  # hitting anything at least this fast makes a sound (sound_bank.gd)
 const LOUD_HIT_SPEED := 400.0  # hitting this fast or faster makes the sound at full volume
 const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
+const Slime := preload("res://scripts/slime/slime_trails.gd")
+const SLIME_SPLAT_SPEED := 120.0  # hitting a tile at least this fast splats slime on it (with droplets)...
+const SLIME_FULL_SPEED := 600.0   # ...the most at this speed
+const SLIME_TRAIL := 0.4          # rolling or sliding: chance per tick each pixel it touches gets slimed
 
 @export var bounciness := 0.4           # speed kept bouncing off a plain wall or floor
 @export var stick_speed := 40.0         # bouncing off the floor slower than this = stay down
@@ -78,6 +82,7 @@ func fly(delta: float) -> void:
 		if hit == null:
 			break
 		bounced.emit()
+		_slime(hit)
 		var motion_length := (linear_velocity * delta * time_left).length()
 		time_left *= hit.get_remainder().length() / maxf(motion_length, 0.0001)
 		if bounce_off(hit):
@@ -161,6 +166,23 @@ func _hand_blocker_layer(tile_set: TileSet) -> int:
 		if tile_set.get_physics_layer_collision_layer(i) == 16:
 			return i
 	return -1
+
+
+# Slime on the tile the kid touched (before the bounce changes its speed): a splat with
+# droplets if it hit hard, a little smear if it's rolling or sliding along. Only tiles:
+# doors, printers, guards and the like stay clean.
+func _slime(hit: KinematicCollision2D) -> void:
+	if hit.get_collider() is not TileMapLayer:
+		return
+	var normal := hit.get_normal()
+	var at := hit.get_position()
+	var speed := -linear_velocity.dot(normal)
+	if speed >= SLIME_SPLAT_SPEED:
+		var t := clampf(inverse_lerp(SLIME_SPLAT_SPEED, SLIME_FULL_SPEED, speed), 0.0, 1.0)
+		Slime.splash(self, at, normal, lerpf(0.05, 0.45, t), RADIUS)
+	else:
+		var along := Vector2(-normal.y, normal.x) * RADIUS * 0.6
+		Slime.smear(self, at - along, at + along, normal, SLIME_TRAIL, 2)
 
 
 # Bouncy things (like slime blocks) add their own bounce, same as the physics engine did.

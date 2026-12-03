@@ -69,7 +69,7 @@ func _is_over_gap(local: Vector2) -> bool:
 
 func _arrive() -> void:
 	state = ON_TOP
-	get_tree().call_group("story_director", "end_countdown")
+	get_tree().call_group("story_director", "end_climb")
 	_clear_tower_below()
 	ground_row = int((GROUND_Y + EXTRA_DROP - global_position.y) / 16.0) - 1
 	_add_night_sky()

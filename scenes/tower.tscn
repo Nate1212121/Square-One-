@@ -5,12 +5,22 @@
 [ext_resource type="PackedScene" uid="uid://ckxig3h4kiixm" path="res://scenes/rooms/platforming2.tscn" id="5_jfguu"]
 [ext_resource type="PackedScene" uid="uid://deenjscr7hdi6" path="res://scenes/rooms/combat2.tscn" id="6_85u2j"]
 [ext_resource type="PackedScene" uid="uid://dbumnfa5b2ito" path="res://scenes/rooms/bigpuzzle1.tscn" id="7_xl0gn"]
+[ext_resource type="PackedScene" uid="uid://cpfpsqwen0gkp" path="res://scenes/rooms/jumpingbutton.tscn" id="9_qfw7u"]
+[ext_resource type="PackedScene" uid="uid://tb0mxoer605f" path="res://scenes/rooms/confused.tscn" id="10_p8022"]
+[ext_resource type="PackedScene" uid="uid://blrb7froc2snh" path="res://scenes/rooms/blasted.tscn" id="11_5w3wq"]
 [ext_resource type="PackedScene" uid="uid://yubbfjuoy7hr" path="res://scenes/rooms/combat1.tscn" id="11_olwqo"]
 [ext_resource type="Script" uid="uid://nytkc3runk2h" path="res://scripts/roomSystem/debug_start.gd" id="12_dbgst"]
+[ext_resource type="PackedScene" uid="uid://e6npg6vk2k6b" path="res://scenes/rooms/cantusehands.tscn" id="12_k4j06"]
+[ext_resource type="Script" uid="uid://vnjr4ftcfm7v" path="res://scripts/roomSystem/city_backdrop.gd" id="13_city"]
+[ext_resource type="PackedScene" uid="uid://l7plopjw5j8" path="res://scenes/rooms/doorstop.tscn" id="13_k4j06"]
 
 [node name="Tower" type="Node2D" unique_id=1862635730 node_paths=PackedStringArray("start_room")]
 script = ExtResource("1_p8022")
 start_room = NodePath("SampleRoom")
+
+[node name="CityBackdrop" type="Node2D" parent="." unique_id=2054580555]
+z_index = -100
+script = ExtResource("13_city")
 
 [node name="SampleRoom" parent="." unique_id=1189043717 instance=ExtResource("2_ay4al")]
 
@@ -18,7 +28,7 @@ start_room = NodePath("SampleRoom")
 position = Vector2(400, 0)
 
 [node name="DebugStart" type="Marker2D" parent="." unique_id=1955314717]
-position = Vector2(1091, -41)
+position = Vector2(500, -500)
 script = ExtResource("12_dbgst")
 
 [node name="Platformin2" parent="." unique_id=818877800 instance=ExtResource("5_jfguu")]
@@ -29,3 +39,18 @@ position = Vector2(1200, 0)
 
 [node name="Platformin3" parent="." unique_id=1652716752 instance=ExtResource("7_xl0gn")]
 position = Vector2(800, -448)
+
+[node name="SampleRoom4" parent="." unique_id=1931808586 instance=ExtResource("9_qfw7u")]
+position = Vector2(400, -224)
+
+[node name="SampleRoom5" parent="." unique_id=515197821 instance=ExtResource("10_p8022")]
+position = Vector2(0, -224)
+
+[node name="SampleRoom6" parent="." unique_id=1211046798 instance=ExtResource("11_5w3wq")]
+position = Vector2(0, -448)
+
+[node name="SampleRoom7" parent="." unique_id=1416022688 instance=ExtResource("12_k4j06")]
+position = Vector2(400, -448)
+
+[node name="Doorstop" parent="." unique_id=1962873840 instance=ExtResource("13_k4j06")]
+position = Vector2(400, -672)

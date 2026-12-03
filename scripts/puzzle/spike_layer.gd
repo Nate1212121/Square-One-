@@ -6,9 +6,21 @@ extends TileMapLayer
 # (MetalAutotileLayer) extends this, so spikes can be painted right on it.
 # The deadly area is the tile's hazard shape: its polygon on the tileset's
 # physics layer whose collision layer is HAZARD_COLLISION_LAYER (64).
+# Spikes only hurt Dad when he isn't moving the way they point: he can jump up
+# through upward spikes, drop down through ceiling spikes, and so on. Which way
+# a tile points is read off its hazard shape (it sits on the spikes' base side).
 
 const PLAYER_HALF := Vector2(6, 6)   # the player is 12 x 12
+# Dad passes through spikes while moving at least this fast (px/s) the way they point.
+const PASS_THROUGH_SPEED := 1.0
 const HAZARD_COLLISION_LAYER := 64
+# Dying on spikes slimes the spikes around Dad for good (they stay slimed after he respawns):
+# plain spikes swap to the slimed spikes tile next to them in the atlas, same direction.
+const PLAIN_SPIKES := Vector2i(0, 6)    # MetalAutotileLayer.SPIKES
+const SLIMED_SPIKES := Vector2i(1, 6)   # MetalAutotileLayer.SPIKES_SLIMED
+const SLIME_REACH := 8.0                # spikes within this far of Dad get slimed
+const TRANSFORM_FLAGS := TileSetAtlasSource.TRANSFORM_FLIP_H | TileSetAtlasSource.TRANSFORM_FLIP_V \
+	| TileSetAtlasSource.TRANSFORM_TRANSPOSE
 
 var player: CharacterBody2D
 var _hazard_layer := -1
@@ -35,8 +47,31 @@ func _physics_process(_delta: float) -> void:
 	if DeathEffect.is_dying(player):
 		return
 	# A pixel of forgiveness on every side
-	if _touching_hazard(Rect2(player.global_position - PLAYER_HALF, PLAYER_HALF * 2.0).grow(-1.0)):
+	var body := Rect2(player.global_position - PLAYER_HALF, PLAYER_HALF * 2.0).grow(-1.0)
+	if _touching_hazard(body, player.velocity):
+		_slime_spikes(body.grow(SLIME_REACH))
 		DeathEffect.kill(player)
+
+
+# Dad died on these spikes: the plain ones in `area` (world space) get slimed.
+func _slime_spikes(area: Rect2) -> void:
+	var first := local_to_map(to_local(area.position))
+	var last := local_to_map(to_local(area.end))
+	for x in range(first.x, last.x + 1):
+		for y in range(first.y, last.y + 1):
+			var cell := Vector2i(x, y)
+			if get_cell_atlas_coords(cell) != PLAIN_SPIKES:
+				continue
+			var data := get_cell_tile_data(cell)
+			if data == null or not data.get_custom_data_by_layer_id(_hazard_layer) \
+					or not _hurt_box(cell, data).intersects(area):
+				continue
+			var source := get_cell_source_id(cell)
+			var alternative := get_cell_alternative_tile(cell)   # which way they point (plus any flips)
+			var atlas := tile_set.get_source(source) as TileSetAtlasSource
+			if atlas and atlas.has_tile(SLIMED_SPIKES) \
+					and atlas.has_alternative_tile(SLIMED_SPIKES, alternative & ~TRANSFORM_FLAGS):
+				set_cell(cell, source, SLIMED_SPIKES, alternative)
 
 
 # Thrown hands out in the level pop on spikes. Hands flying home pass through walls,
@@ -50,16 +85,31 @@ func _pop_hands() -> void:
 			hand.pop()
 
 
-func _touching_hazard(body: Rect2) -> bool:
+# `velocity` is how the body is moving: hazards it's moving the way they point
+# don't count. Leave it at zero and every hazard counts (hands always pop).
+func _touching_hazard(body: Rect2, velocity := Vector2.ZERO) -> bool:
 	var first := local_to_map(to_local(body.position))
 	var last := local_to_map(to_local(body.end))
 	for x in range(first.x, last.x + 1):
 		for y in range(first.y, last.y + 1):
 			var cell := Vector2i(x, y)
 			var data := get_cell_tile_data(cell)
-			if data and data.get_custom_data_by_layer_id(_hazard_layer) and _hurt_box(cell, data).intersects(body):
+			if data == null or not data.get_custom_data_by_layer_id(_hazard_layer):
+				continue
+			var hurt := _hurt_box(cell, data)
+			if hurt.intersects(body) and velocity.dot(_point_direction(cell, hurt)) < PASS_THROUGH_SPEED:
 				return true
 	return false
+
+
+# Which way a hazard tile points: away from the side its hurt box sits on
+# (upward spikes sit on the bottom of their tile). A hurt box centered in its
+# tile points nowhere, so it always hurts.
+func _point_direction(cell: Vector2i, hurt: Rect2) -> Vector2:
+	var offset := hurt.get_center() - to_global(map_to_local(cell))
+	if absf(offset.x) > absf(offset.y):
+		return Vector2(-signf(offset.x), 0.0)
+	return Vector2(0.0, -signf(offset.y))
 
 
 # The deadly part of a hazard tile, in world space (its hazard shape, or the bottom half).

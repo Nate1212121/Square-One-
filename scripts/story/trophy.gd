@@ -2,7 +2,7 @@ class_name Trophy
 extends Node2D
 # Dad's trophy, in the lobby right after the tutorial (scenes/story/big_trophy.tscn, on its
 # pedestal). Touching it takes it: the story director plays the big moment (scripts/story/
-# trophy_moment.gd) and the warning, and starts the countdown. It also works as a trigger
+# trophy_moment.gd) and the warning, and the chase begins. It also works as a trigger
 # for piston doors (is_on() is true once it's taken), so the way out unlocks then.
 # The node's position is the middle of the trophy's base, on top of its stand.
 

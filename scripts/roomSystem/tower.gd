@@ -50,7 +50,7 @@ var current: Room                     # the room the player is in
 var entry_spot = null                 # Vector2: where the player first stood after coming into `current` (null = not landed yet)
 var player: Node2D
 var exit_lift: ExitLift
-var tutorial_rooms: Array[Room] = []  # rooms from a /tutorial/ folder: calm, no countdown (StoryDirector)
+var tutorial_rooms: Array[Room] = []  # rooms from a /tutorial/ folder: calm, no warning or music (StoryDirector)
 var _layout: Array[Rect2] = []        # editor: the room rects we last drew
 
 
