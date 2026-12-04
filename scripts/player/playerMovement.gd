@@ -32,15 +32,15 @@ signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" t
 
 @export_group("Ground Pound")
 @export var ground_pound_speed := 800.0   # straight-down speed while pounding
-@export var pound_jump_window := 0.20      # jump this soon after a pound landing for a super jump
+@export var pound_jump_window := 0.25      # jump this soon after a pound landing for a super jump (2026-12-03: back from 0.20, for our tutorials)
 # The super jump grows with how far the pound fell, counted in normal jump heights.
 # Measured from where the pound STARTED (not the top of the jump before it), so
 # pounding late in a fall, or after a long wall slide, only counts the dive itself.
-@export var pound_jump_min_fall := 1.5     # this many or less = minor boost
+@export var pound_jump_min_fall := 2.0     # this many or less = minor boost
 @export var pound_jump_full_fall := 5.0    # this many or more = major boost
-@export var pound_jump_minor := 1.3        # minor boost: jump this many times as high
+@export var pound_jump_minor := 1.5        # minor boost: jump this many times as high
 @export var pound_jump_minor_speed := 1.1  # minor boost: max running speed x this
-@export var pound_jump_major_height := 3.0 # major boost: jump this many times as high
+@export var pound_jump_major_height := 4.0 # major boost: jump this many times as high (back from 3.0: our tutorials need it)
 @export var pound_jump_major_speed := 1.5  # major boost: max running speed x this
 @export var pound_jump_steer_window := 0.03  # super jump with no direction held: press one this soon after for the sideways boost
 @export var shockwave_min_fall := 1.0
@@ -49,16 +49,19 @@ signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" t
 @export var shockwave_major_distance := 150
 
 @export_group("Breakable Blocks")
-@export var break_min_fall := 96.0  # pound from at least this high (pixels) to smash "breakable" tiles (96 = 12 metal tiles)
+@export var break_min_fall := 48.0  # pound from at least this high (pixels) to smash "breakable" tiles (48 = 6 tiles; 2026-12-03: back from 96, our tutorials' cracked floors are 10 tiles down)
 @export var break_hit_stop_time := 0.05   # freeze-frame when blocks smash (seconds, real time)
 @export var break_ripple_delay := 0.03   # the rest of the row breaks outward, one tile every this many seconds
 
 @export_group("Wall Slide & Jump")
 @export var wall_slide_gravity_scale := 0.1  # gravity while sliding (0.3 = 30% of normal)
 @export var wall_slide_max_fall := 60.0      # fastest you can slide down a wall
-@export var wall_jump_velocity := -250.0     # upward kick of a wall jump
-@export var wall_jump_push := 120.0          # sideways kick away from the wall
-@export var wall_jump_lock_time := 0.15      # seconds you can't steer after a wall jump
+# (2026-12-03, the user: "make the wall jump velocity better": a snappier kick that carries you
+# across to the other wall. Measured in a shaft climb, 6 tiles wide: 37 -> 60 tiles in 3 s;
+# 8 wide: 16 -> 38. Was -250 / 120 / 0.15.)
+@export var wall_jump_velocity := -275.0     # upward kick of a wall jump
+@export var wall_jump_push := 165.0          # sideways kick away from the wall
+@export var wall_jump_lock_time := 0.10      # seconds you can't steer after a wall jump
 @export var wall_coyote_duration := 0.1      # can still wall jump briefly after leaving the wall
 @export var neutral_wall_jump_velocity := -250.0  # wall jump with no direction held: higher...
 @export var neutral_wall_jump_push := 80.0        # ...with only a small push...

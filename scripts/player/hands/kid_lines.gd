@@ -8,37 +8,17 @@ class_name KidLines
 #  - Put each line in quotes, with a comma after it.
 #  - Keep lines short (a few words): the text is small and follows the kid.
 #  - An empty list ( [] ) means the kids never say anything for that hit.
-#  - The "line 1" / "line 2" entries are placeholders so you can see it working: replace them.
+#  - (2026-12-04: the "line 1" placeholders were showing in the game, so the lists are empty until
+#    you write the lines: the jam wants the game's words to be yours.)
 
 const LINES := {
-	"ground": [      # landing on the floor after a throw
-		"ground line 1",
-		"ground line 2",
-	],
-	"wall": [        # bouncing off a wall, the ceiling or a shut door
-		"wall line 1",
-		"wall line 2",
-	],
-	"guard": [       # knocking out a guard
-		"guard line 1",
-		"guard line 2",
-	],
-	"printer": [     # bouncing off a printer
-		"printer line 1",
-		"printer line 2",
-	],
-	"lever": [       # flipping a lever
-		"lever line 1",
-		"lever line 2",
-	],
-	"button": [      # landing on a button (and holding it down)
-		"button line 1",
-		"button line 2",
-	],
-	"curtain": [     # bouncing off a plastic strip curtain
-		"curtain line 1",
-		"curtain line 2",
-	],
+	"ground": [],    # landing on the floor after a throw
+	"wall": [],      # bouncing off a wall, the ceiling or a shut door
+	"guard": [],     # knocking out a guard
+	"printer": [],   # bouncing off a printer
+	"lever": [],     # flipping a lever
+	"button": [],    # landing on a button (and holding it down)
+	"curtain": [],   # bouncing off a plastic strip curtain
 }
 
 # How likely a kid is to say something when it hits that thing: 0.0 = never, 1.0 = every time.

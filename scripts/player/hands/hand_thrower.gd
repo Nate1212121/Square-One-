@@ -27,6 +27,18 @@ var lean_tween: Tween
 @onready var fists: Array[Polygon2D] = [player.get_node("LeftFist"), player.get_node("RightFist")]
 
 
+func _ready() -> void:
+	_watch_rooms.call_deferred()
+
+
+# Going into another room brings both kids home (2026-12-04, the user: "when u go into a new
+# room you should auto recall your kids").
+func _watch_rooms() -> void:
+	var tower := get_tree().root.find_child("Tower", true, false)
+	if tower and tower.has_signal("room_entered"):
+		tower.room_entered.connect(func(_room: Node) -> void: bring_all_home())
+
+
 func _physics_process(_delta: float) -> void:
 	if DeathEffect.is_dying(player):
 		bring_all_home()   # you respawn holding both kids
@@ -67,12 +79,20 @@ func throw_at(target: Vector2, from := Vector2.INF) -> bool:
 	return true
 
 
-# Right click: only the kid that was thrown first comes back (a popped kid can't be called).
+# Right click: the kid nearest the mouse comes back (with only one out, that one, wherever you
+# point). A popped kid can't be called. (2026-12-03: it used to be the kid thrown first, so a
+# kid parked on a button came back instead of the one you'd just used; the rooms need both
+# "keep the first, call the second" and the other way round.)
 func recall_one() -> void:
+	var aim := player.get_global_mouse_position() if player is CanvasItem else Vector2.INF
+	var best: Hand = null
 	for hand: Hand in thrown.values():
-		if not hand.is_going_home() and not hand.is_popped():
-			hand.go_home()
-			return
+		if hand.is_going_home() or hand.is_popped():
+			continue
+		if best == null or hand.global_position.distance_to(aim) < best.global_position.distance_to(aim):
+			best = hand
+	if best:
+		best.go_home()
 
 
 func recall_all() -> void:
