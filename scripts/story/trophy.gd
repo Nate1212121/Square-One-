@@ -1,9 +1,10 @@
 class_name Trophy
 extends Node2D
-# Dad's trophy, in the lobby right after the tutorial (scenes/story/big_trophy.tscn, on its
-# pedestal). Touching it takes it: the story director plays the big moment (scripts/story/
-# trophy_moment.gd) and the warning, and the chase begins. It also works as a trigger
-# for piston doors (is_on() is true once it's taken), so the way out unlocks then.
+# Dad's trophy (scenes/story/big_trophy.tscn, on its pedestal). Touching it takes it, and
+# the chase begins. If a RoomCutscene in the room has it as its trigger, that plays (the
+# trophy room: scenes/rooms/penthouse/trophy_room.tscn); if not, the story director plays
+# the old built-in moment (scripts/story/trophy_moment.gd). It also works as a trigger for
+# piston doors (is_on() is true once it's taken), so the way out unlocks then.
 # The node's position is the middle of the trophy's base, on top of its stand.
 
 signal stolen
@@ -50,6 +51,8 @@ func _take() -> void:
 	if not get_tree().get_nodes_in_group("story_director").is_empty():
 		get_tree().call_group("story_director", "trophy_stolen", self)   # the big moment shows Dad taking it
 		return
+	if RoomCutscene.for_trigger(get_tree(), self):
+		return   # its cutscene plays (it's watching us)
 	# No story running (a test scene): it hops up off its stand and vanishes
 	var tween := create_tween()
 	tween.tween_property(sprite, "position:y", sprite.position.y - 12.0, 0.18) \

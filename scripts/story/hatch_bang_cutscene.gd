@@ -7,7 +7,6 @@ const GUARD_COUNT := 5
 const BANGS := 4                 # how many times each guard jumps at the hatch
 const JUMP_TIME := 0.32          # seconds up (and the same down)
 const GUARD_DELAY := 0.13        # each guard starts this much after the one before
-const BANG_SOUND := preload("res://assets/sound effects/bang.wav")
 
 var _room: Node2D                # the room the player just climbed into
 
@@ -73,7 +72,7 @@ func _jump_at_hatch(guard: Node2D, delay: float, top_y: float, floor_y: float) -
 
 # A guard hits the hatch: bang, shake, and the hatch jumps a pixel.
 func _thud() -> void:
-	CutsceneTools.play_sound(self, BANG_SOUND, randf_range(0.85, 1.1))
+	Sfx.play(self, "hatch_bang")
 	CutsceneTools.shake_camera(self, 3.0)
 	for hatch in CutsceneTools.hatches_under(_room):
 		if not hatch.has_meta("rest_y"):

@@ -4,8 +4,8 @@ extends RefCounted
 # hatch debris and finding rooms and hatches. Use them as CutsceneTools.play_sound(self, ...).
 
 const GUARD_SCENE := preload("res://scenes/guard.tscn")
-const DAD_BODY := preload("res://assets/TEMP/sprites/slime_body.png")
-const KID_BODY := preload("res://assets/TEMP/sprites/slime_baby.png")
+const DAD_BODY := preload("res://assets/sprites/characters/dad.png")   # 4 frames: right, blink, left, blink
+const KID_BODY := preload("res://assets/sprites/characters/kid.png")
 const DAD_GREEN := Color(0.45, 0.86, 0.33)   # the player's colour (player.tscn tints the grey sprites)
 const SLAB := preload("res://assets/sprites/pieces/hatch.png")   # a broken hatch's bits fly off it
 
@@ -52,7 +52,7 @@ static func dad_puppet() -> Node2D:
 	var body := Sprite2D.new()
 	body.name = "Body"
 	body.texture = DAD_BODY
-	body.self_modulate = DAD_GREEN
+	body.hframes = 4   # (frame 0: looking right; flip him with scale.x)
 	dad.add_child(body)
 	for side in [-1, 1]:
 		var kid := kid_puppet()
@@ -66,7 +66,6 @@ static func dad_puppet() -> Node2D:
 static func kid_puppet() -> Sprite2D:
 	var kid := Sprite2D.new()
 	kid.texture = KID_BODY
-	kid.self_modulate = DAD_GREEN
 	return kid
 
 
