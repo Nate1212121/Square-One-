@@ -4,13 +4,15 @@ extends Node2D
 # Wires from a piston door to its buttons / levers. PistonDoor adds this by itself (to
 # every door, even one that shows no wires: it also tells WireRouter where the door is, so
 # other doors' wires go round it).
-# A 2-pixel cable in the door's colour: dim while its trigger is off; bright while it's on,
-# with light running along it into the door. Close-trigger wires are dashed. Wires are drawn
-# over the walls and floors, so you can follow one all the way from its trigger to its door.
+# A conduit on the back wall in the door's colour (scripts/puzzle/conduit.gd): dim while its
+# trigger is off; bright while it's on, with light running along it into the door. Close-trigger
+# wires are dashed. Wires run behind the walls and floors (2026-12-03, the user: "make the wires
+# look better": they used to be drawn across them).
 # Wires that share a line with others (this door's or any other wire in the room) are
 # spread side by side by WireRouter, so you can tell them apart, and go round other doors.
 
 const WireRouter := preload("res://scripts/puzzle/wire_router.gd")
+const Conduit := preload("res://scripts/puzzle/conduit.gd")
 
 const BUTTON_END := Vector2(0, -2)   # where the wire leaves a button / lever (just above the floor)
 const OFF_DARKEN := 0.5              # an off wire is the door's colour this much darker...
@@ -23,12 +25,14 @@ var _triggers: Array[Node2D] = []    # the trigger at the far end of each wire h
 var _dashed: Array[bool] = []        # ...and whether that wire is a close-trigger one
 var _gap := Rect2()                  # the door's gap, in world coordinates
 var _submitted := false
+var _drawn_lit := -1                 # which triggers were on when we last drew (bits)
+var _drawn_paths: Array = []         # the routed paths we last drew (the router can move them)
 
 
 func _ready() -> void:
 	top_level = true   # draw in world coordinates
 	z_as_relative = false
-	z_index = 0        # over the room's tiles, under the player and the things after the door in the room
+	z_index = Conduit.Z   # behind the room's terrain, over its back wall
 
 
 func _exit_tree() -> void:
@@ -40,7 +44,17 @@ func _process(delta: float) -> void:
 	_time += delta
 	global_position = Vector2.ZERO
 	_submit()
-	queue_redraw()
+	# Redraw only while a wire is lit (its running light moves) or when one turns on or off: an
+	# unlit wire never changes, and every awake room's wires redrawing every frame was costly.
+	var lit := 0
+	for i in _triggers.size():
+		if is_instance_valid(_triggers[i]) and _is_on(_triggers[i]):
+			lit |= 1 << i
+	var paths := WireRouter.routed(self)
+	if Engine.is_editor_hint() or lit != 0 or lit != _drawn_lit or paths != _drawn_paths:
+		_drawn_lit = lit
+		_drawn_paths = paths
+		queue_redraw()
 
 
 # Works out where each wire would run on its own and hands them to the router: up (or
@@ -85,12 +99,7 @@ func _draw() -> void:
 		var lit := _is_on(trigger)
 		var color := door.color if lit else door.color.darkened(OFF_DARKEN)
 		color.a = 1.0
-		var points: PackedVector2Array = paths[i]
-		var along := 0
-		for k in points.size() - 1:
-			if not _cable(points[k], points[k + 1], color, _dashed[i], lit, along, _gap):
-				break
-			along += int(points[k].distance_to(points[k + 1]))
+		Conduit.wire(self, paths[i], color, lit, _dashed[i], _time, _gap)
 
 
 func _is_on(trigger) -> bool:
@@ -119,28 +128,3 @@ static func _clip(path: PackedVector2Array, gap: Rect2) -> PackedVector2Array:
 				return out
 		out.append(to)
 	return out
-
-
-# A straight 2-pixel cable from `from` to `to` (one of x or y the same): a row in `color`
-# and a darker row beside it. `along` is how far along the whole wire `from` is (for the
-# running light, so it carries on round the corner). It stops where it reaches the door's
-# gap: returns false if it did.
-func _cable(from: Vector2, to: Vector2, color: Color, dashed: bool, lit: bool, along: int, gap: Rect2) -> bool:
-	var length := int(from.distance_to(to))
-	var step := Vector2.ZERO if length == 0 else (to - from) / length
-	var side := Vector2(1, 0) if absf(step.y) > 0.5 else Vector2(0, 1)   # the shaded row
-	var shade := color.darkened(SHADE_DARKEN)
-	var bright := color.lightened(0.55)
-	var run := int(_time * PULSE_SPEED)
-	for i in length + 1:
-		var at := from + step * i
-		if gap.has_point(at + Vector2(0.5, 0.5)):
-			return false   # reached the door
-		if dashed and (along + i) % 4 >= 2:
-			continue   # dashed: 2 pixels on, 2 off
-		var c := color
-		if lit and posmod(along + i - run, PULSE_SPACING) < 2:
-			c = bright
-		draw_rect(Rect2(at, Vector2.ONE), c)
-		draw_rect(Rect2(at + side, Vector2.ONE), shade)
-	return true

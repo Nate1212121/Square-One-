@@ -16,7 +16,7 @@ extends Node2D
 # The node's position is the TOP-LEFT corner of the gap.
 # Opening, the halves slide away from the middle and are cut off at the gap's edges
 # (picture and hitbox), so nothing sticks out past the door. They stop LIP pixels short, so a
-# strip of each half stays in the gap (solid: a 4 px step, which Dad and guards walk over).
+# strip of each half stays in the gap: only its picture (no hitbox, see door_half.gd).
 @export var vertical := false:          # false = hatch in a floor/ceiling, true = door in a wall
 	set(value):
 		vertical = value
