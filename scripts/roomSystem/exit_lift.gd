@@ -31,6 +31,9 @@ func carry_up_to(line_y: float) -> void:
 func _physics_process(delta: float) -> void:
 	if player == null or not player is CharacterBody2D:
 		return
+	if DeathEffect.is_dying(player):
+		lifting = false   # dead or frozen: no lift now, and none carried over to the respawn
+		return
 	if not lifting and is_instance_valid(room):
 		var line = _exit_overhead()
 		if line != null:
@@ -59,7 +62,10 @@ static func ceiling_openings(in_room: Node2D) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	for child in in_room.get_children():
 		if child is PistonDoor:
-			if child.vertical or child.entrance or not child.is_open or child.position.y > TOP_EDGE:
+			# (an "entrance" door on the room's top edge is a hatch that opens by itself as Dad
+			# comes up under it, the tutorial's: it carries him up too. Floor hatches are skipped
+			# by the TOP_EDGE test.)
+			if child.vertical or not child.is_open or child.position.y > TOP_EDGE:
 				continue
 			var width: float = child.get_gap_size().x
 			found.append(Vector2(child.global_position.x + width / 2.0, width / 2.0 - 6.0))
@@ -71,8 +77,8 @@ static func ceiling_openings(in_room: Node2D) -> Array[Vector2]:
 func _carry(delta: float) -> void:
 	var body := player as CharacterBody2D
 	time_left -= delta
-	if time_left <= 0.0 or body.global_position.y <= target_y + 1.0:
-		lifting = false
+	if time_left <= 0.0 or body.global_position.y <= target_y + 1.0 or body.is_on_ceiling():
+		lifting = false   # (a low ceiling: stop pushing him into it)
 		return
 	# Just enough upward speed to reach the target against gravity
 	var rise: float = body.global_position.y - target_y
