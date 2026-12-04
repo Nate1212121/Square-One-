@@ -1,7 +1,12 @@
 class_name PauseMenu
 extends CanvasLayer
 # The pause menu: P or Escape (or Start on a gamepad) during the climb stops the game and
-# shows resume, the volume sliders, fullscreen, and quit. StoryDirector adds it. The
+# shows resume, restart room, the volume sliders, fullscreen, skip to a room, and quit.
+# Restart room (2026-12-04: the user got shut in a room by a forgotten switch) puts the room
+# back as it was and Dad at its start, like dying does (the countdown runs on: 2026-12-04).
+# Skip to room (the user: "for now add a button in the settings that lets me skip to any
+# room") is for testing. R (or Back on a gamepad) restarts the room without opening the menu.
+# StoryDirector adds it. The
 # settings are GameSettings' (the same ones as the title screen's settings), saved when
 # the menu closes.
 #
@@ -14,11 +19,11 @@ const THEME := preload("res://assets/ui/pixel_theme.tres")
 const HitStop := preload("res://scripts/player/hit_stop.gd")
 const LAYER := 60                  # above the story HUD (20) and the aim vignette (10)
 const DIM := Color(0, 0, 0, 0.55)  # the game shows through behind the menu
-const LABEL_WIDTH := 86.0
-const SLIDER_WIDTH := 120.0
+const LABEL_WIDTH := 64.0
+const SLIDER_WIDTH := 84.0
 const SAMPLE_SOUND := "button_down"   # played by the sounds slider so you can hear the level
 
-enum Leave { NONE, RESUME, TITLE }
+enum Leave { NONE, RESUME, TITLE, RESTART, SKIP }
 
 var _screen: Control
 var _resume_button: Button
@@ -26,8 +31,16 @@ var _volume_slider: HSlider
 var _music_slider: HSlider
 var _sounds_slider: HSlider
 var _fullscreen_box: CheckBox
+var _checkpoints_box: CheckBox
 var _leave := Leave.NONE   # closed, and waiting a moment to leave (see _physics_process)
 var _leave_at := 0         # the physics tick it may leave on
+var _skip_list: OptionButton
+var _skip_rooms: Array = []   # the Tower's rooms, in the list's order
+var _skip_to: Node2D
+var _main_panel: Control
+var _controls_panel: Control
+var _had_focus := false   # the window had the keyboard at some point (so losing it means something)
+var _sound_note: Label    # "sound off" / "sound on", for a moment, after M
 
 
 func _ready() -> void:
@@ -37,6 +50,7 @@ func _ready() -> void:
 	GameSettings.apply_volume()
 	_build()
 	_screen.hide()
+	_had_focus = get_window().has_focus()   # (made after the window got focus: no focus-in comes for that)
 
 
 func is_open() -> bool:
@@ -59,12 +73,15 @@ func can_pause() -> bool:
 
 
 func open() -> void:
+	_show_controls(false)
 	_cancel_aim()
 	get_tree().paused = true
 	_volume_slider.set_value_no_signal(GameSettings.volume)
 	_music_slider.set_value_no_signal(GameSettings.music)
 	_sounds_slider.set_value_no_signal(GameSettings.sounds)
 	_fullscreen_box.set_pressed_no_signal(GameSettings.is_fullscreen())
+	_checkpoints_box.set_pressed_no_signal(GameSettings.checkpoints)
+	_fill_skip_list()
 	_screen.show()
 	_resume_button.grab_focus()
 
@@ -73,7 +90,28 @@ func resume() -> void:
 	_close(Leave.RESUME)
 
 
+# Clicking away from the game (another tab, the itch page around it, another app) pauses it,
+# so the countdown doesn't run on while you're not looking.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
+		_had_focus = true
+	elif what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		if _had_focus and _screen and not is_open() and can_pause():
+			open()
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+		get_viewport().set_input_as_handled()
+		_toggle_mute()
+		return
+	if _is_restart_key(event) and not is_open() and can_pause():
+		get_viewport().set_input_as_handled()
+		_cancel_aim()
+		var player := _player() as CharacterBody2D
+		if player:
+			DeathEffect.kill(player)   # the room resets and Dad goes back to its start
+		return
 	if not _is_pause_key(event):
 		return
 	if is_open():
@@ -102,6 +140,33 @@ func _close(how: Leave) -> void:
 	_leave_at = Engine.get_physics_frames() + 2
 
 
+# R, or Back (Select) on a gamepad: restart the room.
+# M: all sound off, or back on.
+func _toggle_mute() -> void:
+	var master := AudioServer.get_bus_index("Master")
+	var muted := not AudioServer.is_bus_mute(master)
+	AudioServer.set_bus_mute(master, muted)
+	if _sound_note == null:
+		_sound_note = Label.new()
+		_sound_note.theme = THEME
+		_sound_note.add_theme_font_size_override("font_size", 10)
+		_sound_note.position = Vector2(4, 212)
+		add_child(_sound_note)
+	_sound_note.text = "sound off (M)" if muted else "sound on"
+	_sound_note.modulate.a = 1.0
+	var fade := _sound_note.create_tween()
+	fade.tween_interval(1.2)
+	fade.tween_property(_sound_note, "modulate:a", 0.0, 0.4)
+
+
+func _is_restart_key(event: InputEvent) -> bool:
+	if event is InputEventKey:
+		return event.pressed and not event.echo and event.physical_keycode == KEY_R
+	if event is InputEventJoypadButton:
+		return event.pressed and event.button_index == JOY_BUTTON_BACK
+	return false
+
+
 # The game comes back two physics ticks after the menu closes. A mouse click on the menu
 # also counts as the game's "throw" button, and Godot counts a click as "just pressed" on
 # the tick after it, so if the game came back that soon, Dad would throw a kid.
@@ -116,6 +181,15 @@ func _physics_process(_delta: float) -> void:
 	if how == Leave.TITLE:
 		Engine.time_scale = 1.0
 		get_tree().change_scene_to_file(TITLE_SCENE)
+	elif how == Leave.RESTART:
+		var player := _player() as CharacterBody2D
+		if player:
+			DeathEffect.kill(player)   # the room resets and Dad goes back to its start
+	elif how == Leave.SKIP and is_instance_valid(_skip_to):
+		var director := get_tree().get_first_node_in_group("story_director")
+		if director and director.has_method("skip_to"):
+			StoryDirector.run_skipped = true   # (a testing skip: no best time this run)
+			director.skip_to(_skip_to)
 
 
 # If the scene goes while the menu is up, don't leave the next one paused.
@@ -171,6 +245,35 @@ func _on_fullscreen_toggled(on: bool) -> void:
 	GameSettings.apply_fullscreen()
 
 
+# The Tower's rooms, bottom to top, for the skip list.
+func _fill_skip_list() -> void:
+	_skip_list.clear()
+	_skip_rooms.clear()
+	var tower := get_tree().root.find_child("Tower", true, false)
+	if tower == null or not tower.has_method("get_rooms"):
+		return
+	var current = tower.get("current")
+	for room in tower.get_rooms():
+		var title := String(room.get_meta("floor_title", ""))
+		if title == "" and String(room.name) == "TrophyRoom":
+			title = "the trophy room"
+		elif title == "" and String(room.name) == "Roof":
+			title = "the roof"
+		if title != "":
+			_skip_rooms.append(room)
+			_skip_list.add_item(title)
+		if room == current and _skip_list.item_count > 0:
+			_skip_list.select(_skip_list.item_count - 1)   # (the floor Dad is on)
+
+
+func _on_skip() -> void:
+	var i := _skip_list.selected
+	if i < 0 or i >= _skip_rooms.size():
+		return
+	_skip_to = _skip_rooms[i]
+	_close(Leave.SKIP)
+
+
 func _on_quit_to_title() -> void:
 	_close(Leave.TITLE)
 
@@ -204,7 +307,7 @@ func _build() -> void:
 	var panel := PanelContainer.new()
 	center.add_child(panel)
 	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", 4)
+	rows.add_theme_constant_override("separation", 2)
 	panel.add_child(rows)
 
 	var heading := Label.new()
@@ -212,29 +315,74 @@ func _build() -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(heading)
 
-	_resume_button = _button("resume", resume)
-	_resume_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	rows.add_child(_resume_button)
+	# Two columns (2026-12-04: one column of ten rows ran off the 225 px screen): what to do on
+	# the left, the settings on the right.
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 10)
+	rows.add_child(columns)
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", 2)
+	columns.add_child(left)
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", 2)
+	columns.add_child(right)
 
-	_volume_slider = _slider_row(rows, "volume", _on_volume_changed)
-	_music_slider = _slider_row(rows, "music", _on_music_changed)
-	_sounds_slider = _slider_row(rows, "sounds", _on_sounds_changed)
+	_resume_button = _button("resume", resume)
+	left.add_child(_resume_button)
+	left.add_child(_button("restart room (R)", func() -> void: _close(Leave.RESTART)))
+	left.add_child(_button("controls", _show_controls.bind(true)))
+	left.add_child(_button("quit to title", _on_quit_to_title))
+	var quit_game := _button("quit game", _on_quit_game)
+	left.add_child(quit_game)
+	if OS.has_feature("web"):
+		quit_game.hide()   # nothing to quit to in a browser
+
+	_volume_slider = _slider_row(right, "volume", _on_volume_changed)
+	_music_slider = _slider_row(right, "music", _on_music_changed)
+	_sounds_slider = _slider_row(right, "sounds", _on_sounds_changed)
 	_sounds_slider.drag_ended.connect(_play_sample)
 
 	_fullscreen_box = CheckBox.new()
 	_fullscreen_box.text = "fullscreen"
 	_fullscreen_box.toggled.connect(_on_fullscreen_toggled)
-	rows.add_child(_fullscreen_box)
+	right.add_child(_fullscreen_box)
 
-	var quit_row := HBoxContainer.new()
-	quit_row.alignment = BoxContainer.ALIGNMENT_CENTER
-	quit_row.add_theme_constant_override("separation", 6)
-	rows.add_child(quit_row)
-	quit_row.add_child(_button("quit to title", _on_quit_to_title))
-	var quit_game := _button("quit game", _on_quit_game)
-	quit_row.add_child(quit_game)
-	if OS.has_feature("web"):
-		quit_game.hide()   # nothing to quit to in a browser
+	_checkpoints_box = CheckBox.new()
+	_checkpoints_box.text = "checkpoints"
+	_checkpoints_box.tooltip_text = "caught: retry this floor,\nnot the whole game"
+	_checkpoints_box.toggled.connect(func(on: bool) -> void: GameSettings.checkpoints = on)
+	right.add_child(_checkpoints_box)
+
+	# floor select across the bottom (2026-12-04: was "skip to" any room, for testing; now the
+	# floors, so a judge short on time can see the later ones. A run that uses it sets no best time)
+	var skip_row := HBoxContainer.new()
+	skip_row.add_theme_constant_override("separation", 4)
+	rows.add_child(skip_row)
+	var skip_label := Label.new()
+	skip_label.text = "floor"
+	skip_row.add_child(skip_label)
+	_skip_list = OptionButton.new()
+	_skip_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skip_row.add_child(_skip_list)
+	skip_row.add_child(_button("go", _on_skip))
+
+	_main_panel = panel
+	_build_controls(center)
+	for b in _screen.find_children("*", "BaseButton", true, false):
+		_slim(b)
+	UiSounds.wire(_screen)
+
+
+# Less padding above and below each button's text, so the menu fits the screen.
+func _slim(b: Control) -> void:
+	for state in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		var box := b.get_theme_stylebox(state)
+		if box == null:
+			continue
+		box = box.duplicate()
+		box.content_margin_top = 1.0
+		box.content_margin_bottom = 1.0
+		b.add_theme_stylebox_override(state, box)
 
 
 func _button(text: String, on_pressed: Callable) -> Button:
@@ -261,3 +409,60 @@ func _slider_row(rows: Container, text: String, on_changed: Callable) -> HSlider
 	slider.value_changed.connect(on_changed)
 	row.add_child(slider)
 	return slider
+
+
+# How to play (2026-12-04: jam players kept asking for the controls; they're here any time).
+const CONTROLS := [
+	["A D  or  arrows", "move"],
+	["W  space  or  up", "jump (hold: higher)"],
+	["W at a wall", "wall jump"],
+	["S in the air", "ground pound"],
+	["pound, then W", "super jump"],
+	["hold LMB, pull back, let go", "throw a kid"],
+	["RMB", "kids bounce back"],
+	["E", "lever / printer"],
+	["R", "restart the room"],
+	["P  or  Esc", "pause"],
+	["M", "sound on / off"],
+]
+
+
+func _build_controls(center: Control) -> void:
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 3)
+	panel.add_child(rows)
+	var heading := Label.new()
+	heading.text = "controls"
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rows.add_child(heading)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 3)
+	rows.add_child(grid)
+	for pair in CONTROLS:
+		for i in 2:
+			var label := Label.new()
+			label.text = pair[i]
+			label.add_theme_font_size_override("font_size", 10)
+			label.add_theme_constant_override("line_spacing", 0)
+			if i == 0:
+				label.add_theme_color_override("font_color", Color(0.91, 0.76, 0.44))   # the keys, in gold
+			grid.add_child(label)
+	var back := _button("back", _show_controls.bind(false))
+	rows.add_child(back)
+	_controls_panel = panel
+	panel.hide()
+
+
+func _show_controls(on: bool) -> void:
+	if _controls_panel == null:
+		return
+	_controls_panel.visible = on
+	_main_panel.visible = not on
+	if on:
+		(_controls_panel.find_children("*", "Button", true, false)[0] as Button).grab_focus()
+	elif is_open() and _resume_button:
+		_resume_button.grab_focus()
