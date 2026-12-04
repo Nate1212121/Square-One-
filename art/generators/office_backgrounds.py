@@ -1,6 +1,9 @@
 """Builds the office background tile atlases (one per foreground theme):
 assets/tile sets/office/<theme>_background.png, source 1 ("Background") of
-each office_<theme>_tileset.tres. Run: python3 office_backgrounds.py (needs Pillow).
+each office_<theme>_tileset.tres. Run: python3 office_backgrounds.py (needs Pillow);
+add --only penthouse (comma-separated) to rebuild just those themes. (The
+lobby atlas in assets/ was touched up after it was generated: rebuilding it
+undoes that.)
 
 Every theme uses the same layout, so a room keeps its look when you swap its
 tileset for another office theme. 8x8 tiles, 12 x 6 of them (96 x 48 px):
@@ -78,8 +81,9 @@ THEMES = {
                        frame=('tn0', 'tn1', 'tn2'), blind=('tn2', 'tn3')),
     'mail_room':  dict(pattern='planks_h',   wall=('pl0', 'br0', 'tn0'), trim=('tn0', 'tn1', 'tn2'),
                        frame=('tn0', 'tn1', 'tn2'), blind=('tn2', 'tn3')),
-    'penthouse':  dict(pattern='damask',     wall=('ink0', 'pu0', 'pu1'), trim=('br1', 'br2', 'br3'),
-                       frame=('br1', 'br2', 'br3'), blind=('tn3', 'tn4')),
+    'penthouse':  dict(pattern='carpet',     wall=('pl0', 'pl1', 'pl2'), trim=('br2', 'br3', 'br4'),
+                       frame=('br2', 'br3', 'br4'), blind=('pl2', 'pl3'),
+                       plate=('br2', 'br3', 'br4', 'br5')),
     'records':    dict(pattern='pinstripe',  wall=('ink2', 'g0', 'sl0'), trim=('br0', 'br1', 'br2'),
                        frame=('br1', 'br2', 'tn2'), blind=('tn2', 'tn3')),
     'security':   dict(pattern='cinder',     wall=('ink1', 'ink2', 'sl0'), trim=('ink2', 'sl0', 'sl1'),
@@ -214,6 +218,22 @@ def wall_tile(theme, variant):
             t.set(3, 3, d)
         if variant == 3:   # gold fleck
             t.set(3, 3, 'br2')
+    elif pat == 'carpet':
+        # Red carpet: a diamond lattice with a gold stud in every diamond.
+        # Darker than the penthouse's foreground carpet, so blocks stand out.
+        for y in range(T):
+            for x in range(T):
+                if (x + y) % 8 == 0 or (x - y) % 8 == 0:
+                    t.set(x, y, d)
+        t.set(4, 4, 'br2')
+        if variant == 1:   # pile brushed the other way
+            for x, y in [(2, 4), (6, 4), (4, 2), (4, 6)]:
+                t.set(x, y, l)
+        if variant == 2:   # worn stud
+            t.set(4, 4, l)
+        if variant == 3:   # brighter stud
+            t.set(4, 4, 'br3')
+            t.set(0, 0, l)
     elif pat == 'pinstripe':
         # Old library wallpaper: thin stripes, some water stains
         for y in range(T):
@@ -360,27 +380,34 @@ def vent_tile(theme):
     return t
 
 
+def plate_colors(theme):
+    """(shade, base, light, shine) for switch & outlet plates."""
+    return theme.get('plate', ('sl2', 'sl3', 'sl4', 'sl5'))
+
+
 def outlet_tile(theme):
+    p2, p3, p4, _ = plate_colors(theme)
     t = wall_tile(theme, 0)
     for y in range(3, 8):
         for x in range(2, 6):
-            t.set(x, y, 'sl3' if y > 3 else 'sl4')
+            t.set(x, y, p3 if y > 3 else p4)
     t.set(2, 3, 'ink1'); t.set(5, 3, 'ink1')
     for y in (4, 6):
         t.set(3, y, 'ink1')
         t.set(4, y, 'ink1')
     for x in range(2, 6):
-        t.set(x, 7, 'sl2')
+        t.set(x, 7, p2)
     return t
 
 
 def switch_tile(theme):
+    p2, p3, p4, p5 = plate_colors(theme)
     t = wall_tile(theme, 0)
     for y in range(1, 6):
         for x in range(2, 5):
-            t.set(x, y, 'sl3' if y > 1 else 'sl4')
-    t.set(3, 2, 'sl5')
-    t.set(3, 3, 'sl2')
+            t.set(x, y, p3 if y > 1 else p4)
+    t.set(3, 2, p5)
+    t.set(3, 3, p2)
     for x in range(2, 5):
         t.set(x, 6, darker(t.get(x, 6)))
     return t
@@ -645,12 +672,19 @@ def tile_list(atlas):
     return sorted(atlas, key=lambda k: (k[1], k[0]))
 
 
-def main(out_dir):
-    for name, theme in THEMES.items():
-        to_image(build(theme)).save(os.path.join(out_dir, f'{name}_background.png'))
-    print('wrote', len(THEMES), 'atlases to', out_dir)
+def main(out_dir, names=None):
+    names = names or list(THEMES)
+    for name in names:
+        to_image(build(THEMES[name])).save(os.path.join(out_dir, f'{name}_background.png'))
+    print('wrote', len(names), 'atlases to', out_dir)
 
 
 if __name__ == '__main__':
+    # python3 office_backgrounds.py [--only penthouse,lobby] [out_dir]
     here = os.path.dirname(os.path.abspath(__file__))
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, '..', '..', 'assets', 'tile sets', 'office'))
+    args = sys.argv[1:]
+    only = None
+    if args and args[0] == '--only':
+        only = args[1].split(',')
+        args = args[2:]
+    main(args[0] if args else os.path.join(here, '..', '..', 'assets', 'tile sets', 'office'), only)
