@@ -20,9 +20,9 @@ extends Node2D
 
 const Canvas := preload("res://scripts/slime/slime_canvas.gd")
 
-const MAIN := Color("468232")    # Dad's green (his grey body texture times his color)
-const LIGHT := Color("69c24c")   # a wet shine, now and then
-const DARK := Color("2c5a24")    # drips, and the thick middle of a splat
+const MAIN := Color("5faa54")    # Dad's green: his core (art/characters/dad.aseprite)
+const LIGHT := Color("8dcf7f")   # a wet shine, now and then: his jelly
+const DARK := Color("417f37")    # drips, and the thick middle of a splat
 const SURFACE_LAYERS := 1 | 32   # tile physics layers that get slimed: World and PlayerBlocker
 const NO_PIXEL := Vector2i(1 << 30, 1 << 30)
 const CLIMB := 3                 # a splash spot inside a tile climbs out this far looking for its top (small steps)

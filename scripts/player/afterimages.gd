@@ -3,6 +3,8 @@ extends Node
 # Leaves fading copies of Dad behind when he sprints or ground pounds.
 # PlayerMovement calls update() every physics tick, right after it moves.
 
+const SILHOUETTE := Color("8dcf7f")   # Dad's jelly green (art/characters/dad.aseprite)
+
 @export var interval := 0.04     # seconds between afterimages
 @export var lifetime := 0.25     # seconds for one to fade out
 @export var max_alpha := 0.5     # opacity of the strongest afterimage
@@ -32,7 +34,7 @@ func _spawn_ghost_of(part: Polygon2D, strength: float) -> void:
 	# It copies the polygon, so a fist hidden by the hands (empty polygon) leaves no ghost.
 	var ghost := Polygon2D.new()
 	ghost.polygon = part.polygon
-	ghost.color = part.color
+	ghost.color = SILHOUETTE   # (the parts are untinted art now: a plain green shape)
 	ghost.modulate.a = max_alpha * strength
 
 	var level := player.get_parent()

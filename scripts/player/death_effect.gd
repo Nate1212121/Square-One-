@@ -3,7 +3,7 @@ extends Node
 # Player death, Celeste style: burst of dots, black wipe, respawn where you came into the room.
 # Anything that kills the player calls DeathEffect.kill(player).
 
-const RING_COLOR := Color(0.25, 0.65, 1.0)   # the player's blue, a bit brighter
+const RING_COLOR := Color("8dcf7f")   # Dad's jelly green (art/characters/dad.aseprite)
 const RING_DOTS := 10
 const RING_RADIUS := 30.0      # how far the dots fly (pixels)
 const RING_TIME := 0.45        # seconds for the burst
@@ -92,7 +92,7 @@ func _play_death_sound() -> void:
 	Sfx.play(player, "death_crash")
 
 
-# Ring of blue dots flying outward from where the player died.
+# Ring of green dots flying outward from where the player died.
 func _burst(at: Vector2) -> void:
 	var world := player.get_parent()
 	var dot_shape := PackedVector2Array()
