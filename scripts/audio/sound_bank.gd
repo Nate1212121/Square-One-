@@ -13,7 +13,7 @@ class_name SoundBank
 
 const SOUNDS := {
 	# --- Dad -------------------------------------------------------------------
-	"jump": {"files": ["jump.wav"], "volume": -1.0, "pitch": 0.06},          # placeholder until a boing
+	"jump": {"files": ["jump.wav"], "volume": -1.0, "pitch": 0.06},          # a wet "bloop" (CC0, Freesound)
 	"wall_kick": {"files": ["kenney/impactGeneric_light_000.ogg", "kenney/impactGeneric_light_001.ogg",
 			"kenney/impactGeneric_light_002.ogg", "kenney/impactGeneric_light_003.ogg",
 			"kenney/impactGeneric_light_004.ogg"], "volume": -12.0, "tune": 1.15},
@@ -35,7 +35,7 @@ const SOUNDS := {
 			"kenney/impactPunch_heavy_002.ogg", "kenney/impactPunch_heavy_003.ogg",
 			"kenney/impactPunch_heavy_004.ogg"], "volume": -2.0, "pitch": 0.03},
 	"death_crash": {"files": ["crash.wav"], "volume": -8.0, "pitch": 0.0},        # under the hit (the old death sound)
-	"slime_bounce": {"files": ["spring.wav"], "volume": 0.0},                       # placeholder until a boing
+	"slime_bounce": {"files": ["spring.wav"], "volume": 0.0},                       # a jaw-harp boing (CC0, Freesound)
 
 	# --- The kids --------------------------------------------------------------
 	"throw": {"files": ["platformer/swipe_1.wav", "platformer/swipe_2.wav", "platformer/swipe_3.wav"],
@@ -87,6 +87,8 @@ const SOUNDS := {
 
 	# --- Cutscenes -------------------------------------------------------------
 	"trophy_chime": {"files": ["kenney/confirmation_002.ogg", "kenney/confirmation_004.ogg"], "volume": -6.0, "pitch": 0.0},
+	"trophy_gulp": {"files": ["platformer/pop_1.wav", "platformer/pop_2.wav", "platformer/pop_3.wav"],
+			"volume": -5.0, "tune": 0.6, "pitch": 0.03, "gap": 0.0},   # Dad gulping his trophy down (the steal plays it at 1.25 then 0.8: a falling "gl-ulp"; 1.6 = it coming back up)
 	"hatch_bang": {"files": ["bang.wav"], "volume": 0.0, "pitch": 0.12, "tune": 0.97, "gap": 0.0},   # guards banging on a hatch (the original bang, which the user liked better)
 	"alarm_siren": {"files": ["freesound/siren.wav"], "volume": -14.0, "pitch": 0.0},   # the tower's alarm (an air-raid siren, 10 s: the alarm fades it out when it cuts away)
 	"crowd_cheer": {"files": ["freesound/crowd_cheer.wav"], "volume": -8.0, "pitch": 0.0},   # the contest crowd, as Dad gets his trophy
@@ -96,6 +98,10 @@ const SOUNDS := {
 	"pile_thud": {"files": ["kenney/impactSoft_heavy_000.ogg", "kenney/impactSoft_heavy_001.ogg",
 			"kenney/impactSoft_heavy_002.ogg", "kenney/impactSoft_heavy_003.ogg",
 			"kenney/impactSoft_heavy_004.ogg"], "volume": -3.0, "pitch": 0.1, "gap": 0.0},    # guards piling onto Dad
+	# --- Menus (2026-12-04): a soft tick on hover/focus, a click on press. gap 0: the game is
+	# paused under the pause menu, and the gap counts game ticks.
+	"ui_hover": {"files": ["kenney/tick_001.ogg", "kenney/tick_002.ogg"], "volume": -16.0, "pitch": 0.04, "gap": 0.0},
+	"ui_click": {"files": ["kenney/click1.ogg", "kenney/click2.ogg"], "volume": -8.0, "pitch": 0.03, "gap": 0.0},
 	"glint": {"files": ["kenney/glass_001.ogg", "kenney/glass_002.ogg", "kenney/glass_003.ogg"],
 			"volume": -18.0, "tune": 1.3},                                          # the trophy sparkling
 }

@@ -70,7 +70,7 @@ func _process(_delta: float) -> void:
 		now.stop()
 		_rain_now = 1 - _rain_now
 		mix = 0.0
-	var master := linear_to_db(maxf(_master, 0.001))
+	var master := linear_to_db(maxf(_master * GameSettings.music, 0.001))   # (they play on Master: the "music" slider scales them here)
 	_rain[_rain_now].volume_db = RAIN_DB + master + linear_to_db(maxf(cos(mix * PI / 2.0), 0.001))
 	_rain[1 - _rain_now].volume_db = RAIN_DB + master + linear_to_db(maxf(sin(mix * PI / 2.0), 0.001))
 	_tune.volume_db = TUNE_DB + master
