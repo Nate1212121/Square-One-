@@ -1,11 +1,14 @@
 class_name TrophyMoment
 extends Node
-# Dad takes his trophy back (the lobby, scenes/story/lobby.tscn). The camera closes in, the
+# The old, all-code version of the trophy cutscene: the story director plays it for a trophy
+# with no RoomCutscene watching it. The keyframed one is in scenes/rooms/penthouse/trophy_room.tscn.
+#
+# Dad takes his trophy back. The camera closes in, the
 # trophy rises off its pedestal and Dad holds it up over his head in a burst of light:
 # "world's best dad." Then the building wakes up: a cut outside to the tower, where the alarm
 # light on the roof flares and the guards march in (AlarmCutaway). Back inside, the room
 # flashes red, shutters slam down over the windows, the camera pulls back out, and Dad tucks
-# the trophy away. The story director plays this, then the warning.
+# the trophy away.
 
 const ZOOM := Vector2(2.4, 2.4)
 const CAPTION := "world's best dad."

@@ -22,7 +22,8 @@ extends Node2D
 ## Getting between rooms: walk through a gap in a wall, drop through a gap in a
 ## floor, or climb up through an open hatch in a ceiling (a PistonDoor on the
 ## room's top edge, or an "Exit" marker): the lift carries you up onto the
-## floor of the room above.
+## floor of the room above. Jumping up into a room through any gap in its floor
+## gets the same boost, so you have time to steer onto the floor beside it.
 
 signal room_entered(room: Room)   # the player just walked/climbed/fell into this room
 
@@ -50,7 +51,7 @@ var current: Room                     # the room the player is in
 var entry_spot = null                 # Vector2: where the player first stood after coming into `current` (null = not landed yet)
 var player: Node2D
 var exit_lift: ExitLift
-var tutorial_rooms: Array[Room] = []  # rooms from a /tutorial/ folder: calm, no warning or music (StoryDirector)
+var tutorial_rooms: Array[Room] = []  # rooms from a /tutorial/ folder: calm, no music (StoryDirector)
 var _layout: Array[Rect2] = []        # editor: the room rects we last drew
 
 
@@ -94,10 +95,10 @@ func _physics_process(_delta: float) -> void:
 		return
 	var came_from := current
 	_enter(here)
-	if is_instance_valid(came_from):
-		var line = _hatch_came_up_through(here, came_from)
-		if line != null:
-			exit_lift.carry_up_to(line)   # in case they jumped up through it without the lift
+	if is_instance_valid(came_from) and _came_up_into(here, came_from):
+		# A boost, so a jump that only just pokes up into the room doesn't drop straight
+		# back down (through a hatch, or any gap in the floor)
+		exit_lift.carry_up_to(here.get_world_rect().end.y)
 
 
 ## Every room in the tower.
@@ -217,19 +218,12 @@ func _start_at_debug_start(marker: Node2D) -> void:
 	entry_spot = marker.global_position
 
 
-# If the player just came up from `below` into `room` through an entrance hatch
-# in `room`'s floor, the y of the line between the rooms (else null).
-func _hatch_came_up_through(room: Room, below: Room):
-	var rect := room.get_world_rect()
-	if below.get_world_rect().position.y < rect.end.y - 1.0:
-		return null   # `below` isn't under this room: they came in from the side or from above
-	for door in room.get_children():
-		if door is PistonDoor and door.entrance and not door.vertical:
-			var width: float = door.get_gap_size().x
-			var middle: float = door.global_position.x + width / 2.0
-			if absf(player.global_position.x - middle) < width / 2.0 + TILE:
-				return rect.end.y
-	return null
+# Did the player just come up into `room` through its floor, from `below`?
+func _came_up_into(room: Room, below: Room) -> bool:
+	if below.get_world_rect().position.y < room.get_world_rect().end.y - 1.0:
+		return false   # `below` isn't under this room: they came in from the side or from above
+	var body := player as CharacterBody2D
+	return body == null or body.velocity.y <= 0.0
 
 
 # --- Editor drawing ----------------------------------------------------------

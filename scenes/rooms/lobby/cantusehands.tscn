@@ -29,13 +29,16 @@ script = ExtResource("4_4u7l3")
 
 [node name="PuzzleButton" parent="." unique_id=880179546 instance=ExtResource("5_1ukyc")]
 position = Vector2(24, 208)
+color = Color(0.3, 0.85, 0.35, 1)
 
 [node name="PuzzleButton2" parent="." unique_id=1301710050 instance=ExtResource("5_1ukyc")]
 position = Vector2(42, 208)
+color = Color(0.3, 0.85, 0.35, 1)
 
 [node name="PistonDoor" parent="." unique_id=1861840468 instance=ExtResource("6_4u7l3")]
 position = Vector2(40, 1)
 trigger_paths = Array[NodePath]([NodePath("../PuzzleButton"), NodePath("../PuzzleButton2"), NodePath("../Lever4")])
+color = Color(0.3, 0.85, 0.35, 1)
 
 [node name="Lever" parent="." unique_id=1359923745 instance=ExtResource("7_lekux")]
 position = Vector2(273, 160)
@@ -56,10 +59,12 @@ rotation = 1.5707964
 position = Vector2(288, 88)
 vertical = true
 trigger_paths = Array[NodePath]([NodePath("../Lever"), NodePath("../Lever2")])
+color = Color(0.25, 0.85, 0.9, 1)
 
 [node name="PistonDoor3" parent="." unique_id=1301717878 instance=ExtResource("6_4u7l3")]
 position = Vector2(216, 40)
 trigger_paths = Array[NodePath]([NodePath("../Lever3")])
+color = Color(0.95, 0.5, 0.15, 1)
 
 [node name="Turret" parent="." unique_id=782863733 instance=ExtResource("8_xqr16")]
 position = Vector2(372, 168)

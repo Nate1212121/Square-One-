@@ -33,11 +33,13 @@ rotation = 3.1415927
 position = Vector2(176, 185)
 close_trigger_paths = Array[NodePath]([NodePath("../Lever")])
 start_open = true
+color = Color(0.95, 0.5, 0.15, 1)
 
 [node name="PistonDoor2" parent="." unique_id=327913649 instance=ExtResource("6_gxj4x")]
 position = Vector2(16, 144)
 close_trigger_paths = Array[NodePath]([NodePath("../Lever2")])
 start_open = true
+color = Color(0.25, 0.85, 0.9, 1)
 
 [node name="Lever2" parent="." unique_id=1934695532 instance=ExtResource("5_4m355")]
 position = Vector2(52, 64)

@@ -51,16 +51,19 @@ rotation = 4.712389
 position = Vector2(384, 176)
 vertical = true
 trigger_paths = Array[NodePath]([NodePath("../Lever2"), NodePath("../Lever3"), NodePath("../Lever4"), NodePath("../Lever")])
+color = Color(0.3, 0.85, 0.35, 1)
 
 [node name="PistonDoor2" parent="." unique_id=517412898 instance=ExtResource("6_xk02o")]
 position = Vector2(248, 80)
 vertical = true
 trigger_paths = Array[NodePath]([NodePath("../PuzzleButton")])
+color = Color(0.95, 0.5, 0.15, 1)
 
 [node name="PistonDoor3" parent="." unique_id=191555165 instance=ExtResource("6_xk02o")]
 position = Vector2(352, 80)
 vertical = true
 trigger_paths = Array[NodePath]([NodePath("../PuzzleButton")])
+color = Color(0.25, 0.85, 0.9, 1)
 
 [node name="PuzzleButton" parent="." unique_id=1608730613 instance=ExtResource("7_ydxih")]
 position = Vector2(307, 112)

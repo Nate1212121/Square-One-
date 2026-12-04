@@ -1,18 +1,19 @@
 [gd_scene format=3 uid="uid://bdbydkanlrsjq"]
 
 [ext_resource type="Script" uid="uid://ptxqj18huy4r" path="res://scripts/roomSystem/tower.gd" id="1_p8022"]
-[ext_resource type="PackedScene" uid="uid://6oo8robtdgev" path="res://scenes/rooms/platforming1.tscn" id="2_ay4al"]
-[ext_resource type="PackedScene" uid="uid://ckxig3h4kiixm" path="res://scenes/rooms/platforming2.tscn" id="5_jfguu"]
-[ext_resource type="PackedScene" uid="uid://deenjscr7hdi6" path="res://scenes/rooms/combat2.tscn" id="6_85u2j"]
-[ext_resource type="PackedScene" uid="uid://dbumnfa5b2ito" path="res://scenes/rooms/bigpuzzle1.tscn" id="7_xl0gn"]
-[ext_resource type="PackedScene" uid="uid://cpfpsqwen0gkp" path="res://scenes/rooms/jumpingbutton.tscn" id="9_qfw7u"]
-[ext_resource type="PackedScene" uid="uid://tb0mxoer605f" path="res://scenes/rooms/confused.tscn" id="10_p8022"]
-[ext_resource type="PackedScene" uid="uid://blrb7froc2snh" path="res://scenes/rooms/blasted.tscn" id="11_5w3wq"]
-[ext_resource type="PackedScene" uid="uid://yubbfjuoy7hr" path="res://scenes/rooms/combat1.tscn" id="11_olwqo"]
+[ext_resource type="PackedScene" uid="uid://6oo8robtdgev" path="res://scenes/rooms/lobby/platforming1.tscn" id="2_ay4al"]
+[ext_resource type="PackedScene" uid="uid://ckxig3h4kiixm" path="res://scenes/rooms/lobby/platforming2.tscn" id="5_jfguu"]
+[ext_resource type="PackedScene" uid="uid://deenjscr7hdi6" path="res://scenes/rooms/lobby/combat2.tscn" id="6_85u2j"]
+[ext_resource type="PackedScene" uid="uid://dbumnfa5b2ito" path="res://scenes/rooms/lobby/bigpuzzle1.tscn" id="7_xl0gn"]
+[ext_resource type="PackedScene" uid="uid://cpfpsqwen0gkp" path="res://scenes/rooms/lobby/jumpingbutton.tscn" id="9_qfw7u"]
+[ext_resource type="PackedScene" uid="uid://tb0mxoer605f" path="res://scenes/rooms/lobby/confused.tscn" id="10_p8022"]
+[ext_resource type="PackedScene" uid="uid://blrb7froc2snh" path="res://scenes/rooms/lobby/blasted.tscn" id="11_5w3wq"]
+[ext_resource type="PackedScene" uid="uid://yubbfjuoy7hr" path="res://scenes/rooms/lobby/combat1.tscn" id="11_olwqo"]
 [ext_resource type="Script" uid="uid://nytkc3runk2h" path="res://scripts/roomSystem/debug_start.gd" id="12_dbgst"]
-[ext_resource type="PackedScene" uid="uid://e6npg6vk2k6b" path="res://scenes/rooms/cantusehands.tscn" id="12_k4j06"]
+[ext_resource type="PackedScene" uid="uid://e6npg6vk2k6b" path="res://scenes/rooms/lobby/cantusehands.tscn" id="12_k4j06"]
 [ext_resource type="Script" uid="uid://vnjr4ftcfm7v" path="res://scripts/roomSystem/city_backdrop.gd" id="13_city"]
-[ext_resource type="PackedScene" uid="uid://l7plopjw5j8" path="res://scenes/rooms/doorstop.tscn" id="13_k4j06"]
+[ext_resource type="PackedScene" uid="uid://l7plopjw5j8" path="res://scenes/rooms/lobby/doorstop.tscn" id="13_k4j06"]
+[ext_resource type="PackedScene" uid="uid://7so4kexpxy3r" path="res://scenes/rooms/lobby/stairs.tscn" id="14_i2ndj"]
 
 [node name="Tower" type="Node2D" unique_id=1862635730 node_paths=PackedStringArray("start_room")]
 script = ExtResource("1_p8022")
@@ -28,7 +29,7 @@ script = ExtResource("13_city")
 position = Vector2(400, 0)
 
 [node name="DebugStart" type="Marker2D" parent="." unique_id=1955314717]
-position = Vector2(500, -500)
+position = Vector2(30, 200)
 script = ExtResource("12_dbgst")
 
 [node name="Platformin2" parent="." unique_id=818877800 instance=ExtResource("5_jfguu")]
@@ -54,3 +55,6 @@ position = Vector2(400, -448)
 
 [node name="Doorstop" parent="." unique_id=1962873840 instance=ExtResource("13_k4j06")]
 position = Vector2(400, -672)
+
+[node name="SampleRoom8" parent="." unique_id=281804731 instance=ExtResource("14_i2ndj")]
+position = Vector2(800, -672)

@@ -71,8 +71,8 @@ static func ceiling_openings(in_room: Node2D) -> Array[Vector2]:
 func _carry(delta: float) -> void:
 	var body := player as CharacterBody2D
 	time_left -= delta
-	if time_left <= 0.0 or body.global_position.y <= target_y + 1.0:
-		lifting = false
+	if time_left <= 0.0 or body.global_position.y <= target_y + 1.0 or body.is_on_ceiling():
+		lifting = false   # (a low ceiling: stop pushing him into it)
 		return
 	# Just enough upward speed to reach the target against gravity
 	var rise: float = body.global_position.y - target_y
