@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="TileSet" path="res://assets/tile sets/office_thumbtacks_tileset.tres" id="1_tacks"]
+[ext_resource type="Script" path="res://scripts/puzzle/spike_layer.gd" id="2_layer"]
+
+[node name="Spikes" type="TileMapLayer"]
+tile_set = ExtResource("1_tacks")
+collision_enabled = false
+script = ExtResource("2_layer")
