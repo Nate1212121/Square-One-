@@ -1,17 +1,19 @@
 class_name LayeredMusic
 extends Node
 # The game's music (2026-12-04): two looping tracks on the "Music" bus.
-#   CALM  "The Italian Heist" (Eric Matyas): the climb, sneaking in, before the steal
-#   CHASE "The Pixeltown Grand Prix" (Eric Matyas): from the trophy steal on. (With a
-#         countdown, it would go sharp in the last PITCH_FROM seconds; the game has none.)
-# They crossfade into each other when the trophy is taken (both CC-BY 3.0, from OpenGameArt:
+#   CALM  "The Italian Heist" (Eric Matyas): the tutorial floors, sneaking in, before the alarm
+#   CHASE "Great Boss" (Spring Spring, CC0): from the trophy steal on, while the countdown
+#         runs. In the last PITCH_FROM seconds it goes sharp, more and more. (2026-12-04, the
+#         user: the old chase track, "The Pixeltown Grand Prix", was "still not intense
+#         enough": this one is faster, 186 BPM, with a driving sixteenth-note bass.)
+# They crossfade into each other when the alarm starts the countdown (from OpenGameArt:
 # credits in assets/music/CREDITS.md). It replaces the old layered chase theme.
-# (StoryDirector drives it: start(), then update() every physics frame.)
+# (StoryDirector drives it: start(), update() every physics frame, stop_for_good() at time up.)
 
 const CALM := preload("res://assets/music/the_italian_heist.ogg")
-const CHASE := preload("res://assets/music/the_pixeltown_grand_prix.ogg")
+const CHASE := preload("res://assets/music/great_boss.ogg")
 const CALM_DB := -9.0
-const CHASE_DB := -6.0
+const CHASE_DB := -12.0         # (it is mastered 7 dB louder than the old chase track: a little louder than that was)
 const FADE_TIME := 1.2           # crossfade from one track to the other (seconds)
 
 # Going sharp: from PITCH_FROM seconds left the pitch rises, SHARP_SEMITONES higher at 0.

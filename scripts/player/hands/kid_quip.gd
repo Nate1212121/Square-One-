@@ -2,7 +2,9 @@ class_name KidQuip
 extends Node2D
 # A thrown kid's little line: small text over its head, one line from the word banks in
 # kid_lines.gd. Whatever the kid hits calls KidQuip.maybe_say(kid, "ground") (or "wall",
-# "guard"...): most of the time nothing is said, and never twice within KidLines.COOLDOWN.
+# "guard"...), and a moment after the throw the kid itself calls KidQuip.maybe_say(kid,
+# "thrown") if it's still in the air (hand.gd). Each kind has its chance of saying anything
+# (KidLines.CHANCE), and nothing is said twice within KidLines.COOLDOWN.
 # The text follows the kid for a moment, then fades.
 
 const FONT := preload("res://assets/fonts/PIXY.ttf")
@@ -22,6 +24,8 @@ var lean := 0.0   # 0: the text is centred over the kid; -1: it ends at the kid 
 static func maybe_say(the_kid: Node2D, kind: String) -> void:
 	if the_kid == null or not the_kid.is_inside_tree():
 		return
+	if kind != "thrown" and the_kid.has_method("cancel_thrown_line"):
+		the_kid.cancel_thrown_line()   # it hit something (a guard, a lever...): too late to yell about the throw
 	var lines: Array = KidLines.LINES.get(kind, []).filter(func(line): return str(line).strip_edges() != "")
 	if lines.is_empty():
 		return

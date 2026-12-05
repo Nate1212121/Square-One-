@@ -10,6 +10,12 @@ static var volume := 1.0           # 0 = silent, 1 = full (the Master bus: every
 static var music := 1.0            # the "Music" bus (the chase music)
 static var sounds := 1.0           # the "SFX" bus (the sound effects)
 static var fullscreen := true      # the project starts fullscreen
+# Off (the default): when the countdown runs out, it's back to the very start of the game.
+# On: back to the first room of the floor Dad was caught on (2026-12-04, the user: "start of the
+# game by default but there will be a setting" for checkpoints).
+static var checkpoints := false
+# The fastest finished run (seconds, 0 = none yet): shown with the run's own time after "the end."
+static var best_time := 0.0
 static var _loaded := false
 
 
@@ -24,6 +30,8 @@ static func load_settings() -> void:
 	music = cfg.get_value("audio", "music", music)
 	sounds = cfg.get_value("audio", "sounds", sounds)
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
+	checkpoints = cfg.get_value("game", "checkpoints", checkpoints)
+	best_time = cfg.get_value("game", "best_time", best_time)
 	if not fullscreen and not OS.has_feature("web"):
 		apply_fullscreen()   # (the project starts fullscreen: put back a saved "windowed")
 
@@ -34,6 +42,8 @@ static func save_settings() -> void:
 	cfg.set_value("audio", "music", music)
 	cfg.set_value("audio", "sounds", sounds)
 	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("game", "checkpoints", checkpoints)
+	cfg.set_value("game", "best_time", best_time)
 	cfg.save(PATH)
 
 

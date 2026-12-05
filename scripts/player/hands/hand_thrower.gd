@@ -70,6 +70,7 @@ func throw_at(target: Vector2, from := Vector2.INF) -> bool:
 	hand.add_collision_exception_with(player)
 	hand.linear_velocity = throw_velocity(from, target)
 	hand.angular_velocity = spin * signf(hand.linear_velocity.x)
+	hand.thrown_line_in = KidLines.THROWN_DELAY   # a moment after Dad lets go, it may yell about it (kid_lines.gd)
 
 	thrown[fist] = hand
 	hide_fist(fist)

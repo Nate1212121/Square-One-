@@ -82,6 +82,7 @@ const SOUNDS := {
 
 	# --- Cutscenes -------------------------------------------------------------
 	"trophy_chime": {"files": ["kenney/confirmation_002.ogg", "kenney/confirmation_004.ogg"], "volume": -6.0, "pitch": 0.0},
+	"trophy_gulp": {"files": ["platformer/pop_1.wav", "platformer/pop_2.wav", "platformer/pop_3.wav"], "volume": -5.0, "tune": 0.6, "pitch": 0.03, "gap": 0.0},   # Dad swallows the trophy (ending, caught scene)
 	"hatch_bang": {"files": ["bang.wav"], "volume": 0.0, "pitch": 0.12, "tune": 0.97, "gap": 0.0},   # guards banging on a hatch (the original bang, which the user liked better)
 	"alarm_siren": {"files": ["freesound/siren.wav"], "volume": -14.0, "pitch": 0.0},   # the tower's alarm (an air-raid siren, 10 s: the alarm fades it out when it cuts away)
 	"crowd_cheer": {"files": ["freesound/crowd_cheer.wav"], "volume": -8.0, "pitch": 0.0},   # the contest crowd, as Dad gets his trophy

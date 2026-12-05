@@ -34,6 +34,8 @@ var player: CharacterBody2D
 
 func _ready() -> void:
 	add_to_group("puzzle_triggers")
+	if not Engine.is_editor_hint():
+		add_to_group("interactable")   # InteractPrompt shows an E over it (scripts/ui/interact_prompt.gd)
 	var room := _my_room()
 	if room:
 		room.reset.connect(reset)
@@ -85,12 +87,22 @@ func _hit_box() -> Rect2:
 	return global_transform * Rect2(HIT_OFFSET - HIT_SIZE / 2.0, HIT_SIZE)
 
 
+## Would E flick it right now? It's still up and `by` (Dad) is alive and next to it. (Any up
+## lever can be flicked: there's no "nothing to switch" check.) InteractPrompt asks this too.
+func can_interact(by: Node2D) -> bool:
+	if is_flipped or by == null or DeathEffect.is_dying(by):
+		return false
+	return _hit_box().grow(PLAYER_REACH).has_point(by.global_position)
+
+
+## Where InteractPrompt's E goes (the key cap's bottom middle): just above the drawn lever.
+func prompt_position() -> Vector2:
+	var box := _hit_box()
+	return Vector2(box.get_center().x, box.position.y - 2.0)
+
+
 func _player_pressed_e() -> bool:
-	if DeathEffect.is_dying(player):
-		return false
-	if not _hit_box().grow(PLAYER_REACH).has_point(player.global_position):
-		return false
-	return Input.is_action_just_pressed("interact")
+	return can_interact(player) and Input.is_action_just_pressed("interact")
 
 
 # A thrown kid hitting the lever hard enough to flick it (or null).

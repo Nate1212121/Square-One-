@@ -49,6 +49,7 @@ var return_speed := 0.0
 var return_time := 0.0
 var stuck_time := 0.0
 var pop_time_left := 0.0
+var thrown_line_in := -1.0   # game time left until its "thrown" line (HandThrower.throw_at sets it); < 0 = none coming
 
 var gravity: Vector2 = ProjectSettings.get_setting("physics/2d/default_gravity") \
 	* ProjectSettings.get_setting("physics/2d/default_gravity_vector")
@@ -63,6 +64,7 @@ func _physics_process(delta: float) -> void:
 		State.FLYING, State.ROLLING:
 			fly(delta)
 			check_stuck(delta)
+			_thrown_line(delta)
 		State.RETURNING:
 			fly_home(delta)
 		State.POPPED:
@@ -82,6 +84,7 @@ func fly(delta: float) -> void:
 		if hit == null:
 			break
 		bounced.emit()
+		cancel_thrown_line()   # it hit something first
 		_slime(hit)
 		var motion_length := (linear_velocity * delta * time_left).length()
 		time_left *= hit.get_remainder().length() / maxf(motion_length, 0.0001)
@@ -96,6 +99,24 @@ func fly(delta: float) -> void:
 		state = State.FLYING
 		angular_velocity *= maxf(0.0, 1.0 - spin_damp * delta)
 	rotation += angular_velocity * delta
+
+
+# A moment after the throw (KidLines.THROWN_DELAY), a kid still sailing through the air may
+# yell about it (kid_lines.gd "thrown"). Counted in game time: slow motion and pauses count right.
+func _thrown_line(delta: float) -> void:
+	if thrown_line_in < 0.0:
+		return
+	thrown_line_in -= delta
+	if thrown_line_in <= 0.0:
+		thrown_line_in = -1.0
+		if state == State.FLYING:
+			KidQuip.maybe_say(self, "thrown")
+
+
+# Too late to yell about the throw: it hit something (anything that hits a kid calls
+# KidQuip.maybe_say, which calls this), or it was called home or popped.
+func cancel_thrown_line() -> void:
+	thrown_line_in = -1.0
 
 
 # Bounce off whatever we hit. Returns true if it was the floor.
@@ -228,6 +249,7 @@ func go_home() -> void:
 	if state == State.RETURNING or state == State.POPPED:
 		return
 	state = State.RETURNING
+	cancel_thrown_line()
 	Sfx.play(self, "recall")
 	return_speed = return_start_speed
 	return_time = 0.0
@@ -262,6 +284,7 @@ func pop() -> void:
 	if state == State.RETURNING or state == State.POPPED:
 		return
 	state = State.POPPED
+	cancel_thrown_line()
 	pop_time_left = pop_time
 	remove_from_group("thrown_hands")   # guards, levers and spikes ignore it now
 	collision_layer = 0                 # buttons stop feeling it

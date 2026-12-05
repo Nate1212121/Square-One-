@@ -50,6 +50,8 @@ func _ready() -> void:
 	if _room == null:
 		push_warning("%s: Binoculars have to be inside a room." % name)
 		set_physics_process(false)
+	if not Engine.is_editor_hint():
+		add_to_group("interactable")   # InteractPrompt shows an E over them (scripts/ui/interact_prompt.gd)
 
 
 func _physics_process(delta: float) -> void:
@@ -58,8 +60,10 @@ func _physics_process(delta: float) -> void:
 		if _player == null:
 			return
 	if _state == IDLE:
-		var usable := _can_use()
-		_prompt.modulate.a = move_toward(_prompt.modulate.a, 1.0 if usable else 0.0, delta * PROMPT_FADE)
+		var usable := can_interact(_player)
+		# Their own E, only when there's no InteractPrompt (which shows one here itself)
+		var own_prompt := usable and get_tree().get_first_node_in_group("interact_prompt") == null
+		_prompt.modulate.a = move_toward(_prompt.modulate.a, 1.0 if own_prompt else 0.0, delta * PROMPT_FADE)
 		if usable and Input.is_action_just_pressed("interact"):
 			_raise()
 		return
@@ -83,15 +87,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_lower()
 
 
-# Dad's standing next to them, with nothing else going on.
-func _can_use() -> bool:
-	if DeathEffect.is_dying(_player) or not _player.is_on_floor():
+## Would E raise them right now? `by` (Dad) is standing next to them, with nothing else going
+## on. InteractPrompt asks this too.
+func can_interact(by: Node2D) -> bool:
+	var body := by as CharacterBody2D
+	if _state != IDLE or _room == null or body == null:
 		return false
-	if _player.process_mode == Node.PROCESS_MODE_DISABLED:
+	if DeathEffect.is_dying(body) or not body.is_on_floor():
+		return false
+	if body.process_mode == Node.PROCESS_MODE_DISABLED:
 		return false   # frozen for a cutscene
 	if Engine.time_scale != 1.0:
 		return false   # aiming (slow-mo) or a hit-stop
-	if not _reach_box().has_point(_player.global_position):
+	if not _reach_box().has_point(body.global_position):
 		return false
 	var director := get_tree().get_first_node_in_group("story_director")
 	if director and (director.busy or director.climb_over):
@@ -100,6 +108,11 @@ func _can_use() -> bool:
 	if cam == null or not cam.has_room or cam.slide_t < 1.0:
 		return false   # still sliding over from the last room
 	return cam.current_room.is_equal_approx(_room.get_world_rect())
+
+
+## Where InteractPrompt's E goes (the key cap's bottom middle): where their own E sits.
+func prompt_position() -> Vector2:
+	return global_position + Vector2(0, -SIZE.y - 4.0)
 
 
 func _reach_box() -> Rect2:

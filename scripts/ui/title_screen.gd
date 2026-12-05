@@ -40,6 +40,7 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		quit_button.hide()   # nothing to quit to in a browser
 
+	_add_checkpoints_box()
 	_add_credits()
 	_compact()
 	UiSounds.wire(self)
@@ -54,6 +55,7 @@ func _ready() -> void:
 
 func _on_play_pressed() -> void:
 	Sfx.play(self, "ui_click")   # (now: the scene change takes the button out of the tree before UiSounds' click)
+	StoryDirector.checkpoint = ""   # (a new game starts at the start, checkpoints or not)
 	get_tree().change_scene_to_file(FIRST_SCENE)   # (the rain fades out over the start of the intro)
 
 
@@ -94,7 +96,7 @@ func _on_fullscreen_toggled(on: bool) -> void:
 	GameSettings.apply_fullscreen()
 
 
-# Four buttons (play, settings, credits, quit) and the settings' rows fit the 225 px
+# Four buttons (play, settings, credits, quit) and the settings' seven rows fit the 225 px
 # screen only with slimmer buttons and rows (2026-12-04: "quit" and the settings' "back" ran
 # off the bottom). Each button's box gets less padding top and bottom.
 func _compact() -> void:
@@ -119,16 +121,29 @@ func _slim(b: Control) -> void:
 		b.add_theme_stylebox_override(state, box)
 
 
+# The checkpoints setting (GameSettings.checkpoints), in the settings panel above "back".
+func _add_checkpoints_box() -> void:
+	var box := CheckBox.new()
+	box.name = "Checkpoints"
+	box.text = "checkpoints"
+	box.tooltip_text = "caught: retry this floor,\nnot the whole game"
+	box.set_pressed_no_signal(GameSettings.checkpoints)
+	box.toggled.connect(func(on: bool) -> void: GameSettings.checkpoints = on)
+	var rows := settings_panel.get_node("Rows")
+	rows.add_child(box)
+	rows.move_child(box, back_button.get_index())
+
+
 # A "credits" button under the others, and the panel it opens: who made the music and the
 # sounds (the CC-BY music must be credited where players can see it: assets/music/CREDITS.md).
 const CREDITS_TEXT := """made by the Square One team for Hack Club Harvest
 
 music
-"The Italian Heist", "The Pixeltown Grand Prix"
-  by Eric Matyas, www.soundimage.org (CC BY 3.0)
+"The Italian Heist" by Eric Matyas,
+  www.soundimage.org (CC BY 3.0)
 "One Sly Move" by Kevin MacLeod, incompetech.com
   (CC BY 4.0)
-city rain by Diim_1 (CC0)
+"Great Boss" by Spring Spring, rain by Diim_1 (CC0)
 
 sounds (CC0)
 Kenney, mmvpm, Luckius, EZduzziteh and the
