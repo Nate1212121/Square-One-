@@ -10,3 +10,5 @@ build/
 
 # Web playtest exports
 playtest build/
+
+.claude/
