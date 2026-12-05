@@ -17,20 +17,20 @@ const STRIP_TRACK := Color(0, 0, 0, 0.3)
 const STRIP_FILL_ALPHA := 0.7
 const STRIP_FADE := 0.2
 
-const BIG_BAR := Vector2i(160, 6)
-const PAD := Vector2i(5, 4)
-const ROW_GAP := 4
+const SWELL_HEIGHT := 5
+const SWELL_TRACK := Color(0, 0, 0, 0.55)
+const PAD := Vector2i(4, 3)
+const TEXT_GAP := 2
 const CAP_H := 5
 const CAP_SKIP := 4
 const TEXT := Color(0.85, 0.84, 0.92)
 const PLATE := Color(0, 0, 0, 0.55)
-const TRACK := Color(1, 1, 1, 0.18)
 
 const WAIT := 0.4
 const GROW := 0.7
 const HOLD := 0.8
-const FADE_IN := 0.15
-const FADE_OUT := 0.4
+const SWELL_IN := 0.15
+const SWELL_OUT := 0.3
 const MAX_STEP := 0.1
 
 enum Phase { TROPHY, ESCAPE }
@@ -53,8 +53,8 @@ var _pop_phase := Phase.TROPHY
 var _from := 0.0
 var _to := 0.0
 var _shown := 0.0
+var _swell := 0.0
 var _strip: Control
-var _plate: Control
 var _last_usec := 0
 
 
@@ -67,15 +67,6 @@ func _ready() -> void:
 	_strip.modulate.a = 0.0
 	_strip.draw.connect(_draw_strip)
 	add_child(_strip)
-	_plate = Control.new()
-	_plate.name = "Plate"
-	_plate.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_plate.size = Vector2(BIG_BAR.x + PAD.x * 2, PAD.y + CAP_H + ROW_GAP + BIG_BAR.y + PAD.y)
-	_plate.position = Vector2(floori((SCREEN.x - _plate.size.x) / 2.0), floori((SCREEN.y - _plate.size.y) / 2.0))
-	_plate.modulate.a = 0.0
-	_plate.hide()
-	_plate.draw.connect(_draw_plate)
-	add_child(_plate)
 	_last_usec = Time.get_ticks_usec()
 
 
@@ -153,14 +144,11 @@ func _ceremony_over() -> bool:
 
 func _stop_popup() -> void:
 	_pop = Pop.IDLE
-	_plate.modulate.a = 0.0
-	_plate.hide()
+	_swell = 0.0
 
 
 func _update_popup(dt: float, held: bool) -> void:
-	if _pop == Pop.IDLE:
-		return
-	if not held:
+	if _pop != Pop.IDLE and not held:
 		_pop_t += dt
 		match _pop:
 			Pop.WAIT:
@@ -177,16 +165,10 @@ func _update_popup(dt: float, held: bool) -> void:
 				if _pop_t >= HOLD:
 					_pop = Pop.FADE
 					_pop_t = 0.0
-	var showing := not held and (_pop == Pop.GROW or _pop == Pop.HOLD)
-	if showing:
-		_plate.modulate.a = move_toward(_plate.modulate.a, 1.0, dt / FADE_IN)
-	else:
-		_plate.modulate.a = move_toward(_plate.modulate.a, 0.0, dt / FADE_OUT)
-	if _pop == Pop.FADE and _plate.modulate.a <= 0.0:
+	var swelling := not held and (_pop == Pop.GROW or _pop == Pop.HOLD)
+	_swell = move_toward(_swell, 1.0 if swelling else 0.0, dt / (SWELL_IN if swelling else SWELL_OUT))
+	if _pop == Pop.FADE and _swell <= 0.0:
 		_pop = Pop.IDLE
-	_plate.visible = _plate.modulate.a > 0.0
-	if _plate.visible:
-		_plate.queue_redraw()
 
 
 func _find_things() -> bool:
@@ -240,25 +222,30 @@ func _progress_at(place: int, which: Phase) -> float:
 
 
 func _draw_strip() -> void:
-	var value := _shown if _pop != Pop.IDLE else progress
-	var fill := GOLD if (_pop_phase if _pop != Pop.IDLE else phase) == Phase.TROPHY else GREEN
-	fill.a = STRIP_FILL_ALPHA
-	_strip.draw_rect(STRIP, STRIP_TRACK)
-	var filled := roundi(STRIP.size.x * value)
+	var popping := _pop != Pop.IDLE
+	var value := _shown if popping else progress
+	var which := _pop_phase if popping else phase
+	var swell := _swell * _swell * (3.0 - 2.0 * _swell)
+	var height := roundi(lerpf(STRIP.size.y, SWELL_HEIGHT, swell))
+	var bar := Rect2i(STRIP.position, Vector2i(STRIP.size.x, height))
+	_strip.draw_rect(bar, STRIP_TRACK.lerp(SWELL_TRACK, swell))
+	var fill := GOLD if which == Phase.TROPHY else GREEN
+	fill.a = lerpf(STRIP_FILL_ALPHA, 1.0, swell)
+	var filled := roundi(bar.size.x * value)
 	if filled > 0:
-		_strip.draw_rect(Rect2i(STRIP.position, Vector2i(filled, STRIP.size.y)), fill)
-
-
-func _draw_plate() -> void:
-	var plate_size := Vector2i(_plate.size)
-	_plate.draw_rect(Rect2i(Vector2i.ZERO, plate_size), PLATE)
-	var baseline := PAD.y + roundi(FONT.get_ascent(FONT_SIZE)) - CAP_SKIP
-	_plate.draw_string(FONT, Vector2(PAD.x, baseline), _label(_pop_phase), HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT)
-	var percent := "%d%%" % roundi(_shown * 100.0)
+		_strip.draw_rect(Rect2i(bar.position, Vector2i(filled, height)), fill)
+	if swell <= 0.0:
+		return
+	var label := _label(which)
+	var percent := "%d%%" % roundi(value * 100.0)
+	var widest := ceili(FONT.get_string_size(label + "  100%", HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
 	var percent_w := ceili(FONT.get_string_size(percent, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x)
-	_plate.draw_string(FONT, Vector2(plate_size.x - PAD.x - percent_w, baseline), percent, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, TEXT)
-	var bar := Rect2i(PAD.x, PAD.y + CAP_H + ROW_GAP, BIG_BAR.x, BIG_BAR.y)
-	_plate.draw_rect(bar, TRACK)
-	var filled := roundi(bar.size.x * _shown)
-	if filled > 0:
-		_plate.draw_rect(Rect2i(bar.position, Vector2i(filled, bar.size.y)), GOLD if _pop_phase == Phase.TROPHY else GREEN)
+	var plate := Rect2i(bar.end.x - widest - PAD.x * 2, bar.end.y + TEXT_GAP, widest + PAD.x * 2, PAD.y * 2 + CAP_H)
+	var plate_color := PLATE
+	plate_color.a *= swell
+	_strip.draw_rect(plate, plate_color)
+	var text_color := TEXT
+	text_color.a *= swell
+	var baseline := plate.position.y + PAD.y + roundi(FONT.get_ascent(FONT_SIZE)) - CAP_SKIP
+	_strip.draw_string(FONT, Vector2(plate.position.x + PAD.x, baseline), label, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, text_color)
+	_strip.draw_string(FONT, Vector2(plate.end.x - PAD.x - percent_w, baseline), percent, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, text_color)
