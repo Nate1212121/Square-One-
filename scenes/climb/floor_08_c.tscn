@@ -102,7 +102,7 @@ color = Color(0.95, 0.45, 0.75, 1)
 position = Vector2(48, 96)
 vertical = true
 color = Color(0.95, 0.45, 0.75, 1)
-trigger_paths = Array[NodePath]([NodePath("../Lever1"), NodePath("../Button2")])
+trigger_paths = Array[NodePath]([NodePath("../Button2")])
 
 [node name="StairLid" parent="." instance=ExtResource("11_r")]
 position = Vector2(16, 64)

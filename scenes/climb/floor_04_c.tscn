@@ -63,7 +63,7 @@ position = Vector2(792, 176)
 
 [node name="ExitHatch" parent="." instance=ExtResource("10_r")]
 position = Vector2(32, 0)
-trigger_paths = Array[NodePath]([NodePath("../Button2"), NodePath("../Lever1")])
+trigger_paths = Array[NodePath]([NodePath("../Lever1")])
 color = Color(0.35, 0.85, 0.95, 1)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
@@ -88,17 +88,13 @@ trigger_paths = Array[NodePath]([NodePath("../Button4")])
 position = Vector2(408, 208)
 color = Color(0.94, 0.77, 0.25, 1)
 
-[node name="Button2" parent="." instance=ExtResource("12_r")]
-position = Vector2(424, 208)
-color = Color(0.35, 0.85, 0.95, 1)
-
 [node name="Lid" parent="." instance=ExtResource("10_r")]
 position = Vector2(400, 80)
 vertical = false
 color = Color(0.94, 0.77, 0.25, 1)
 trigger_paths = Array[NodePath]([NodePath("../Button1"), NodePath("../Lever1")])
 require_all_triggers = false
-close_trigger_paths = Array[NodePath]([NodePath("../Button2")])
+close_trigger_paths = Array[NodePath]([])
 
 [node name="Printer1" parent="." instance=ExtResource("13_r")]
 position = Vector2(264, 80)

@@ -57,22 +57,11 @@ position = Vector2(792, 128)
 [node name="ExitDoor" parent="." instance=ExtResource("7_r")]
 position = Vector2(0, 48)
 vertical = true
-trigger_paths = Array[NodePath]([NodePath("../Button2"), NodePath("../Button3")])
+trigger_paths = Array[NodePath]([NodePath("../Button3")])
 color = Color(0.35, 0.85, 0.95, 1)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
 position = Vector2(752, 122)
-
-[node name="AisleDoor1" parent="." instance=ExtResource("7_r")]
-position = Vector2(592, 176)
-vertical = true
-color = Color(0.35, 0.85, 0.95, 1)
-trigger_paths = Array[NodePath]([])
-close_trigger_paths = Array[NodePath]([NodePath("../Button2")])
-
-[node name="Button2" parent="." instance=ExtResource("8_r")]
-position = Vector2(624, 208)
-color = Color(0.35, 0.85, 0.95, 1)
 
 [node name="Lever1" parent="." instance=ExtResource("9_r")]
 position = Vector2(712, 208)

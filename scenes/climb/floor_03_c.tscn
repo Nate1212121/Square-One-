@@ -68,11 +68,7 @@ position = Vector2(8, 144)
 
 [node name="ExitHatch" parent="." instance=ExtResource("12_r")]
 position = Vector2(752, 0)
-trigger_paths = Array[NodePath]([NodePath("../Button2"), NodePath("../Button3")])
-color = Color(0.35, 0.85, 0.95, 1)
-
-[node name="Button2" parent="." instance=ExtResource("13_r")]
-position = Vector2(120, 208)
+trigger_paths = Array[NodePath]([NodePath("../Button3")])
 color = Color(0.35, 0.85, 0.95, 1)
 
 [node name="Guard1" parent="." instance=ExtResource("14_r")]
