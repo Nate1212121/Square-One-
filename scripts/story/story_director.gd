@@ -107,6 +107,7 @@ func _ready() -> void:
 	add_child(_swarm)
 	_swarm.caught.connect(_on_player_caught)
 	add_child(PauseMenu.new())   # P / Escape (scripts/ui/pause_menu.gd)
+	add_child(preload("res://scripts/ui/interact_prompt.gd").new())   # E over levers, binoculars, keycard doors
 	GameSettings.load_settings()
 	if GameSettings.checkpoints and checkpoint != "":
 		_start_at_checkpoint.call_deferred()

@@ -65,6 +65,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_add_reader()
+	add_to_group("interactable")   # InteractPrompt shows an E over it (scripts/ui/interact_prompt.gd)
 
 
 func _physics_process(delta: float) -> void:
@@ -76,13 +77,33 @@ func _physics_process(delta: float) -> void:
 		return
 	if not Input.is_action_just_pressed("interact"):
 		return
-	if not _find_player() or DeathEffect.is_dying(_player) or not _player_in_reach():
+	if not _find_player():
 		return
-	var body := _player as CharacterBody2D
-	if not Keycards.has_card(_player):
+	if can_interact(_player):
+		_hand_over_card(_player as CharacterBody2D)
+	elif _in_reach(_player) and not Keycards.has_card(_player):
 		_deny()
-	elif body != null and body.is_on_floor():
-		_hand_over_card(body)
+
+
+## Would E open it right now? `by` (Dad) is alive, on the floor, next to the locked reader and
+## holding the keycard. (Without a card E only blinks the light: that gets no prompt.)
+## InteractPrompt asks this too.
+func can_interact(by: Node2D) -> bool:
+	var body := by as CharacterBody2D
+	return _in_reach(by) and Keycards.has_card(by) and body != null and body.is_on_floor()
+
+
+## Where InteractPrompt's E goes (the key cap's bottom middle): just above the reader.
+func prompt_position() -> Vector2:
+	var reader := _reader.global_position if _reader else to_global(_reader_center())
+	return reader + Vector2(0, READER_OFFSET.y - 2.0)
+
+
+# E does something here (opens it, or blinks "no card"): the reader's locked and not busy,
+# and `by` is alive and in reach of it.
+func _in_reach(by: Node2D) -> bool:
+	return not unlocked and not _busy and _reader != null and by != null \
+		and not DeathEffect.is_dying(by) and _player_in_reach(by)
 
 
 func _wants_open() -> bool:
@@ -156,8 +177,8 @@ func _reader_region(frame: int) -> Rect2:
 	return Rect2(Vector2(frame * DoorHalf.CELL, READER_ROW * DoorHalf.CELL), READER_SIZE)
 
 
-func _player_in_reach() -> bool:
-	var to_player := _player.global_position - _reader.global_position
+func _player_in_reach(by: Node2D) -> bool:
+	var to_player := by.global_position - _reader.global_position
 	var reach := get_gap_size().x / 2.0 + 6.0 + REACH   # door's half thickness + player's half width
 	return absf(to_player.x) <= reach and absf(to_player.y - SLOT_Y) <= 10.0
 
