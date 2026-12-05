@@ -28,6 +28,7 @@ var _tweens: Array[Tween] = []
 
 
 func play(cut: RoomCutscene = null) -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
 	_cut = cut
 	_skipped = false
 	_skip_prompt = HOLD_TO_SKIP.new()
@@ -259,22 +260,50 @@ func _outside() -> void:
 	else:
 		await _beat(2.5)
 	await outside._fade(outside.black, 1.0, 0.4)
-	_back_at_the_door()
+	_to_floor_one()
 	await outside._fade(outside.black, 0.0, 0.4)
 	outside.queue_free()
 
 
-func _back_at_the_door() -> void:
+func _to_floor_one() -> void:
 	if _cut == null or _cut.puppet == null:
 		return
-	var start := _room_node("PlayerStart") as Node2D
+	var floor_one := _floor_one()
+	var start: Node2D = null
+	if floor_one:
+		start = floor_one.get_node_or_null("PlayerStart") as Node2D
+	if start == null:
+		start = _room_node("PlayerStart") as Node2D
+	var spot := start.global_position if start else _cut.to_global(Vector2(40, 160))
 	var puppet := _cut.puppet
-	puppet.position = _cut.to_local(start.global_position) if start else Vector2(40, 160)
+	puppet.global_position = spot
 	puppet.scale = Vector2.ONE
-	puppet.show()
+	var lift := get_tree().get_first_node_in_group("exit_lift")
+	if lift:
+		lift.lifting = false
+	var player := get_tree().root.find_child("Player", true, false) as Node2D
+	if player:
+		player.global_position = spot
+		player.show()
+		puppet.hide()
+	else:
+		puppet.show()
+	for cam in get_tree().root.find_children("*", "Camera2D", true, false):
+		if cam is RoomCamera:
+			cam.has_room = false
 	if _cut.camera:
 		_cut.camera.zoom = Vector2.ONE
-		_cut.camera.position = Vector2(200, 112)
+		if floor_one:
+			_cut.camera.global_position = floor_one.get_world_rect().get_center()
+		else:
+			_cut.camera.position = Vector2(200, 112)
+
+
+func _floor_one() -> Room:
+	var tower := get_tree().root.find_child("Tower", true, false)
+	if tower == null or not "tutorial_rooms" in tower or tower.tutorial_rooms.is_empty():
+		return null
+	return tower.tutorial_rooms[0]
 
 
 func _finish() -> void:
@@ -291,7 +320,7 @@ func _finish() -> void:
 			for child in _cut.get_children():
 				if child != _cut.puppet and child != _cut.camera and child != _cut.timeline:
 					child.queue_free()
-		_back_at_the_door()
+		_to_floor_one()
 
 
 func _room_node(node_name: String) -> Node:
