@@ -2,6 +2,7 @@
 
 [ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="1_m4tsu"]
 [ext_resource type="Script" path="res://scripts/story/story_text_box.gd" id="3_textbox"]
+[ext_resource type="Script" path="res://scripts/story/countdown_label.gd" id="2_countdown"]
 
 [node name="StoryHud" type="CanvasLayer" unique_id=1241623648]
 layer = 20
@@ -13,6 +14,21 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 theme = ExtResource("1_m4tsu")
+
+[node name="TimerLabel" type="Label" parent="Screen" unique_id=98992117]
+script = ExtResource("2_countdown")
+visible = false
+layout_mode = 0
+offset_left = 140.0
+offset_top = 2.0
+offset_right = 260.0
+offset_bottom = 34.0
+pivot_offset = Vector2(60, 16)
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 3
+theme_override_constants/shadow_offset_y = 3
+horizontal_alignment = 1
 
 [node name="TextBox" type="PanelContainer" parent="Screen" unique_id=159323649]
 script = ExtResource("3_textbox")

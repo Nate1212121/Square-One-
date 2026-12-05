@@ -1,12 +1,12 @@
 class_name LayeredMusic
 extends Node
 # The game's music (2026-12-04): two looping tracks on the "Music" bus.
-#   CALM  "The Italian Heist" (Eric Matyas): the climb, sneaking in, before the steal
-#   CHASE "The Pixeltown Grand Prix" (Eric Matyas): from the trophy steal on. (With a
-#         countdown, it would go sharp in the last PITCH_FROM seconds; the game has none.)
-# They crossfade into each other when the trophy is taken (both CC-BY 3.0, from OpenGameArt:
-# credits in assets/music/CREDITS.md). It replaces the old layered chase theme.
-# (StoryDirector drives it: start(), then update() every physics frame.)
+#   CALM  "The Italian Heist" (Eric Matyas): the tutorial floors, sneaking in, before the alarm
+#   CHASE "The Pixeltown Grand Prix" (Eric Matyas): from the trophy steal on, while the
+#         countdown runs. In the last PITCH_FROM seconds it goes sharp, more and more.
+# They crossfade into each other when the alarm starts the countdown (both CC-BY 3.0, from
+# OpenGameArt: credits in assets/music/CREDITS.md). It replaces the old layered chase theme.
+# (StoryDirector drives it: start(), update() every physics frame, stop_for_good() at time up.)
 
 const CALM := preload("res://assets/music/the_italian_heist.ogg")
 const CHASE := preload("res://assets/music/the_pixeltown_grand_prix.ogg")

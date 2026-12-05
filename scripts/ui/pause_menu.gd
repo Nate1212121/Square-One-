@@ -1,10 +1,11 @@
 class_name PauseMenu
 extends CanvasLayer
 # The pause menu: P or Escape (or Start on a gamepad) during the climb stops the game and
-# shows resume, restart room, controls, the volume sliders, fullscreen, skip to a room, and
-# quit. Restart room puts the room back as it was and Dad at its start, like dying does.
-# Skip to room jumps to any room in the Tower (for testing). R (or Back on a gamepad)
-# restarts the room without opening the menu, and M mutes.
+# shows resume, restart room, the volume sliders, fullscreen, skip to a room, and quit.
+# Restart room (2026-12-04: the user got shut in a room by a forgotten switch) puts the room
+# back as it was and Dad at its start, like dying does (the countdown runs on: 2026-12-04).
+# Skip to room (the user: "for now add a button in the settings that lets me skip to any
+# room") is for testing. R (or Back on a gamepad) restarts the room without opening the menu.
 # StoryDirector adds it. The
 # settings are GameSettings' (the same ones as the title screen's settings), saved when
 # the menu closes.
@@ -30,6 +31,7 @@ var _volume_slider: HSlider
 var _music_slider: HSlider
 var _sounds_slider: HSlider
 var _fullscreen_box: CheckBox
+var _checkpoints_box: CheckBox
 var _leave := Leave.NONE   # closed, and waiting a moment to leave (see _physics_process)
 var _leave_at := 0         # the physics tick it may leave on
 var _skip_list: OptionButton
@@ -78,6 +80,7 @@ func open() -> void:
 	_music_slider.set_value_no_signal(GameSettings.music)
 	_sounds_slider.set_value_no_signal(GameSettings.sounds)
 	_fullscreen_box.set_pressed_no_signal(GameSettings.is_fullscreen())
+	_checkpoints_box.set_pressed_no_signal(GameSettings.checkpoints)
 	_fill_skip_list()
 	_screen.show()
 	_resume_button.grab_focus()
@@ -88,7 +91,7 @@ func resume() -> void:
 
 
 # Clicking away from the game (another tab, the itch page around it, another app) pauses it,
-# so the game doesn't run on while you're not looking.
+# so the countdown doesn't run on while you're not looking.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
 		_had_focus = true
@@ -185,6 +188,7 @@ func _physics_process(_delta: float) -> void:
 	elif how == Leave.SKIP and is_instance_valid(_skip_to):
 		var director := get_tree().get_first_node_in_group("story_director")
 		if director and director.has_method("skip_to"):
+			StoryDirector.run_skipped = true   # (a testing skip: no best time this run)
 			director.skip_to(_skip_to)
 
 
@@ -241,8 +245,7 @@ func _on_fullscreen_toggled(on: bool) -> void:
 	GameSettings.apply_fullscreen()
 
 
-# Every room in the Tower, in tower.tscn's order, for the skip list. Each is named by its
-# scene file (platforming1, trophy_room...), or its "floor_title" metadata if it has one.
+# The Tower's rooms, bottom to top, for the skip list.
 func _fill_skip_list() -> void:
 	_skip_list.clear()
 	_skip_rooms.clear()
@@ -252,14 +255,15 @@ func _fill_skip_list() -> void:
 	var current = tower.get("current")
 	for room in tower.get_rooms():
 		var title := String(room.get_meta("floor_title", ""))
-		if title == "" and room.scene_file_path != "":
-			title = room.scene_file_path.get_file().get_basename()
-		if title == "":
-			title = String(room.name)
-		_skip_rooms.append(room)
-		_skip_list.add_item(title)
-		if room == current:
-			_skip_list.select(_skip_list.item_count - 1)   # (the room Dad is in)
+		if title == "" and String(room.name) == "TrophyRoom":
+			title = "the trophy room"
+		elif title == "" and String(room.name) == "Roof":
+			title = "the roof"
+		if title != "":
+			_skip_rooms.append(room)
+			_skip_list.add_item(title)
+		if room == current and _skip_list.item_count > 0:
+			_skip_list.select(_skip_list.item_count - 1)   # (the floor Dad is on)
 
 
 func _on_skip() -> void:
@@ -343,12 +347,19 @@ func _build() -> void:
 	_fullscreen_box.toggled.connect(_on_fullscreen_toggled)
 	right.add_child(_fullscreen_box)
 
-	# room select across the bottom: skip to any room (testing, or a judge short on time)
+	_checkpoints_box = CheckBox.new()
+	_checkpoints_box.text = "checkpoints"
+	_checkpoints_box.tooltip_text = "caught: retry this floor,\nnot the whole game"
+	_checkpoints_box.toggled.connect(func(on: bool) -> void: GameSettings.checkpoints = on)
+	right.add_child(_checkpoints_box)
+
+	# floor select across the bottom (2026-12-04: was "skip to" any room, for testing; now the
+	# floors, so a judge short on time can see the later ones. A run that uses it sets no best time)
 	var skip_row := HBoxContainer.new()
 	skip_row.add_theme_constant_override("separation", 4)
 	rows.add_child(skip_row)
 	var skip_label := Label.new()
-	skip_label.text = "room"
+	skip_label.text = "floor"
 	skip_row.add_child(skip_label)
 	_skip_list = OptionButton.new()
 	_skip_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
