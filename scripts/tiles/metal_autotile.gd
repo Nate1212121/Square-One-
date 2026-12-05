@@ -63,13 +63,6 @@ const SINGLE := PILLAR_TOP
 const PLATFORM_LEFT := Vector2i(4, 5)
 const PLATFORM_MID := Vector2i(5, 5)
 const PLATFORM_RIGHT := Vector2i(6, 5)
-# Special tiles (not auto-tiled, listed here so you can find them)
-const GRID := Vector2i(6, 3)
-const PLUS_GRID := Vector2i(6, 2)
-const BREAKABLE := Vector2i(6, 4)
-const SPIKES := Vector2i(0, 6)
-const SPIKES_SLIMED := Vector2i(1, 6)
-const WATER := Vector2i(0, 5)
 
 const TRANSPOSE := TileSetAtlasSource.TRANSFORM_TRANSPOSE
 

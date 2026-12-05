@@ -121,12 +121,6 @@ func _process(delta: float) -> void:
 		beams[i].rotation = _time * 4.0 + i * PI
 
 
-# For a RoomCutscene's wait_for() key (scenes/story/trophy_room.tscn): in full the first
-# time, short after "back to square one".
-func play_for_story() -> void:
-	await play(StoryDirector.warned)
-
-
 # Plays the whole cutaway; await it. short: just the alarm (seen it before).
 func play(short := false) -> void:
 	_skipped = false

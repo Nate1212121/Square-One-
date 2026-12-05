@@ -6,8 +6,6 @@ extends Node2D
 ## on it and stays on, so it works as a trigger for a RoomCutscene (the award
 ## room: scenes/rooms/award_hall/award_room.tscn) or a piston door.
 
-signal stepped_on
-
 const DAD_SIZE := Vector2(12, 12)
 
 ## How wide the spot Dad has to step into is.
@@ -40,7 +38,6 @@ func _physics_process(_delta: float) -> void:
 	var dad := Rect2(_player.global_position - DAD_SIZE / 2.0, DAD_SIZE)
 	if spot.intersects(dad):
 		stepped = true
-		stepped_on.emit()
 
 
 # The tape, seen edge-on along the front of the floor: two strips crossing.

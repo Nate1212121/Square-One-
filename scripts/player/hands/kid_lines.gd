@@ -22,19 +22,6 @@ const LINES := {
 	"curtain": ["OW", "oof", "MY HEAD", "ABUSE", "SPARE ME", "OUCHIE", "FU-"],   # bouncing off a plastic strip curtain
 }
 
-# How likely a kid is to say something when that happens: 0.0 = never, 1.0 = every time.
-# 0.29 is about 1 hit in every 3.5; 0.6 is 6 throws in 10.
-const CHANCE := {
-	"thrown": 0.6,
-	"ground": 0.29,
-	"wall": 0.29,
-	"guard": 0.29,
-	"printer": 0.29,
-	"lever": 0.29,
-	"button": 0.29,
-	"curtain": 0.29,
-}
-
 # One roll per throw (2026-12-04, the user: "i want the total amount to be 1/4 throws total for a
 # specific throw"): a throw says something with THROW_CHANCE, and then exactly once: just after
 # Dad lets go for RELEASE_SHARE of those throws, otherwise on the first thing the kid hits.

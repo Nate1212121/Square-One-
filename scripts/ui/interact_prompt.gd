@@ -59,15 +59,6 @@ func _process(delta: float) -> void:
 	visible = modulate.a > 0.0
 
 
-# Is the prompt showing over something now? (For tests and other scripts.)
-func is_showing() -> bool:
-	return _target != null
-
-
-func get_target() -> Node2D:
-	return _target
-
-
 # The nearest thing E would work on right now, or null (none, or Dad's busy).
 func _find_target() -> Node2D:
 	if _player == null or not is_instance_valid(_player):

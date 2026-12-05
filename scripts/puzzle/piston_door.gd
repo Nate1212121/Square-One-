@@ -50,8 +50,6 @@ const SIZE_TILES := 4           # how long the gap is in 8px tiles (wide, or tal
 const THICKNESS := 16.0         # how thick the door is (across the floor/wall)
 const LIP := 4.0                # pixels of each half left in the gap when open
 const SHEET := preload("res://assets/sprites/pieces/piston_door.png")
-const PUFF_ROW := 4             # row of the sheet with the puff frames
-const PUFF_FRAMES := 5
 const FRAME_UNLOCKED := 3       # a half's frames: 0 locked .. 3 unlocked (the bolts pulling back)
 const FRAME_SLAM := 4           # the seam flashing as the halves bang together
 # The animation (seconds)
@@ -60,10 +58,6 @@ const OPEN_TIME := 0.16         # the pistons shove the halves into the walls
 const SLAM_TIME := 0.12         # the halves slam shut (faster and faster)
 const BOUNCE_TIME := 0.05       # the seam flashes and the halves bounce back a pixel (picture only)
 const LOCK_TIME := 0.09         # the bolts shoot back in
-const PUFF_TIME := 0.3          # a puff of steam (opening) or dust (slamming) at each end of the seam
-const PUFF_DRIFT := 6.0         # how far a puff drifts out (pixels)
-const STEAM_COLOR := Color(1, 1, 1, 0.85)
-const DUST_COLOR := Color(0.72, 0.69, 0.62, 0.9)
 const ENTRANCE_REACH := 96.0    # entrance: opens when the player is this close below it (pixels)
 const ENTRANCE_OPEN_COLOR := Color(0.3, 0.95, 0.4)
 const ENTRANCE_SHUT_COLOR := Color(0.95, 0.2, 0.2)
@@ -396,7 +390,6 @@ func _unseal() -> void:
 	_update_lamp()
 	for half in _halves:
 		half.set_nudge(0.0)
-	_puff_seam(STEAM_COLOR)
 
 
 func _slam() -> void:
@@ -405,7 +398,6 @@ func _slam() -> void:
 	for half in _halves:
 		half.set_frame(FRAME_SLAM)
 	Sfx.play(self, "door_close")
-	_puff_seam(DUST_COLOR)
 
 
 func _bounce(pixels: float) -> void:
@@ -423,45 +415,6 @@ func _locking(bolt: float) -> void:
 func _show_bolt() -> void:
 	for half in _halves:
 		half.set_frame(roundi(_bolt * FRAME_UNLOCKED))
-
-
-# A puff out of each end of the seam (both faces of the door). Off since 2026-12-04 (the user:
-# "remove the dust particles made when opening and closing doors"); SHOW_PUFFS brings them back.
-const SHOW_PUFFS := false
-
-func _puff_seam(tint: Color) -> void:
-	if not SHOW_PUFFS:
-		return
-	var gap := get_gap_size()
-	if vertical:
-		_puff(Vector2(0, gap.y / 2.0), Vector2.LEFT, tint)
-		_puff(Vector2(gap.x, gap.y / 2.0), Vector2.RIGHT, tint)
-	else:
-		_puff(Vector2(gap.x / 2.0, 0), Vector2.UP, tint)
-		_puff(Vector2(gap.x / 2.0, gap.y), Vector2.DOWN, tint)
-
-
-func _puff(at: Vector2, out: Vector2, tint: Color) -> void:
-	var puff := Sprite2D.new()
-	puff.texture = SHEET
-	puff.region_enabled = true
-	puff.flip_h = randf() < 0.5
-	puff.modulate = tint
-	puff.z_index = 2   # in front of the room's tiles (the door itself is behind them)
-	puff.position = at
-	add_child(puff)
-	_puff_frame(0.0, puff)
-	var drift := out * PUFF_DRIFT + out.orthogonal() * randf_range(-2.0, 2.0)
-	var tween := puff.create_tween().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
-	tween.tween_method(_puff_frame.bind(puff), 0.0, 1.0, PUFF_TIME)
-	tween.parallel().tween_property(puff, "position", at + drift, PUFF_TIME) \
-		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_callback(puff.queue_free)
-
-
-func _puff_frame(t: float, puff: Sprite2D) -> void:
-	var frame := mini(int(t * PUFF_FRAMES), PUFF_FRAMES - 1)
-	puff.region_rect = Rect2(frame * DoorHalf.CELL, PUFF_ROW * DoorHalf.CELL, DoorHalf.CELL, DoorHalf.CELL)
 
 
 # Door lamp: it sits on the seam, so it only shows while the halves meet. The button color:

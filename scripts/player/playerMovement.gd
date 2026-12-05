@@ -6,13 +6,9 @@ extends CharacterBody2D
 # Other scripts can connect to these, e.g. $Player.jumped.connect($JumpSound.play)
 signal jumped
 signal landed(impact: float)          # impact: 0.0 = soft landing, 1.0 = big fall
-signal sprint_started                 # reached afterimage speed
-signal sprint_ended
 signal ground_pound_started
 signal ground_pound_landed            # landed fires too
 signal super_jumped(strength: float)  # jumped right after a ground pound (0.0 = minor, 1.0 = major boost)
-signal wall_slide_started
-signal wall_slide_ended
 signal wall_jumped
 signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" tile here
 
@@ -77,7 +73,6 @@ var super_jump_steer_timer := 0.0   # > 0: the super jump's sideways boost is st
 var super_jump_speed_mult := 1.0    # ...and this is how big it'll be
 var is_wall_sliding := false
 var wall_normal_x := 0.0         # +1 = wall on our left (jump pushes right), -1 = wall on our right
-var is_sprinting := false
 
 var coyote_timer := 0.0
 var jump_buffer_timer := 0.0
@@ -135,7 +130,6 @@ func _physics_process(delta: float) -> void:
 	floor_snap_length = snap
 	if not _pound_through_platform() and not _smash_breakable_floor():
 		_check_landing(fall_speed)
-	_update_sprint()
 	afterimages.update(delta)
 
 
@@ -260,10 +254,6 @@ func _update_wall_slide(delta: float) -> void:
 
 	if sliding_now != is_wall_sliding:
 		is_wall_sliding = sliding_now
-		if is_wall_sliding:
-			wall_slide_started.emit()
-		else:
-			wall_slide_ended.emit()
 
 
 func _wall_jump() -> void:
@@ -278,7 +268,6 @@ func _wall_jump() -> void:
 	wall_coyote_timer = 0.0
 	if is_wall_sliding:
 		is_wall_sliding = false
-		wall_slide_ended.emit()
 	wall_jumped.emit()
 
 
@@ -500,14 +489,3 @@ func _on_landed(fall_speed: float) -> void:
 # Dropping through platforms and smashing blocks doesn't restart it.
 func _pound_height() -> float:
 	return maxf(global_position.y - pound_start_y, 0.0)
-
-
-func _update_sprint() -> void:
-	var sprinting_now := sprint_amount() > 0.0
-	if sprinting_now == is_sprinting:
-		return
-	is_sprinting = sprinting_now
-	if is_sprinting:
-		sprint_started.emit()
-	else:
-		sprint_ended.emit()

@@ -44,7 +44,6 @@ static var run_retries := 0
 static var run_skipped := false   # "skip to" (testing) was used this run: it sets no best time
 
 var calm_rooms := 2      # rooms before the warning (grows to the number of tutorials)
-var silent_rooms := 2    # rooms with no music (grows to the number of tutorials)
 
 var player: CharacterBody2D
 var room: Node2D         # the room the player is in
@@ -82,7 +81,6 @@ func _ready() -> void:
 	var tower := get_tree().root.find_child("Tower", true, false)
 	if tower and "tutorial_rooms" in tower:
 		calm_rooms = maxi(calm_rooms, tower.tutorial_rooms.size())
-		silent_rooms = maxi(silent_rooms, tower.tutorial_rooms.size())
 
 	var hud := HUD_SCENE.instantiate()
 	add_child(hud)
@@ -168,13 +166,6 @@ func _check_for_new_room() -> void:
 	rooms_seen += 1
 	if (woken or _has_trophy(here)) and here.has_node("EntranceHatch"):
 		checkpoint = String(here.name)   # (a new floor since the alarm, or the steal room the chase starts in)
-	var title := String(here.get_meta("floor_title", ""))
-	if title == "" and String(here.name) == "TrophyRoom":
-		title = "the trophy room"
-	elif title == "" and String(here.name) == "Roof":
-		title = "the roof"
-	if title != "":
-		pass   # (no floor title cards any more: the user, 2026-12-04; _show_floor_card is kept)
 	if here.has_signal("reset") and not here.reset.is_connected(_on_room_reset):
 		here.reset.connect(_on_room_reset.bind(here))
 	if running:
@@ -374,35 +365,6 @@ func _add_test_room(tower: Node, path: String) -> Node2D:
 	tower.add_child(room)
 	print("StoryDirector: %s isn't in the Tower, added it at %s for testing" % [path.get_file(), room.position])
 	return room
-
-
-# A new floor: its name fades in under the countdown for a moment ("floor 3  lobby"), so the
-# climb reads as a climb (2026-12-04).
-var _floor_card: Label
-var _floor_card_tween: Tween
-func _show_floor_card(text: String) -> void:
-	if _floor_card == null:
-		var layer := CanvasLayer.new()
-		layer.layer = 19   # under the HUD's countdown (20)
-		add_child(layer)
-		_floor_card = Label.new()
-		_floor_card.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_floor_card.set_anchors_preset(Control.PRESET_TOP_WIDE)
-		_floor_card.offset_top = 36.0   # (just under the countdown)
-		_floor_card.add_theme_color_override("font_color", Color(0.95, 0.93, 0.86))
-		_floor_card.add_theme_color_override("font_shadow_color", Color(0.06, 0.07, 0.1, 0.9))
-		_floor_card.add_theme_constant_override("shadow_offset_x", 2)
-		_floor_card.add_theme_constant_override("shadow_offset_y", 2)
-		_floor_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		layer.add_child(_floor_card)
-	_floor_card.text = text
-	_floor_card.modulate.a = 0.0
-	if _floor_card_tween:
-		_floor_card_tween.kill()   # (a floor passed quickly: the next card takes over)
-	_floor_card_tween = _floor_card.create_tween()
-	_floor_card_tween.tween_property(_floor_card, "modulate:a", 1.0, 0.3)
-	_floor_card_tween.tween_interval(1.6)
-	_floor_card_tween.tween_property(_floor_card, "modulate:a", 0.0, 0.5)
 
 
 # --- The countdown ----------------------------------------------------------------

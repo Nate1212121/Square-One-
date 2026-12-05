@@ -217,19 +217,3 @@ func _bounce_slime() -> void:
 	tween.tween_property(slime, "position:y", y, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(slime, "scale", Vector2(1.25, 0.75), 0.06)
 	tween.tween_property(slime, "scale", Vector2(1, 1), 0.14)
-
-
-# Guard number i peeks up from the bottom edge, bobbing out of step with the others.
-func _add_peeking_guard(i: int) -> void:
-	var guard := CutsceneTools.guard_puppet()
-	if i < 3:
-		guard.scale = Vector2(2, 2)
-	else:
-		guard.scale = Vector2(-2, 2)   # the last two are flipped
-	guard.position = Vector2(40 + i * 80 + (i % 2) * 12, 232)
-	guard.z_index = -1
-	add_child(guard)
-	var bob := guard.create_tween().set_loops()
-	bob.tween_interval(i * 0.27)
-	bob.tween_property(guard, "position:y", 222.0, 0.5).set_trans(Tween.TRANS_SINE)
-	bob.tween_property(guard, "position:y", 232.0, 0.5).set_trans(Tween.TRANS_SINE)

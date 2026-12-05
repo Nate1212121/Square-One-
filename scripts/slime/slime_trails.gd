@@ -16,7 +16,6 @@ extends Node2D
 #   Slime.splash(self, at, normal, strength, width) a landing or a hit
 #   Slime.burst(self, at, count, speed)             droplets flung every way (a death)
 #   Slime.erase(self, area)                         a tile broke: its slime goes with it
-#   Slime.clear()                                   wipe everything
 
 const Canvas := preload("res://scripts/slime/slime_canvas.gd")
 
@@ -97,12 +96,6 @@ static func erase(from: Node, area: Rect2) -> void:
 	var slime := instance(from)
 	if slime:
 		slime._erase(area)
-
-
-# Wipes all the slime and every droplet still flying.
-static func clear() -> void:
-	if is_instance_valid(_instance):
-		_instance._clear()
 
 
 # The scene's SlimeTrails node, made if there isn't one yet (null in the editor).
@@ -300,14 +293,6 @@ func _erase(area: Rect2) -> void:
 	for region in _regions:
 		if is_instance_valid(region.canvas) and region.rect.intersects(area):
 			region.canvas.erase(pixels)
-
-
-func _clear() -> void:
-	_drops.clear()
-	queue_redraw()
-	for region in _regions:
-		if is_instance_valid(region.canvas):
-			region.canvas.clear()
 
 
 # --- Which pixels are tiles -------------------------------------------------

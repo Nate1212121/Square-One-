@@ -6,7 +6,6 @@ extends RefCounted
 const GUARD_SCENE := preload("res://scenes/guard.tscn")
 const DAD_BODY := preload("res://assets/sprites/characters/dad.png")   # 4 frames: right, blink, left, blink
 const KID_BODY := preload("res://assets/sprites/characters/kid.png")
-const DAD_GREEN := Color(0.45, 0.86, 0.33)   # the player's colour (player.tscn tints the grey sprites)
 const SLAB := preload("res://assets/sprites/pieces/hatch.png")   # a broken hatch's bits fly off it
 
 

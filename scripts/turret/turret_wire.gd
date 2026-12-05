@@ -12,7 +12,6 @@ const Conduit := preload("res://scripts/puzzle/conduit.gd")
 const LIVE_COLOR := Color(0.72, 0.24, 0.22)   # the printer has power (the lever's red light)
 const DEAD_COLOR := Color(0.3, 0.33, 0.38)    # the lever cut the power
 const FLASH_COLOR := Color(0.3, 0.95, 0.4)
-const SHADE_DARKEN := 0.35                    # the cable's second pixel row is this much darker
 const RISE := 10.0                    # how far above the higher end the wire runs
 const TURRET_END := Vector2(0, -5)    # where the wire leaves the turret
 const LEVER_END := Vector2(0, -2)     # where it enters the lever's base

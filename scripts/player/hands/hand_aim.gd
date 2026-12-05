@@ -4,8 +4,6 @@ extends Node2D
 # While aiming: the whole game goes slow-mo (Dad included: he keeps running, jumping and
 # falling, just slower), Dad winds up, and dots show exactly where the kid will fly.
 
-signal aim_started
-
 @export var reverse_aim := true        # slingshot: pull back to throw the opposite way
 @export var max_aim_time := 6.0       # real seconds before the kid throws itself
 @export var slow_motion := 0.15        # game speed while aiming
@@ -72,7 +70,6 @@ func start_aiming() -> void:
 	press_screen = get_viewport().get_mouse_position()
 	press_point = screen_to_world * press_screen
 	charge_player.play()
-	aim_started.emit()
 
 
 func stop_aiming() -> void:

@@ -210,20 +210,7 @@ func cut_to(cutscene_name: StringName) -> void:
 			if is_inside_tree():
 				timeline.play()   # carries on from where it stopped
 			return
-	push_warning("%s: cut_to() can't find a cutscene called %s (is its room in the tower?)" % [name, cutscene_name])
-
-
-## Stops the timeline, calls `method` on the node at `path` (from this node) and waits
-## for it to finish, then carries on.
-func wait_for(path: NodePath, method: StringName = &"play") -> void:
-	var node := get_node_or_null(path)
-	if node == null or not node.has_method(method):
-		push_warning("%s: wait_for() can't find %s.%s()" % [name, path, method])
-		return
-	timeline.pause()
-	await Callable(node, method).call()
-	if is_inside_tree():
-		timeline.play()
+	push_warning("%s: cut_to() can't find a cutscene called %s" % [name, cutscene_name])
 
 
 ## Takes these nodes (paths from this node) out of the game until it restarts: they hide

@@ -3,8 +3,6 @@ extends Area2D
 # Floor button for puzzle rooms: held down while the player or a thrown baby rests on it.
 # The scene's origin is the floor surface. Piston doors check is_on().
 
-signal active_changed(active: bool)
-
 @export var color := Color(0.94, 0.77, 0.25)   # matches the lamp on the door(s) it opens
 ## Doors with the same Channel (or Close Channel) listen to this button from
 ## any room in the tower. Leave empty to only link doors by their trigger paths.
@@ -76,4 +74,3 @@ func _update() -> void:
 	else:
 		plate.position.y = 0.0
 		Sfx.play(self, "button_up")
-	active_changed.emit(active)

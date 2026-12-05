@@ -7,8 +7,6 @@ extends Node2D
 # piston doors (is_on() is true once it's taken), so the way out unlocks then.
 # The node's position is the middle of the trophy's base, on top of its stand.
 
-signal stolen
-
 const DAD_SIZE := Vector2(12, 12)
 const GRAB_SOUND := preload("res://assets/sound effects/button.wav")
 
@@ -47,7 +45,6 @@ func _physics_process(_delta: float) -> void:
 func _take() -> void:
 	taken = true
 	CutsceneTools.play_sound(self, GRAB_SOUND, 0.8)
-	stolen.emit()
 	if not get_tree().get_nodes_in_group("story_director").is_empty():
 		get_tree().call_group("story_director", "trophy_stolen", self)   # the big moment shows Dad taking it
 		return

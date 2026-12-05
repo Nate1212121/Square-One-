@@ -83,14 +83,6 @@ func close() -> void:
 	_held = false
 
 
-func is_open() -> bool:
-	return _open
-
-
-func get_progress() -> float:
-	return _progress
-
-
 func _input(event: InputEvent) -> void:
 	if not _open:
 		return

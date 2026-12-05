@@ -37,23 +37,11 @@ static func maybe_say(the_kid: Node2D, kind: String) -> void:
 		if the_kid.quip_left <= 0:
 			return
 		the_kid.quip_left = 0
-	elif randf() >= KidLines.CHANCE.get(kind, 0.0):
-		return
 	_last_said_tick = now
 	var quip := KidQuip.new()
 	quip.kid = the_kid
 	quip.text = str(lines.pick_random())
 	the_kid.get_parent().add_child(quip)
-
-
-# Always says this line (for cutscenes: no chance, no cooldown). lean: see `lean`.
-static func say(the_kid: Node2D, line: String, lean := 0.0) -> KidQuip:
-	var quip := KidQuip.new()
-	quip.kid = the_kid
-	quip.text = line
-	quip.lean = lean
-	the_kid.get_parent().add_child(quip)
-	return quip
 
 
 func _ready() -> void:

@@ -5,9 +5,6 @@ extends StaticBody2D
 # (the "Lever" setting) can switch it off. (Still called Turret in the code and scenes.)
 # A thrown fist that hits it hard enough knocks it out for a few seconds (stun_time).
 
-signal fired
-signal turned_off
-
 const WARNING_TIME := 0.4          # light blinks this long before each shot
 const TURN_SPEED := 5.0            # how fast the barrel swings toward the player
 const ON_TARGET_ANGLE := 0.25      # only fires when the barrel is this close to the player's direction
@@ -48,7 +45,6 @@ enum Look { READY, WARNING, OFF }   # the frames of printer.png: its status ligh
 
 
 func _ready() -> void:
-	add_to_group("turrets")
 	_connect_lever()
 	var room := _my_room()
 	if room:
@@ -61,7 +57,7 @@ func _connect_lever() -> void:
 	if switch:
 		switch.flipped.connect(turn_off)
 	elif not lever.is_empty():
-		push_warning("%s: its Lever setting doesn't point at a lever, so it can't be switched off." % get_path())
+		push_warning("%s: lever doesn't point at a Lever." % get_path())
 
 
 # The Room we were placed in (null if we're not inside one).
@@ -103,7 +99,6 @@ func turn_off() -> void:
 	stun_left = 0.0
 	_show_off()
 	Sfx.play(self, "printer_off")
-	turned_off.emit()
 
 
 # Knocked out by a thrown fist: goes limp like it's switched off, then wakes up.
@@ -237,7 +232,6 @@ func _fire() -> void:
 	barrel.position.x = -2
 	create_tween().tween_property(barrel, "position:x", 0.0, 0.15)
 	Sfx.play(self, "printer_fire")
-	fired.emit()
 
 
 func _forget_gone_bullets() -> void:

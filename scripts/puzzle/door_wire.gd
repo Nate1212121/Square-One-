@@ -16,9 +16,6 @@ const Conduit := preload("res://scripts/puzzle/conduit.gd")
 
 const BUTTON_END := Vector2(0, -2)   # where the wire leaves a button / lever (just above the floor)
 const OFF_DARKEN := 0.5              # an off wire is the door's colour this much darker...
-const SHADE_DARKEN := 0.35           # ...and each wire's second pixel row is this much darker again
-const PULSE_SPACING := 10            # lit wires: a bright blip every this many pixels...
-const PULSE_SPEED := 30.0            # ...running toward the door this fast (pixels per second)
 
 var _time := 0.0
 var _triggers: Array[Node2D] = []    # the trigger at the far end of each wire handed to the router

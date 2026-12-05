@@ -28,7 +28,6 @@ const THROWS := 3                    # times the tape shows him throwing his kid
 const WALL_RED := Color(0.55, 0.27, 0.24)
 const WALL_DARK := Color(0.36, 0.17, 0.17)
 const FLOOR_COLOR := Color(0.2, 0.24, 0.31)
-const STAGE_Y := 162.0               # Dad's middle, standing on the stage
 const STREET_Y := 470.0              # (AlarmCutaway's street and lobby doors)
 const DOOR_X := 200.0
 const LAND_X := 312.0                # Dad lands on the street, right of the tower

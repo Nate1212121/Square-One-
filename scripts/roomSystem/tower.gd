@@ -73,7 +73,7 @@ func _ready() -> void:
 
 	var rooms := get_rooms()
 	if rooms.is_empty():
-		push_error("Tower: no rooms. Drag some room scenes in as children of the Tower.")
+		push_error("Tower: no rooms.")
 		return
 	for room in rooms:
 		if room.scene_file_path.contains("/tutorial/"):
@@ -223,7 +223,7 @@ func _start_at_debug_start(marker: Node2D) -> void:
 		_move_player_to_start(start)
 		_enter(start)
 		return
-	print("Tower: starting at DebugStart '%s' (untick Active on it to start normally)." % marker.name)
+	print("Tower: starting at DebugStart '%s'." % marker.name)
 	if player:
 		player.global_position = marker.global_position
 		if player is CharacterBody2D:

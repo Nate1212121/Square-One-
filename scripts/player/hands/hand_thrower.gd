@@ -3,9 +3,6 @@ extends Node2D
 # Dad's two kids (his fists). This throws them, calls them back, and makes sure they
 # never get left behind. Holding the mouse to aim is handled by the Aim child.
 
-signal hand_thrown
-signal hand_returned
-
 const HAND_SCENE := preload("res://scenes/hand.tscn")
 const WORLD_LAYER := 1 | 16   # what thrown kids bump into: World + HandBlocker
 
@@ -79,7 +76,6 @@ func throw_at(target: Vector2, from := Vector2.INF) -> bool:
 	hide_fist(fist)
 	Sfx.play(self, "throw")
 	fling(target)
-	hand_thrown.emit()
 	return true
 
 
@@ -206,7 +202,6 @@ func _on_hand_came_home(hand: Hand) -> void:
 		pop_back(hand.home)
 	hand.queue_free()
 	Sfx.play(self, "catch")
-	hand_returned.emit()
 
 
 # A kid that popped on spikes grows back into place with a little overshoot.

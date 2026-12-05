@@ -5,8 +5,6 @@ extends CharacterBody2D
 # Guards are solid to each other (the Enemy layer is in their collision mask): a
 # patrolling guard that bumps into another one turns around, like at a wall.
 
-signal defeated
-
 enum State { DESK, HOP, PATROL, ALERT, CHASE, WINDUP, PUNCH, RECOVER, DEAD }
 
 const HAND_KILL_SPEED := 60.0               # thrown hands slower than this are harmless
@@ -377,7 +375,6 @@ func _defeat(knock: Vector2) -> void:
 	_set_state(State.DEAD)
 	velocity = Vector2.ZERO
 	shape.set_deferred("disabled", true)
-	defeated.emit()
 	var side := signf(knock.x)
 	if knock.x == 0.0:
 		side = -facing

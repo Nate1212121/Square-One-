@@ -52,7 +52,7 @@ func _play_in_game() -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
 	hide()
 	get_tree().root.set_meta(TEST_META, scene_file_path)
-	print("Room: testing %s in the game (F6 on a room scene)." % scene_file_path.get_file())
+	print("Room: testing %s in the game." % scene_file_path.get_file())
 	get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 
 
@@ -114,7 +114,7 @@ func fill_background_with_wall() -> void:
 		return
 	var source := background.source_id()
 	if source == -1:
-		push_warning("%s: the Background layer's tile set has no \"Background\" atlas (use an office_*_tileset)." % name)
+		push_warning("%s: the Background layer's tile set has no \"Background\" atlas." % name)
 		return
 	var tile := Vector2(background.tile_set.tile_size)
 	var first := background.local_to_map(background.to_local(global_position))
@@ -127,7 +127,7 @@ func fill_background_with_wall() -> void:
 			if background.get_cell_source_id(cell) == -1 and not under_props.has(cell):
 				painted[cell] = background.wall_tile_for(cell)
 	if not under_props.is_empty():
-		push_warning("%s: left the cells under the props on the Background layer empty. Move those props to the Props layer to put wall behind them." % name)
+		push_warning("%s: left the cells under the props on the Background layer empty." % name)
 	if painted.is_empty():
 		print("%s: the Background layer is already full." % name)
 		return

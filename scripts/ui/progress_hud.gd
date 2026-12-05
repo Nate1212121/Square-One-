@@ -92,15 +92,6 @@ func _ready() -> void:
 	_last_usec = Time.get_ticks_usec()
 
 
-# The plate's state, for tests: "idle", "wait", "grow", "hold" or "fade".
-func popup_state() -> String:
-	return String(Pop.keys()[_pop]).to_lower()
-
-
-func phase_name() -> String:
-	return _label(phase)
-
-
 func _label(which: Phase) -> String:
 	return "to the trophy" if which == Phase.TROPHY else "escape"
 

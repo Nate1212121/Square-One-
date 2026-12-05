@@ -45,15 +45,6 @@ func erase(area: Rect2i) -> void:
 				_mark(key)
 
 
-# Wipes everything.
-func clear() -> void:
-	for sprite: Sprite2D in _sprites.values():
-		sprite.queue_free()
-	_images.clear()
-	_sprites.clear()
-	_dirty.clear()
-
-
 func _chunk_of(px: Vector2i) -> Vector2i:
 	return Vector2i(floori(px.x / float(CHUNK)), floori(px.y / float(CHUNK)))
 

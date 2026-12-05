@@ -76,6 +76,6 @@ static func _load(path: String) -> AudioStream:
 		if ResourceLoader.exists(path):
 			stream = load(path) as AudioStream
 		if stream == null:
-			push_warning("Sfx: can't load %s (check sound_bank.gd)" % path)
+			push_warning("Sfx: can't load %s" % path)
 		_streams[path] = stream
 	return _streams[path]

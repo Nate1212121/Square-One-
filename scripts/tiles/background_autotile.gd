@@ -54,17 +54,7 @@ const GLASS: Array[Vector2i] = [Vector2i(2, 3), Vector2i(5, 1), Vector2i(7, 1), 
 const BLINDS_LEFT := 9
 const BLINDS_TOP := 0     # head rail, with the frame above it
 const BLINDS_SLATS := 1
-const BLINDS_BAR := 2     # bottom bar and pull cord
 const BLINDS_SHUT := 3
-# Not auto-tiled (listed so you can find them)
-const SHADOW := Vector2i(1, 1)
-const RAIL := Vector2i(2, 1)
-const BASEBOARD := Vector2i(3, 1)
-const VENT := Vector2i(0, 2)
-const OUTLET := Vector2i(1, 2)
-const SWITCH := Vector2i(2, 2)
-const SCONCE := Vector2i(3, 2)
-const PILLAR := Vector2i(0, 3)     # 2 wide: capital, shaft (repeat), base
 
 # In the game this layer sits on the back wall's z (our rooms' BackWall is at -10 too), under
 # the wires (z -3, scripts/puzzle/conduit.gd), the props and the doors. The friend's rooms save
