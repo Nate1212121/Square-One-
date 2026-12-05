@@ -3,43 +3,48 @@ class_name CityBackdrop
 extends Node2D
 
 const SKY := preload("res://assets/sprites/city/sky.png")
-const FAR := preload("res://assets/sprites/city/city_far.png")
-const MID := preload("res://assets/sprites/city/city_mid.png")
-const NEAR := preload("res://assets/sprites/city/city_near.png")
-const ART_TOP := -40.0
+const BUILDINGS := preload("res://assets/sprites/city/buildings.png")
 
 @export var ground_floor_y := 0.0:
 	set(value):
 		ground_floor_y = value
 		queue_redraw()
-@export_range(0.0, 40.0, 0.5, "suffix:px") var far_drop := 2.0:
+@export var home_x := 200.0:
 	set(value):
-		far_drop = value
+		home_x = value
 		queue_redraw()
-@export_range(0.0, 40.0, 0.5, "suffix:px") var mid_drop := 5.0:
+@export_range(0.0, 20.0, 0.5, "suffix:px") var drop := 5.0:
 	set(value):
-		mid_drop = value
-		queue_redraw()
-@export_range(0.0, 40.0, 0.5, "suffix:px") var near_drop := 10.0:
-	set(value):
-		near_drop = value
+		drop = value
 		queue_redraw()
 @export var show_in_editor := true:
 	set(value):
 		show_in_editor = value
 		queue_redraw()
 
-var _fills := {}
 var _screens: Array[Rect2] = []
+var _screen: Node2D
 
 
 func _init() -> void:
 	z_index = -100
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _ready() -> void:
+	if Engine.is_editor_hint():
+		return
+	var layer := CanvasLayer.new()
+	layer.layer = -100
+	add_child(layer)
+	_screen = Node2D.new()
+	_screen.draw.connect(_paint_screen)
+	layer.add_child(_screen)
 
 
 func _process(_delta: float) -> void:
 	if not Engine.is_editor_hint():
-		queue_redraw()
+		_screen.queue_redraw()
 		return
 	var screens := _room_screens()
 	if screens != _screens:
@@ -48,12 +53,14 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if Engine.is_editor_hint():
-		if show_in_editor:
-			for screen in _screens:
-				_draw_view(screen)
-		return
-	_draw_view(_on_screen())
+	if Engine.is_editor_hint() and show_in_editor:
+		for screen in _screens:
+			_paint(self, screen.position, screen.size, screen.get_center())
+
+
+func _paint_screen() -> void:
+	if is_visible_in_tree():
+		_paint(_screen, Vector2.ZERO, get_viewport_rect().size, _on_screen().get_center())
 
 
 func _on_screen() -> Rect2:
@@ -63,43 +70,22 @@ func _on_screen() -> Rect2:
 	return Rect2(top_left, bottom_right - top_left)
 
 
-func _draw_view(view: Rect2) -> void:
-	if view.size.x <= SKY.get_width() and view.size.y <= SKY.get_height():
-		_draw_clipped(SKY, Rect2(view.position, SKY.get_size()), view)
-	else:
-		draw_texture_rect(SKY, view, false)
-	var climb := ground_floor_y + Room.SCREEN.y / 2.0 - view.get_center().y
-	_draw_layer(FAR, far_drop, view, climb)
-	_draw_layer(MID, mid_drop, view, climb)
-	_draw_layer(NEAR, near_drop, view, climb)
-
-
-func _draw_layer(texture: Texture2D, drop: float, view: Rect2, climb: float) -> void:
+func _paint(canvas: CanvasItem, corner: Vector2, size: Vector2, center: Vector2) -> void:
+	_blit(canvas, SKY, corner, Vector2.ZERO, size)
 	var parallax := drop / Room.SCREEN.y
-	var size := texture.get_size()
-	var left := -fposmod(roundf(view.get_center().x * parallax), size.x)
-	var top := roundf(ART_TOP + climb * parallax)
-	var x := left
-	while x < view.size.x:
-		_draw_clipped(texture, Rect2(view.position + Vector2(x, top), size), view)
-		x += size.x
-	var bottom := top + size.y
-	if bottom < view.size.y:
-		draw_rect(Rect2(view.position.x, view.position.y + bottom, view.size.x, view.size.y - bottom), _fill(texture))
+	var climb := maxf(ground_floor_y + Room.SCREEN.y / 2.0 - center.y, 0.0)
+	var width := float(BUILDINGS.get_width())
+	var at := Vector2(-fposmod(roundf((center.x - home_x) * parallax), width), roundf(climb * parallax))
+	while at.x < size.x:
+		_blit(canvas, BUILDINGS, corner, at, size)
+		at.x += width
 
 
-func _draw_clipped(texture: Texture2D, rect: Rect2, view: Rect2) -> void:
-	var shown := rect.intersection(view)
-	if not shown.has_area():
-		return
-	draw_texture_rect_region(texture, shown, Rect2(shown.position - rect.position, shown.size))
-
-
-func _fill(texture: Texture2D) -> Color:
-	if not _fills.has(texture):
-		var image := texture.get_image()
-		_fills[texture] = image.get_pixel(0, image.get_height() - 1) if image else Color.BLACK
-	return _fills[texture]
+func _blit(canvas: CanvasItem, texture: Texture2D, corner: Vector2, at: Vector2, size: Vector2) -> void:
+	var shown := Rect2(at, texture.get_size()).intersection(Rect2(Vector2.ZERO, size))
+	if shown.has_area():
+		canvas.draw_texture_rect_region(texture, Rect2(corner + shown.position, shown.size),
+				Rect2(shown.position - at, shown.size))
 
 
 func _room_screens() -> Array[Rect2]:

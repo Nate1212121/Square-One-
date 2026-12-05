@@ -4,7 +4,6 @@ extends Node2D
 const CUSHION := preload("res://assets/sprites/story/air_cushion.png")
 const TROPHY := preload("res://assets/sprites/office/trophy.png")
 const GLINT := preload("res://assets/sprites/story/glint.png")
-const CITY_COLOR := Color(0.145, 0.227, 0.369)
 const TILES := preload("res://assets/tile sets/office_tileset.tres")
 const WALL_SOURCE := 9
 const CAPTION_SCREEN := preload("res://scenes/story/caption_screen.tscn")
@@ -94,7 +93,6 @@ func _arrive() -> void:
 	get_tree().call_group("story_director", "end_climb")
 	_clear_tower_below()
 	ground_row = int((GROUND_Y + EXTRA_DROP - global_position.y) / 16.0) - 1
-	_add_city_below()
 	_add_tower_walls()
 	_add_cushion()
 
@@ -103,15 +101,6 @@ func _clear_tower_below() -> void:
 	for other in get_tree().get_nodes_in_group("rooms"):
 		if other != room:
 			other.queue_free()
-
-
-func _add_city_below() -> void:
-	var city := ColorRect.new()
-	city.color = CITY_COLOR
-	city.position = Vector2(-400, 223)
-	city.size = Vector2(1200, ground_row * 16.0 + 200.0)
-	city.z_index = -20
-	add_child(city)
 
 
 func _add_tower_walls() -> void:
