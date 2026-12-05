@@ -10,6 +10,7 @@ const PAD := Vector2(6, 4)
 const DIM := 0.0
 const Z := 0
 const FADE_SPEED := 4.0
+const ROOM_MARGIN := Vector2(4, 18)
 
 @export_multiline var text := "[A] [D] walk":
 	set(value):
@@ -125,3 +126,24 @@ func _fit() -> void:
 	var panel_size := (Vector2(width, height) + PAD * 2.0).round()
 	_panel.size = panel_size
 	_panel.position = Vector2(-roundf(panel_size.x / 2.0), -panel_size.y)
+	_keep_in_room()
+
+
+func _keep_in_room() -> void:
+	if not is_inside_tree():
+		return
+	var node := get_parent()
+	while node != null and not node is Room:
+		node = node.get_parent()
+	if node == null:
+		return
+	var area: Rect2 = (node as Room).get_world_rect().grow_individual(-ROOM_MARGIN.x, -ROOM_MARGIN.y, -ROOM_MARGIN.x, -ROOM_MARGIN.x)
+	var rect := Rect2(global_position + _panel.position, _panel.size)
+	var shift := Vector2.ZERO
+	if rect.position.x < area.position.x:
+		shift.x = area.position.x - rect.position.x
+	elif rect.end.x > area.end.x:
+		shift.x = area.end.x - rect.end.x
+	if rect.position.y < area.position.y:
+		shift.y = area.position.y - rect.position.y
+	_panel.position += shift.round()
