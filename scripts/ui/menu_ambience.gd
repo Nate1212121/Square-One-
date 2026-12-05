@@ -1,18 +1,18 @@
 class_name MenuAmbience
 extends Node
-# The title screen's sound: rain on the city at night, looping forever, with a quiet tune
-# ("One Sly Move") under it: the tune plays through, then a while of only rain, then again.
+# The title screen's sound: rain on the city at night under the menu music, "Great Boss"
+# (Spring Spring, CC0; the user's pick, 2026-12-04), looping without a break.
 # It lives on the tree root, not in the title screen, so when the title screen goes (Play) it
 # can carry on into the next scene and fade away there: the title screen calls leave().
 # The files and their credits are in res://assets/music/ (CREDITS.md).
 
 const RAIN := preload("res://assets/music/menu_rain.mp3")
-const TUNE := preload("res://assets/music/one_sly_move.mp3")
+const TUNE := preload("res://assets/music/great_boss.ogg")
 const RAIN_DB := 0.0             # (the rain file is already evened out: about -24 LUFS, a bit under the chase music)
-const TUNE_DB := -20.0           # the tune sits under the rain (the file itself is very loud)
+const TUNE_DB := -10.0           # the music over the rain (the file is mastered loud: about -9 LUFS)
 const FADE_IN_TIME := 2.5        # everything fades in when the title screen opens
 const RAIN_OVERLAP := 3.0        # seconds the rain's end and its next start overlap, so the loop has no gap
-const TUNE_FIRST_WAIT := 4.0     # only rain for this long before the tune first comes in
+const TUNE_FIRST_WAIT := 0.3     # the music starts almost at once (with the fade-in)
 const TUNE_REST := 25.0          # only rain for this long between plays of the tune
 const LEAVE_FADE_TIME := 1.5     # fade-out after Play is pressed (it plays on over the next scene)
 const SILENT_DB := -60.0
@@ -28,6 +28,8 @@ var _fade: Tween
 func _ready() -> void:
 	for i in 2:
 		_rain.append(_make_player(RAIN))
+	if "loop" in TUNE:
+		TUNE.set("loop", true)   # (the menu music loops without a break: it never sends finished)
 	_tune = _make_player(TUNE)
 	_tune.finished.connect(_on_tune_finished)
 	if _leaving:

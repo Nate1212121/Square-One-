@@ -471,6 +471,7 @@ func _on_player_caught() -> void:
 func _update_music(delta: float) -> void:
 	if not _music.is_started() and _music_may_start():
 		_music.start()
+	_music.in_penthouse = is_instance_valid(_here) and _here.scene_file_path.contains("/penthouse/")
 	_music.update(delta, running, time_left)
 
 

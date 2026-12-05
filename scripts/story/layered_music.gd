@@ -1,19 +1,23 @@
 class_name LayeredMusic
 extends Node
-# The game's music (2026-12-04): two looping tracks on the "Music" bus.
-#   CALM  "The Italian Heist" (Eric Matyas): the tutorial floors, sneaking in, before the alarm
-#   CHASE "Great Boss" (Spring Spring, CC0): from the trophy steal on, while the countdown
-#         runs. In the last PITCH_FROM seconds it goes sharp, more and more. (2026-12-04, the
-#         user: the old chase track, "The Pixeltown Grand Prix", was "still not intense
-#         enough": this one is faster, 186 BPM, with a driving sixteenth-note bass.)
-# They crossfade into each other when the alarm starts the countdown (from OpenGameArt:
-# credits in assets/music/CREDITS.md). It replaces the old layered chase theme.
+# The game's music (2026-12-04, the user's picks): looping tracks on the "Music" bus.
+#   CALM       "Running Out of Time" (Eric Matyas, CC-BY 3.0): the tutorial, the award hall and
+#              the Council's lobby, before the steal
+#   PENTHOUSE  "Slay The Evil" (HydroGene, CC0): the gold penthouse rooms, the trophy room too,
+#              until the trophy is taken (StoryDirector sets in_penthouse from the room Dad is in)
+#   CHASE      "Drum and bass" (bertsz, CC0): from the trophy steal on, while the countdown runs.
+#              In the last PITCH_FROM seconds it goes sharp, more and more.
+# They crossfade into each other when the room or the alarm changes which one plays (all from
+# OpenGameArt: credits in assets/music/CREDITS.md). The title screen's tune is in menu_ambience.gd.
 # (StoryDirector drives it: start(), update() every physics frame, stop_for_good() at time up.)
 
-const CALM := preload("res://assets/music/the_italian_heist.ogg")
-const CHASE := preload("res://assets/music/great_boss.ogg")
-const CALM_DB := -9.0
-const CHASE_DB := -12.0         # (it is mastered 7 dB louder than the old chase track: a little louder than that was)
+const CALM := preload("res://assets/music/running_out_of_time.ogg")
+const PENTHOUSE := preload("res://assets/music/slay_the_evil.ogg")
+const CHASE := preload("res://assets/music/drum_and_bass.ogg")
+# Levels (the files' own loudness measured: -11.4, -11.8 and -9.7 LUFS): calm quietest, the chase loudest
+const CALM_DB := -14.5
+const PENTHOUSE_DB := -12.5
+const CHASE_DB := -11.0
 const FADE_TIME := 1.2           # crossfade from one track to the other (seconds)
 
 # Going sharp: from PITCH_FROM seconds left the pitch rises, SHARP_SEMITONES higher at 0.
@@ -26,6 +30,7 @@ var _old: AudioStreamPlayer      # the one fading out
 var _track: AudioStream          # what _now plays
 var _fade := 1.0                 # 0 -> 1 while _now fades in
 var _pitch_fx: AudioEffectPitchShift
+var in_penthouse := false       # Dad is in one of the gold penthouse rooms (StoryDirector sets it)
 var _over := false               # stop_for_good() was called: the music stays off
 
 
@@ -59,7 +64,7 @@ func start() -> void:
 func update(delta: float, counting_down: bool, seconds_left: float) -> void:
 	if _now == null:
 		return
-	var want: AudioStream = CHASE if counting_down else CALM
+	var want: AudioStream = CHASE if counting_down else (PENTHOUSE if in_penthouse else CALM)
 	if want != _track:
 		_play(want, false)
 	_fade = minf(_fade + delta / maxf(FADE_TIME, 0.001), 1.0)
@@ -101,7 +106,11 @@ func _play(track: AudioStream, at_once: bool) -> void:
 
 
 func _db_of(track: AudioStream) -> float:
-	return CHASE_DB if track == CHASE else CALM_DB
+	if track == CHASE:
+		return CHASE_DB
+	if track == PENTHOUSE:
+		return PENTHOUSE_DB
+	return CALM_DB
 
 
 # Normal pitch at PITCH_FROM seconds left, SHARP_SEMITONES higher at 0.
