@@ -375,6 +375,7 @@ func _build() -> void:
 	_skip_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	skip_row.add_child(_skip_list)
 	skip_row.add_child(_button("go", _on_skip))
+	skip_row.visible = false   # (the user, 2026-12-04: no floor select in the jam build)
 
 	_main_panel = panel
 	_build_controls(center)
