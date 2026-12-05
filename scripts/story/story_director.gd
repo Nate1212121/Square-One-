@@ -326,6 +326,11 @@ func skip_to(target: Node2D) -> void:
 		timer_label.pop_in()
 	player.global_position = spot
 	player.velocity = Vector2.ZERO
+	if running:
+		# (every room counts as new again, so each one he climbs into from here gets a fresh
+		# countdown, even on a floor he'd already climbed: 2026-12-04)
+		_visited.clear()
+		room = null
 	var cam := get_viewport().get_camera_2d()
 	if cam and "has_room" in cam:
 		cam.has_room = false   # (the room camera snaps to the new room, like after a death)
