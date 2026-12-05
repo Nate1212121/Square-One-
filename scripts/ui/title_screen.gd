@@ -49,9 +49,7 @@ func _ready() -> void:
 	ambience = MenuAmbience.new()
 	get_tree().root.add_child.call_deferred(ambience)   # on the root, so it can fade out after we're gone
 
-	_bounce_slime()
-	for i in 5:
-		_add_peeking_guard(i)
+	_bounce_slime()   # (no guards peeking up from the bottom any more: the user, 2026-12-04)
 
 
 func _on_play_pressed() -> void:
