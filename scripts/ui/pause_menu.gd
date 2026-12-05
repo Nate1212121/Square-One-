@@ -10,7 +10,7 @@ const LABEL_WIDTH := 64.0
 const SLIDER_WIDTH := 84.0
 const SAMPLE_SOUND := "button_down"
 
-enum Leave { NONE, RESUME, TITLE, RESTART }
+enum Leave { NONE, RESUME, TITLE, RESTART, SKIP }
 
 var _screen: Control
 var _resume_button: Button
@@ -21,6 +21,9 @@ var _fullscreen_box: CheckBox
 var _checkpoints_box: CheckBox
 var _leave := Leave.NONE
 var _leave_at := 0
+var _skip_list: OptionButton
+var _skip_rooms: Array = []
+var _skip_to: Node2D
 var _main_panel: Control
 var _controls_panel: Control
 var _had_focus := false
@@ -64,6 +67,7 @@ func open() -> void:
 	_sounds_slider.set_value_no_signal(GameSettings.sounds)
 	_fullscreen_box.set_pressed_no_signal(GameSettings.is_fullscreen())
 	_checkpoints_box.set_pressed_no_signal(GameSettings.checkpoints)
+	_fill_skip_list()
 	_screen.show()
 	_resume_button.grab_focus()
 
@@ -159,6 +163,11 @@ func _physics_process(_delta: float) -> void:
 		var player := _player() as CharacterBody2D
 		if player:
 			DeathEffect.kill(player)
+	elif how == Leave.SKIP and is_instance_valid(_skip_to):
+		var director := get_tree().get_first_node_in_group("story_director")
+		if director and director.has_method("skip_to"):
+			StoryDirector.run_skipped = true
+			director.skip_to(_skip_to)
 
 
 func _exit_tree() -> void:
@@ -207,6 +216,42 @@ func _play_sample(_changed := true) -> void:
 func _on_fullscreen_toggled(on: bool) -> void:
 	GameSettings.fullscreen = on
 	GameSettings.apply_fullscreen()
+
+
+func _fill_skip_list() -> void:
+	_skip_list.clear()
+	_skip_rooms.clear()
+	var tower := get_tree().root.find_child("Tower", true, false)
+	if tower == null or not tower.has_method("get_rooms"):
+		return
+	var current = tower.get("current")
+	var group := ""
+	for room in tower.get_rooms():
+		var title := String(room.get_meta("floor_title", ""))
+		if title == "" and String(room.name) == "TrophyRoom":
+			title = "the trophy room"
+		elif title == "" and String(room.name) == "Roof":
+			title = "the roof"
+		var label := title
+		if title != "":
+			group = title
+		else:
+			var scene_name := String(room.name)
+			if room.scene_file_path != "":
+				scene_name = room.scene_file_path.get_file().get_basename()
+			label = ("  " + group + ": " + scene_name) if group != "" else scene_name
+		_skip_rooms.append(room)
+		_skip_list.add_item(label)
+		if room == current:
+			_skip_list.select(_skip_list.item_count - 1)
+
+
+func _on_skip() -> void:
+	var i := _skip_list.selected
+	if i < 0 or i >= _skip_rooms.size():
+		return
+	_skip_to = _skip_rooms[i]
+	_close(Leave.SKIP)
 
 
 func _on_quit_to_title() -> void:
@@ -281,6 +326,17 @@ func _build() -> void:
 	_checkpoints_box.tooltip_text = "caught: retry this floor,\nnot the whole game"
 	_checkpoints_box.toggled.connect(func(on: bool) -> void: GameSettings.checkpoints = on)
 	right.add_child(_checkpoints_box)
+
+	var skip_row := HBoxContainer.new()
+	skip_row.add_theme_constant_override("separation", 4)
+	rows.add_child(skip_row)
+	var skip_label := Label.new()
+	skip_label.text = "floor"
+	skip_row.add_child(skip_label)
+	_skip_list = OptionButton.new()
+	_skip_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	skip_row.add_child(_skip_list)
+	skip_row.add_child(_button("go", _on_skip))
 
 	_main_panel = panel
 	_build_controls(center)
