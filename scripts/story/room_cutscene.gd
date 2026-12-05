@@ -50,6 +50,9 @@ const HAND_BACK_TIME := 0.35   # the room camera eases back to its own zoom (it 
 
 var playing := false
 var _played := false
+## Played (awaited, with this cutscene passed in) after the timeline ends, before Dad gets
+## control back: the award hall's Scandal (set from code by StoryDirector).
+var then_play: Node = null
 var _player: CharacterBody2D
 var _to_remove: Array[Node] = []
 
@@ -129,6 +132,8 @@ func _play_with_dad() -> void:
 
 	timeline.play_with_capture(animation, -1.0, -1.0, 1.0, false, CAPTURE_TRANS, CAPTURE_EASE)
 	await timeline.animation_finished
+	if then_play and is_instance_valid(then_play) and then_play.has_method("play"):
+		await then_play.play(self)
 
 	_hand_camera_back(room_camera)
 	if _player:

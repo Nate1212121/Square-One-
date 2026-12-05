@@ -1,0 +1,382 @@
+class_name Scandal
+extends Node2D
+# What happens after the award ceremony (the user, 2026-12-04). The award hall's AwardCutscene
+# (scenes/rooms/award_hall/award_room.tscn) plays this before it hands Dad back
+# (RoomCutscene.then_play; StoryDirector sets it up):
+#  1. The TV that came down over the stage plays a tape: Dad throwing his kid at a wall,
+#     "OW!", over and over.
+#  2. The crowd gasps.
+#  3. Two guards come on from both sides and carry Dad off the stage.
+#  4. Outside, the tower at night (AlarmCutaway's art): Dad gets thrown out of the lobby doors,
+#     and the camera follows the trophy up the tower to the top floor.
+#  5. Back down to Dad, looking up: "I gotta get that trophy... 'cause I am the best dad!"
+# Then Dad is back at the award hall's door, with the lobby door open across the hall.
+# Holding Space skips it (HoldToSkip, bottom-right corner).
+
+const DAD := preload("res://assets/sprites/characters/dad.png")
+const KID := preload("res://assets/sprites/characters/kid.png")
+const TROPHY := preload("res://assets/sprites/story/mini_trophy.png")
+const GLINT := preload("res://assets/sprites/story/glint.png")
+const FONT := preload("res://assets/fonts/PIXY.ttf")
+const HOLD_TO_SKIP := preload("res://scripts/ui/hold_to_skip.gd")
+
+const LINE := "I gotta get that trophy... 'cause I am the BEST dad!"
+const TV_LOOK := Vector2(400, 66)    # the camera on the TV's screen...
+const TV_ZOOM := Vector2(3, 3)       # ...this close (a whole number: the pixels stay even)
+const THROWS := 3                    # times the tape shows him throwing his kid
+const WALL_RED := Color(0.55, 0.27, 0.24)
+const WALL_DARK := Color(0.36, 0.17, 0.17)
+const FLOOR_COLOR := Color(0.2, 0.24, 0.31)
+const STAGE_Y := 162.0               # Dad's middle, standing on the stage
+const STREET_Y := 470.0              # (AlarmCutaway's street and lobby doors)
+const DOOR_X := 200.0
+
+var _cut: RoomCutscene
+var _skipped := false
+var _skip_prompt: HOLD_TO_SKIP
+var _tweens: Array[Tween] = []
+
+
+# Plays it all; await it. `cut` is the award hall's RoomCutscene (its camera and Dad's puppet).
+func play(cut: RoomCutscene = null) -> void:
+	_cut = cut
+	_skipped = false
+	_skip_prompt = HOLD_TO_SKIP.new()
+	add_child(_skip_prompt)
+	_skip_prompt.skipped.connect(_skip)
+	_skip_prompt.open()
+	if not _skipped:
+		await _tape()
+	if not _skipped:
+		await _gasp()
+	if not _skipped:
+		await _carried_off()
+	if not _skipped:
+		await _outside()
+	_finish()
+	if is_instance_valid(_skip_prompt):
+		_skip_prompt.queue_free()
+
+
+func _skip() -> void:
+	_skipped = true
+	for tween in _tweens:
+		if tween and tween.is_valid():
+			tween.kill()
+	_tweens.clear()
+
+
+# --- 1. The tape on the TV ---------------------------------------------------
+
+func _tape() -> void:
+	var tv := _room_node("AwardTV")
+	var picture: Node2D = tv.get_node_or_null("Rig/Screen/Picture") if tv else null
+	if picture == null:
+		return
+	var screen := picture.get_parent() as Control
+	var size := screen.size if screen else Vector2(38, 28)
+	# The set: a brick wall on the right, a floor, Dad on the left
+	for child in picture.get_children():
+		child.queue_free()
+	var floor_rect := _rect(picture, Rect2(0, size.y - 5, size.x, 5), FLOOR_COLOR)
+	floor_rect.z_index = 0
+	_rect(picture, Rect2(size.x - 6, 0, 6, size.y - 5), WALL_RED)
+	for y in range(2, int(size.y) - 5, 4):   # mortar lines
+		_rect(picture, Rect2(size.x - 6, y, 6, 1), WALL_DARK)
+	var dad := Sprite2D.new()
+	dad.texture = DAD
+	dad.hframes = 4
+	dad.position = Vector2(8, size.y - 11)
+	picture.add_child(dad)
+	var kid := Sprite2D.new()
+	kid.texture = KID
+	picture.add_child(kid)
+	var ow := Label.new()
+	ow.text = "OW!"
+	ow.add_theme_font_override("font", FONT)
+	ow.add_theme_font_size_override("font_size", 10)
+	ow.add_theme_color_override("font_color", Color(0.95, 0.95, 0.9))
+	ow.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.1))
+	ow.add_theme_constant_override("outline_size", 2)
+	ow.position = Vector2(size.x - 24, 1)
+	ow.hide()
+	picture.add_child(ow)
+
+	# Zoom in on the TV, and the static clears to show the tape
+	_tween_camera(TV_LOOK, TV_ZOOM, 0.9)
+	var clear := _tween()
+	clear.tween_property(tv, "snow", 0.0, 0.8)
+	await _beat(1.0)
+	var hand := Vector2(15, size.y - 9)
+	var wall := Vector2(size.x - 9, size.y - 15)
+	for i in THROWS:
+		if _skipped:
+			return
+		kid.position = hand
+		dad.frame = 0
+		await _beat(0.25)
+		var fly := _tween()
+		fly.tween_property(kid, "position", wall, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		Sfx.play(self, "throw")
+		await _beat(0.22)
+		Sfx.play(self, "kid_bonk")
+		ow.show()
+		ow.scale = Vector2.ONE
+		dad.frame = 1   # (a blink: wince)
+		var back := _tween()
+		back.tween_property(kid, "position", hand + Vector2(0, -6), 0.3).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		back.tween_property(kid, "position", hand, 0.12)
+		await _beat(0.5)
+		ow.hide()
+	await _beat(0.2)
+
+
+# --- 2. The crowd gasps ------------------------------------------------------
+
+func _gasp() -> void:
+	_tween_camera(Vector2(400, 112), Vector2.ONE, 0.5)
+	await _beat(0.35)
+	Sfx.play(self, "guard_alert")
+	var rows := _rows()
+	for row in rows:
+		row.excitement = 2.0   # one big jump...
+	var gasp := Label.new()
+	gasp.text = "*GASP!*"
+	gasp.add_theme_font_override("font", FONT)
+	gasp.add_theme_font_size_override("font_size", 20)
+	gasp.add_theme_color_override("font_color", Color(0.95, 0.95, 0.9))
+	gasp.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.1))
+	gasp.add_theme_constant_override("outline_size", 4)
+	gasp.z_index = 60
+	gasp.z_as_relative = false
+	gasp.position = Vector2(400 - 44, 186)
+	add_child(gasp)
+	await _beat(0.45)
+	for row in rows:
+		row.excitement = 0.0   # ...then frozen, staring
+	await _beat(1.1)
+	gasp.queue_free()
+
+
+# --- 3. The guards carry Dad off ---------------------------------------------
+
+func _carried_off() -> void:
+	var puppet: Node2D = _cut.puppet if _cut else null
+	if puppet == null:
+		return
+	var at := puppet.position
+	var guards: Array[Node2D] = []
+	for side in [-1, 1]:
+		var guard := CutsceneTools.guard_puppet()
+		guard.position = Vector2(at.x + 150 * side, at.y - 1)
+		guard.scale.x = -side   # facing Dad
+		guard.z_index = 2
+		_cut.add_child(guard)
+		guards.append(guard)
+	Sfx.play(self, "guard_alert", 0.9)
+	for i in guards.size():
+		var walk := _tween()
+		walk.tween_property(guards[i], "position:x", at.x + (14 if i == 1 else -14), 1.0)
+	await _bob(guards, 1.0)
+	if _skipped:
+		return
+	Sfx.play(self, "guard_punch")
+	# Up he goes, and off to the left
+	var lift := _tween()
+	lift.tween_property(puppet, "position:y", at.y - 10, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	await _beat(0.3)
+	for guard in guards:
+		guard.scale.x = -1   # (their art faces right: -1 faces left)
+	var off_x := at.x - 260
+	var carry := _tween().set_parallel(true)
+	carry.tween_property(puppet, "position:x", off_x, 1.8)
+	for i in guards.size():
+		carry.tween_property(guards[i], "position:x", off_x + (14 if i == 1 else -14), 1.8)
+	var carried: Array[Node2D] = guards.duplicate()
+	carried.append(puppet)
+	_bob(carried, 1.8)
+	await _beat(1.9)
+	for guard in guards:
+		guard.queue_free()
+
+
+# --- 4 and 5. Outside: thrown out, the trophy goes up, Dad looks up -----------
+
+func _outside() -> void:
+	var outside := AlarmCutaway.new()
+	add_child(outside)
+	outside.show()
+	outside.black.color.a = 1.0
+	outside._look_at(AlarmCutaway.BOTTOM_Y)
+	var dad := CutsceneTools.dad_puppet()
+	dad.position = Vector2(DOOR_X, STREET_Y - 6)
+	dad.z_index = -2
+	dad.hide()
+	outside.world.add_child(dad)
+	var guard := CutsceneTools.guard_puppet()
+	guard.position = Vector2(DOOR_X + 6, STREET_Y - 7)
+	guard.scale.x = -1
+	guard.z_index = -3
+	guard.hide()
+	outside.world.add_child(guard)
+	var trophy := Sprite2D.new()
+	trophy.texture = TROPHY
+	trophy.position = Vector2(DOOR_X, STREET_Y - 30)
+	trophy.z_index = -9
+	trophy.hide()
+	outside.world.add_child(trophy)
+
+	await outside._fade(outside.black, 0.0, 0.5)
+	if _skipped:
+		outside.queue_free()
+		return
+	# Out the doors he flies
+	dad.show()
+	guard.show()
+	Sfx.play(self, "door_open")
+	var throw := _tween()
+	throw.tween_property(dad, "position", Vector2(DOOR_X - 60, STREET_Y - 6), 0.5)
+	var hop := _tween()
+	hop.tween_property(dad, "position:y", STREET_Y - 26, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	hop.tween_property(dad, "position:y", STREET_Y - 6, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	dad.scale.x = -1
+	await _beat(0.5)
+	Sfx.play(self, "land_hard")
+	CutsceneTools.shake_camera(self, 2.0)
+	var squash := _tween()
+	squash.tween_property(dad, "scale", Vector2(-1.3, 0.7), 0.06)
+	squash.tween_property(dad, "scale", Vector2(-1, 1), 0.15)
+	await _beat(0.5)
+	guard.hide()
+	Sfx.play(self, "door_close")
+	await _beat(0.3)
+	# The trophy goes up the tower, the camera with it
+	trophy.show()
+	Sfx.play(self, "trophy_chime", 0.8)
+	var up_time := 2.6
+	var rise := _tween()
+	rise.tween_property(trophy, "position:y", AlarmCutaway.FLOOR_TOP + 10, up_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	var pan := _tween()
+	pan.tween_method(outside._look_at, AlarmCutaway.BOTTOM_Y, AlarmCutaway.TOP_Y, up_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _beat(up_time + 0.1)
+	if _skipped:
+		outside.queue_free()
+		return
+	var glint := Sprite2D.new()
+	glint.texture = GLINT
+	glint.position = trophy.position + Vector2(3, -4)
+	glint.z_index = -8
+	outside.world.add_child(glint)
+	Sfx.play(self, "trophy_chime")
+	await _beat(0.9)
+	glint.queue_free()
+	# Back down to Dad, looking up at it
+	dad.scale.x = 1
+	var down := _tween()
+	down.tween_method(outside._look_at, AlarmCutaway.TOP_Y, AlarmCutaway.BOTTOM_Y, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _beat(1.7)
+	if _skipped:
+		outside.queue_free()
+		return
+	var director := get_tree().get_first_node_in_group("story_director")
+	if director and director.text_box:
+		await director.text_box.say(LINE)
+	else:
+		await _beat(2.5)
+	await outside._fade(outside.black, 1.0, 0.4)
+	_back_at_the_door()
+	await outside._fade(outside.black, 0.0, 0.4)
+	outside.queue_free()
+
+
+# Dad's puppet (and the camera) at the award hall's door, where Dad gets control back.
+func _back_at_the_door() -> void:
+	if _cut == null or _cut.puppet == null:
+		return
+	var start := _room_node("PlayerStart") as Node2D
+	var puppet := _cut.puppet
+	puppet.position = _cut.to_local(start.global_position) if start else Vector2(40, 160)
+	puppet.scale = Vector2.ONE
+	puppet.show()
+	if _cut.camera:
+		_cut.camera.zoom = Vector2.ONE
+		_cut.camera.position = Vector2(200, 112)   # the left end of the hall, where the door is
+
+
+# Skipped (or done): put everything where it ends.
+func _finish() -> void:
+	for row in _rows():
+		row.excitement = 0.0
+	var tv := _room_node("AwardTV")
+	if tv:
+		tv.set("power", 0.0)   # the tape's over: the TV goes off (no hiss)
+	if _skipped:
+		for child in get_children():
+			if child is AlarmCutaway or child is Label:
+				child.queue_free()
+		if _cut:
+			for child in _cut.get_children():
+				if child != _cut.puppet and child != _cut.camera and child != _cut.timeline:
+					child.queue_free()
+		_back_at_the_door()
+
+
+# --- Helpers -----------------------------------------------------------------
+
+func _room_node(node_name: String) -> Node:
+	var room := get_parent()
+	return room.get_node_or_null(node_name) if room else null
+
+
+func _rows() -> Array:
+	var audience := _room_node("Audience")
+	return audience.get_children() if audience else []
+
+
+func _rect(parent: Node, rect: Rect2, color: Color) -> ColorRect:
+	var r := ColorRect.new()
+	r.position = rect.position
+	r.size = rect.size
+	r.color = color
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(r)
+	return r
+
+
+func _tween() -> Tween:
+	var tween := create_tween()
+	_tweens.append(tween)
+	return tween
+
+
+func _tween_camera(look: Vector2, zoom: Vector2, seconds: float) -> void:
+	if _cut == null or _cut.camera == null:
+		return
+	var tween := _tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(_cut.camera, "global_position", _cut.get_parent().to_global(look), seconds)
+	tween.tween_property(_cut.camera, "zoom", zoom, seconds)
+
+
+# Little walking hops for `nodes`, for `seconds`.
+func _bob(nodes: Array[Node2D], seconds: float) -> void:
+	var base: Array[float] = []
+	for node in nodes:
+		base.append(node.position.y)
+	var t := 0.0
+	while t < seconds and not _skipped and is_inside_tree():
+		await get_tree().process_frame
+		t += get_process_delta_time()
+		for i in nodes.size():
+			if is_instance_valid(nodes[i]):
+				nodes[i].position.y = base[i] - roundf(absf(sin(t * 12.0)) * 2.0)
+	for i in nodes.size():
+		if is_instance_valid(nodes[i]):
+			nodes[i].position.y = base[i]
+
+
+# Waits (in real time), or less if the player skipped.
+func _beat(seconds: float) -> void:
+	var left := seconds
+	while left > 0.0 and not _skipped and is_inside_tree():
+		await get_tree().process_frame
+		left -= get_process_delta_time()

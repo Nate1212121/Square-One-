@@ -75,6 +75,7 @@ var _here_for := 0.0
 
 
 func _ready() -> void:
+	_hook_scandal.call_deferred()   # what happens after the award ceremony (scripts/story/scandal.gd)
 	add_to_group("story_director")
 	player = get_tree().root.find_child("Player", true, false) as CharacterBody2D
 	var tower := get_tree().root.find_child("Tower", true, false)
@@ -555,3 +556,15 @@ func _freeze_player(frozen: bool) -> void:
 # Waits in real time, even if the game is slowed down.
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
+
+
+# The award hall's ceremony ends with the scandal: the TV tape, the gasp, the guards, the tower
+# (scripts/story/scandal.gd), played by the AwardCutscene before it hands Dad back.
+func _hook_scandal() -> void:
+	var cut := get_tree().root.find_child("AwardCutscene", true, false) as RoomCutscene
+	if cut == null or cut.then_play != null:
+		return
+	var scandal: Node2D = preload("res://scripts/story/scandal.gd").new()
+	scandal.name = "Scandal"
+	cut.get_parent().add_child(scandal)
+	cut.then_play = scandal
