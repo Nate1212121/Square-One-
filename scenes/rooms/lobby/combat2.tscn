@@ -19,6 +19,7 @@ script = ExtResource("20_bgauto")
 
 [node name="Props" type="TileMapLayer" parent="." unique_id=1713597410]
 z_index = -1
+tile_map_data = PackedByteArray("AAARAAcAAgALAAcAAAAfABEAAgAOAAcAAAAOABkAAgAPAAcAAAAcABkAAgADAAgAAAA=")
 tile_set = ExtResource("2_office")
 
 [node name="Foreground" type="TileMapLayer" parent="." unique_id=1340744659]

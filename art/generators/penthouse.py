@@ -72,15 +72,14 @@ GOLD_SHADE = ['Y', 'G', 'y']   # bottom & right side (kept apart from top/left
 
 
 def carpet_fg(x, y):
-    """Red carpet inside the blocks. Period 8, so every tile lines up."""
+    """Red carpet inside the blocks: tone-on-tone, kept low-contrast so the
+    gold frame does the talking. Period 8, so every tile lines up."""
     x %= T
     y %= T
-    if (x, y) in ((4, 4),):
-        return 'Y'                      # gold stud in each diamond
-    if (x + y) % 8 == 0 or (x - y) % 8 == 0:
-        return 'q'                      # diamond lattice
-    if (x + y) % 8 == 1 or (x - y) % 8 == 1:
-        return 'S'                      # lit edge of the lattice
+    if (x, y) in ((4, 3), (3, 4), (5, 4), (4, 5)):
+        return 'S'                      # a small, slightly lighter medallion
+    if (x, y) == (0, 0):
+        return 'q'                      # a darker dot between medallions
     return 'R'
 
 

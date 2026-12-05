@@ -1,0 +1,522 @@
+file,seconds,loop,sounds_like,original_file
+1_movement/door/door_open_crunchy_01.wav,0.127,,Crunchy door opening clunk,Movement/Opening Doors/sfx_movement_dooropen1.wav
+1_movement/door/door_open_crunchy_02.wav,0.128,,Crunchy door opening clunk,Movement/Opening Doors/sfx_movement_dooropen2.wav
+1_movement/door/door_open_deep_01.wav,0.105,,"Deep, bassy door opening clunk",Movement/Opening Doors/sfx_movement_dooropen4.wav
+1_movement/door/door_open_deep_02.wav,0.146,,"Deep, bassy door opening clunk",Movement/Opening Doors/sfx_movement_dooropen3.wav
+1_movement/fall/fall_drop_long_01.wav,0.902,,Long mid-pitched falling whistle that drops down in pitch,Movement/Falling Sounds/sfx_sounds_falling2.wav
+1_movement/fall/fall_drop_long_02.wav,1.029,,Long mid-pitched falling whistle that drops down in pitch,Movement/Falling Sounds/sfx_sounds_falling6.wav
+1_movement/fall/fall_drop_medium.wav,0.754,,Medium-length mid-pitched falling whistle that drops down in pitch,Movement/Falling Sounds/sfx_sounds_falling11.wav
+1_movement/fall/fall_drop_very_long_01.wav,2.905,,Long low falling whistle that drops down in pitch,Movement/Falling Sounds/sfx_sounds_falling10.wav
+1_movement/fall/fall_drop_very_long_02.wav,2.911,,Long mid-pitched falling whistle that drops down in pitch,Movement/Falling Sounds/sfx_sounds_falling7.wav
+1_movement/fall/fall_drop_very_long_03.wav,3.389,,Long low falling whistle that drops down in pitch,Movement/Falling Sounds/sfx_sounds_falling8.wav
+1_movement/fall/fall_falling_long_01.wav,0.916,,Long low falling whistle that falls in pitch,Movement/Falling Sounds/sfx_sounds_falling5.wav
+1_movement/fall/fall_falling_long_02.wav,0.953,,Long mid-pitched falling whistle that falls in pitch,Movement/Falling Sounds/sfx_sounds_falling3.wav
+1_movement/fall/fall_falling_long_03.wav,1.486,,Long bright falling whistle that falls in pitch,Movement/Falling Sounds/sfx_sounds_falling9.wav
+1_movement/fall/fall_falling_long_04.wav,1.579,,Long high falling whistle that falls in pitch,Movement/Falling Sounds/sfx_sounds_falling4.wav
+1_movement/fall/fall_falling_very_long.wav,2.539,,Long low falling whistle that falls in pitch,Movement/Falling Sounds/sfx_sounds_falling12.wav
+1_movement/fall/fall_steady_medium.wav,0.795,,Medium-length mid-pitched falling whistle that holds its pitch,Movement/Falling Sounds/sfx_sounds_falling1.wav
+1_movement/footsteps/footstep_crunch_a.wav,0.049,,Single crunchy footstep (pair with _b),Movement/Footsteps/sfx_movement_footsteps1a.wav
+1_movement/footsteps/footstep_crunch_b.wav,0.05,,Single crunchy footstep (pair with _a),Movement/Footsteps/sfx_movement_footsteps1b.wav
+1_movement/footsteps/footstep_tap.wav,0.052,,Single soft tap footstep,Movement/Footsteps/sfx_movement_footsteps5.wav
+1_movement/footsteps/footsteps_loop_clicky_fast.wav,0.207,loop,"Running: clicky steps, seamless loop",Movement/Footsteps/sfx_movement_footstepsloop3_fast.wav
+1_movement/footsteps/footsteps_loop_clicky_slow.wav,0.281,loop,"Walking: clicky steps, seamless loop",Movement/Footsteps/sfx_movement_footstepsloop3_slow.wav
+1_movement/footsteps/footsteps_loop_scuffy_fast.wav,0.228,loop,"Running: scuffy noisy steps, seamless loop",Movement/Footsteps/sfx_movement_footstepsloop4_fast.wav
+1_movement/footsteps/footsteps_loop_scuffy_slow.wav,0.299,loop,"Walking: scuffy noisy steps, seamless loop",Movement/Footsteps/sfx_movement_footstepsloop4_slow.wav
+1_movement/ground_pound/ground_pound_deep_long.wav,0.926,,"Deep, bassy slam / thud (0.93s)",Explosions/Short/sfx_exp_short_hard15.wav
+1_movement/ground_pound/ground_pound_deep_medium_01.wav,0.334,,"Deep, bassy slam / thud (0.33s)",Explosions/Shortest/sfx_exp_shortest_soft9.wav
+1_movement/ground_pound/ground_pound_deep_medium_02.wav,0.348,,"Deep, bassy slam / thud (0.35s)",Explosions/Various/sfx_exp_various4.wav
+1_movement/ground_pound/ground_pound_deep_medium_03.wav,0.484,,"Deep, bassy slam / thud (0.48s)",Explosions/Short/sfx_exp_short_hard2.wav
+1_movement/ground_pound/ground_pound_deep_medium_04.wav,0.511,,"Deep, bassy slam / thud (0.51s)",Explosions/Short/sfx_exp_short_hard10.wav
+1_movement/ground_pound/ground_pound_deep_tiny.wav,0.046,,"Deep, bassy slam / thud (0.05s)",General Sounds/Impacts/sfx_sounds_impact3.wav
+1_movement/ground_pound/ground_pound_heavy_long.wav,0.915,,Heavy slam / thud (0.92s),Explosions/Various/sfx_exp_various6.wav
+1_movement/ground_pound/ground_pound_heavy_medium_01.wav,0.325,,Heavy slam / thud (0.33s),Explosions/Shortest/sfx_exp_shortest_hard4.wav
+1_movement/ground_pound/ground_pound_heavy_medium_02.wav,0.33,,Heavy slam / thud (0.33s),General Sounds/Impacts/sfx_sounds_impact11.wav
+1_movement/ground_pound/ground_pound_heavy_medium_03.wav,0.418,,Heavy slam / thud (0.42s),Explosions/Short/sfx_exp_short_hard12.wav
+1_movement/ground_pound/ground_pound_heavy_medium_04.wav,0.464,,Heavy slam / thud (0.46s),Explosions/Short/sfx_exp_short_soft1.wav
+1_movement/ground_pound/ground_pound_heavy_medium_05.wav,0.583,,Heavy slam / thud (0.58s),Explosions/Short/sfx_exp_short_hard8.wav
+1_movement/ground_pound/ground_pound_heavy_medium_06.wav,0.603,,Heavy slam / thud (0.60s),Explosions/Shortest/sfx_exp_shortest_hard3.wav
+1_movement/ground_pound/ground_pound_heavy_medium_07.wav,0.604,,Heavy slam / thud (0.60s),Explosions/Short/sfx_exp_short_hard6.wav
+1_movement/ground_pound/ground_pound_heavy_short.wav,0.222,,Heavy slam / thud (0.22s),Explosions/Shortest/sfx_exp_shortest_soft8.wav
+1_movement/ground_pound/ground_pound_heavy_tiny.wav,0.093,,Heavy slam / thud (0.09s),General Sounds/Impacts/sfx_sounds_impact6.wav
+1_movement/jump/jump_bright_rising_01.wav,0.162,,Short bright jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump12.wav
+1_movement/jump/jump_bright_rising_02.wav,0.187,,Short bright jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump14.wav
+1_movement/jump/jump_high_rising.wav,0.11,,Short high jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump10.wav
+1_movement/jump/jump_low_rising_01.wav,0.162,,Short low jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump13.wav
+1_movement/jump/jump_low_rising_02.wav,0.234,,Short low jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump16.wav
+1_movement/jump/jump_low_rising_03.wav,0.392,,Medium-length low jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump11.wav
+1_movement/jump/jump_low_zoom_up_01.wav,0.139,,Short low jump that zooms up in pitch,Movement/Jumping and Landing/sfx_movement_jump20.wav
+1_movement/jump/jump_low_zoom_up_02.wav,0.141,,Short low jump that zooms up in pitch,Movement/Jumping and Landing/sfx_movement_jump15.wav
+1_movement/jump/jump_low_zoom_up_03.wav,0.224,,Short low jump that zooms up in pitch,Movement/Jumping and Landing/sfx_movement_jump17.wav
+1_movement/jump/jump_low_zoom_up_04.wav,0.378,,Medium-length low jump that zooms up in pitch,Movement/Jumping and Landing/sfx_movement_jump19.wav
+1_movement/jump/jump_mid_rising_01.wav,0.139,,Short mid-pitched jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump1.wav
+1_movement/jump/jump_mid_rising_02.wav,0.186,,Short mid-pitched jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump2.wav
+1_movement/jump/jump_mid_rising_03.wav,0.186,,Short mid-pitched jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump4.wav
+1_movement/jump/jump_mid_rising_04.wav,0.226,,Short mid-pitched jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump8.wav
+1_movement/jump/jump_mid_rising_05.wav,0.255,,Short mid-pitched jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump9.wav
+1_movement/jump/jump_mid_rising_06.wav,0.277,,Short mid-pitched jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump7.wav
+1_movement/jump/jump_mid_rising_07.wav,0.463,,Medium-length mid-pitched jump that rises in pitch,Movement/Jumping and Landing/sfx_movement_jump6.wav
+1_movement/jump/jump_mid_steady_01.wav,0.093,,Tiny mid-pitched jump that holds its pitch,Movement/Jumping and Landing/sfx_movement_jump5.wav
+1_movement/jump/jump_mid_steady_02.wav,0.186,,Short mid-pitched jump that holds its pitch,Movement/Jumping and Landing/sfx_movement_jump3.wav
+1_movement/jump/jump_very_high_zoom_up.wav,0.143,,Short very high jump that zooms up in pitch,Movement/Jumping and Landing/sfx_movement_jump18.wav
+1_movement/jump/jump_soft_thump_01.wav,0.075,,"Soft 8-bit kick thump, the middle one (in the game as synth/jump_thump.wav)",(synthesized)
+1_movement/jump/jump_soft_thump_02.wav,0.095,,"Rounder, deeper, smoother thump (very bassy: quiet on laptop speakers)",(synthesized)
+1_movement/jump/jump_soft_thump_03.wav,0.055,,"Lighter, higher little tup",(synthesized)
+1_movement/jump/jump_soft_thump_04.wav,0.055,,Breathy noise puff with a soft low body,(synthesized)
+1_movement/ladder/ladder_1_mid_rising_loop.wav,0.267,loop,Tiny mid-pitched ladder step that rises in pitch: seamless climbing loop,Movement/Climbing Ladder/sfx_movement_ladder1loop.wav
+1_movement/ladder/ladder_1_mid_rising_step_a.wav,0.068,,"Tiny mid-pitched ladder step that rises in pitch: single step (a, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder1a.wav
+1_movement/ladder/ladder_1_mid_rising_step_b.wav,0.071,,"Tiny mid-pitched ladder step that rises in pitch: single step (b, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder1b.wav
+1_movement/ladder/ladder_2_high_rising_loop.wav,0.184,loop,Tiny high ladder step that rises in pitch: seamless climbing loop,Movement/Climbing Ladder/sfx_movement_ladder2loop.wav
+1_movement/ladder/ladder_2_high_rising_step_a.wav,0.067,,"Tiny high ladder step that rises in pitch: single step (a, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder2a.wav
+1_movement/ladder/ladder_2_high_rising_step_b.wav,0.067,,"Tiny high ladder step that rises in pitch: single step (b, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder2b.wav
+1_movement/ladder/ladder_3_very_high_zoom_up_loop.wav,0.25,loop,Tiny very high ladder step that zooms up in pitch: seamless climbing loop,Movement/Climbing Ladder/sfx_movement_ladder3loop.wav
+1_movement/ladder/ladder_3_very_high_zoom_up_step_a.wav,0.067,,"Tiny very high ladder step that zooms up in pitch: single step (a, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder3a.wav
+1_movement/ladder/ladder_3_very_high_zoom_up_step_b.wav,0.033,,"Tiny very high ladder step that zooms up in pitch: single step (b, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder3b.wav
+1_movement/ladder/ladder_4_high_steady_loop.wav,0.3,loop,Tiny high ladder step that holds its pitch: seamless climbing loop,Movement/Climbing Ladder/sfx_movement_ladder4loop.wav
+1_movement/ladder/ladder_4_high_steady_step_a.wav,0.049,,"Tiny high ladder step that holds its pitch: single step (a, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder4a.wav
+1_movement/ladder/ladder_4_high_steady_step_b.wav,0.048,,"Tiny high ladder step that holds its pitch: single step (b, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder4b.wav
+1_movement/ladder/ladder_5_low_drop_loop.wav,0.18,loop,Tiny low ladder step that drops down in pitch: seamless climbing loop,Movement/Climbing Ladder/sfx_movement_ladder5loop.wav
+1_movement/ladder/ladder_5_low_drop_step_a.wav,0.047,,"Tiny low ladder step that drops down in pitch: single step (a, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder5a.wav
+1_movement/ladder/ladder_5_low_drop_step_b.wav,0.044,,"Tiny low ladder step that drops down in pitch: single step (b, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder5b.wav
+1_movement/ladder/ladder_6_high_steady_loop.wav,0.2,loop,Tiny high ladder step that holds its pitch: seamless climbing loop,Movement/Climbing Ladder/sfx_movement_ladder6loop.wav
+1_movement/ladder/ladder_6_high_steady_step_a.wav,0.04,,"Tiny high ladder step that holds its pitch: single step (a, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder6a.wav
+1_movement/ladder/ladder_6_high_steady_step_b.wav,0.035,,"Tiny high ladder step that holds its pitch: single step (b, alternate with the other)",Movement/Climbing Ladder/sfx_movement_ladder6b.wav
+1_movement/land/land_crunchy_01.wav,0.064,,Crunchy landing thump,Movement/Jumping and Landing/sfx_movement_jump18_landing.wav
+1_movement/land/land_crunchy_02.wav,0.086,,Crunchy landing thump,Movement/Jumping and Landing/sfx_movement_jump12_landing.wav
+1_movement/land/land_deep_01.wav,0.037,,"Deep, bassy landing thump",Movement/Jumping and Landing/sfx_movement_jump14_landing.wav
+1_movement/land/land_deep_02.wav,0.067,,"Deep, bassy landing thump",Movement/Jumping and Landing/sfx_movement_jump9_landing.wav
+1_movement/land/land_deep_03.wav,0.075,,"Deep, bassy landing thump",Movement/Jumping and Landing/sfx_movement_jump15_landing.wav
+1_movement/land/land_deep_04.wav,0.08,,"Deep, bassy landing thump",Movement/Jumping and Landing/sfx_movement_jump11_landing.wav
+1_movement/land/land_deep_05.wav,0.086,,"Deep, bassy landing thump",Movement/Jumping and Landing/sfx_movement_jump13_landing.wav
+1_movement/land/land_deep_06.wav,0.107,,"Deep, bassy landing thump",Movement/Jumping and Landing/sfx_movement_jump19_landing.wav
+1_movement/land/land_deep_07.wav,0.135,,"Deep, bassy landing thump",Movement/Jumping and Landing/sfx_movement_jump17_landing.wav
+1_movement/land/land_heavy_01.wav,0.072,,Heavy landing thump,Movement/Jumping and Landing/sfx_movement_jump10_landing.wav
+1_movement/land/land_heavy_02.wav,0.097,,Heavy landing thump,Movement/Jumping and Landing/sfx_movement_jump16_landing.wav
+1_movement/stairs/stairs_1_mid_rising_loop.wav,0.305,loop,Tiny mid-pitched stairs step that rises in pitch: seamless climbing loop,Movement/Climbing Stairs/sfx_movement_stairs1loop.wav
+1_movement/stairs/stairs_1_mid_rising_step_a.wav,0.047,,"Tiny mid-pitched stairs step that rises in pitch: single step (a, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs1a.wav
+1_movement/stairs/stairs_1_mid_rising_step_b.wav,0.048,,"Tiny mid-pitched stairs step that rises in pitch: single step (b, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs1b.wav
+1_movement/stairs/stairs_2_bright_drop_loop.wav,0.417,loop,Tiny bright stairs step that drops down in pitch: seamless climbing loop,Movement/Climbing Stairs/sfx_movement_stairs2loop.wav
+1_movement/stairs/stairs_2_bright_drop_step_a.wav,0.048,,"Tiny bright stairs step that drops down in pitch: single step (a, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs2a.wav
+1_movement/stairs/stairs_2_bright_drop_step_b.wav,0.047,,"Tiny bright stairs step that drops down in pitch: single step (b, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs2b.wav
+1_movement/stairs/stairs_3_low_falling_loop.wav,0.483,loop,Tiny low stairs step that falls in pitch: seamless climbing loop,Movement/Climbing Stairs/sfx_movement_stairs3loop.wav
+1_movement/stairs/stairs_3_low_falling_step_a.wav,0.047,,"Tiny low stairs step that falls in pitch: single step (a, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs3a.wav
+1_movement/stairs/stairs_3_low_falling_step_b.wav,0.049,,"Tiny low stairs step that falls in pitch: single step (b, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs3b.wav
+1_movement/stairs/stairs_4_mid_drop_loop.wav,0.287,loop,Tiny mid-pitched stairs step that drops down in pitch: seamless climbing loop,Movement/Climbing Stairs/sfx_movement_stairs4loop.wav
+1_movement/stairs/stairs_4_mid_drop_step_a.wav,0.061,,"Tiny mid-pitched stairs step that drops down in pitch: single step (a, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs4a.wav
+1_movement/stairs/stairs_4_mid_drop_step_b.wav,0.061,,"Tiny mid-pitched stairs step that drops down in pitch: single step (b, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs4b.wav
+1_movement/stairs/stairs_5_bright_drop_loop.wav,0.255,loop,Tiny bright stairs step that drops down in pitch: seamless climbing loop,Movement/Climbing Stairs/sfx_movement_stairs5loop.wav
+1_movement/stairs/stairs_5_bright_drop_step_a.wav,0.064,,"Tiny bright stairs step that drops down in pitch: single step (a, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs5a.wav
+1_movement/stairs/stairs_5_bright_drop_step_b.wav,0.063,,"Tiny bright stairs step that drops down in pitch: single step (b, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs5b.wav
+1_movement/stairs/stairs_6_mid_falling_loop.wav,0.206,loop,Tiny mid-pitched stairs step that falls in pitch: seamless climbing loop,Movement/Climbing Stairs/sfx_movement_stairs6loop.wav
+1_movement/stairs/stairs_6_mid_falling_step_a.wav,0.05,,"Tiny mid-pitched stairs step that falls in pitch: single step (a, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs6a.wav
+1_movement/stairs/stairs_6_mid_falling_step_b.wav,0.049,,"Tiny mid-pitched stairs step that falls in pitch: single step (b, alternate with the other)",Movement/Climbing Stairs/sfx_movement_stairs6b.wav
+1_movement/teleport/teleport_drop_very_long.wav,2.121,,Long mid-pitched teleport / portal whoosh that drops down in pitch,Movement/Portals and Transitions/sfx_movement_portal2.wav
+1_movement/teleport/teleport_rising_long_01.wav,1.291,,Long high teleport / portal whoosh that rises in pitch,Movement/Portals and Transitions/sfx_movement_portal4.wav
+1_movement/teleport/teleport_rising_long_02.wav,1.395,,Long high teleport / portal whoosh that rises in pitch,Movement/Portals and Transitions/sfx_movement_portal1.wav
+1_movement/teleport/teleport_steady_long_01.wav,0.882,,Long hissy teleport / portal whoosh that holds its pitch,Movement/Portals and Transitions/sfx_movement_portal5.wav
+1_movement/teleport/teleport_steady_long_02.wav,1.128,,Long high teleport / portal whoosh that holds its pitch,Movement/Portals and Transitions/sfx_movement_portal3.wav
+1_movement/teleport/teleport_zoom_up_long.wav,1.668,,Long low teleport / portal whoosh that zooms up in pitch,Movement/Portals and Transitions/sfx_movement_portal6.wav
+2_pickups_and_rewards/coin/coin_cluster_high_01.wav,0.468,,Medium-length high jingle of coins that holds its pitch,General Sounds/Coins/sfx_coin_cluster3.wav
+2_pickups_and_rewards/coin/coin_cluster_high_02.wav,0.68,,Medium-length high jingle of coins that falls in pitch,General Sounds/Coins/sfx_coin_cluster6.wav
+2_pickups_and_rewards/coin/coin_cluster_high_03.wav,0.692,,Medium-length high jingle of coins that holds its pitch,General Sounds/Coins/sfx_coin_cluster1.wav
+2_pickups_and_rewards/coin/coin_cluster_high_04.wav,0.742,,Medium-length high jingle of coins that holds its pitch,General Sounds/Coins/sfx_coin_cluster9.wav
+2_pickups_and_rewards/coin/coin_cluster_mid_01.wav,0.68,,Medium-length mid-pitched jingle of coins that holds its pitch,General Sounds/Coins/sfx_coin_cluster5.wav
+2_pickups_and_rewards/coin/coin_cluster_mid_02.wav,0.683,,Medium-length mid-pitched jingle of coins that holds its pitch,General Sounds/Coins/sfx_coin_cluster4.wav
+2_pickups_and_rewards/coin/coin_cluster_very_high_01.wav,0.41,,Medium-length very high jingle of coins that holds its pitch,General Sounds/Coins/sfx_coin_cluster2.wav
+2_pickups_and_rewards/coin/coin_cluster_very_high_02.wav,0.541,,Medium-length very high jingle of coins that holds its pitch,General Sounds/Coins/sfx_coin_cluster7.wav
+2_pickups_and_rewards/coin/coin_cluster_very_high_03.wav,0.928,,Long very high jingle of coins that rises in pitch,General Sounds/Coins/sfx_coin_cluster8.wav
+2_pickups_and_rewards/coin/coin_double_high.wav,0.209,,Short high two-note coin ding that holds its pitch,General Sounds/Coins/sfx_coin_double1.wav
+2_pickups_and_rewards/coin/coin_double_mid.wav,0.09,,Tiny mid-pitched two-note coin ding that rises in pitch,General Sounds/Coins/sfx_coin_double7.wav
+2_pickups_and_rewards/coin/coin_double_very_high_01.wav,0.093,,Tiny very high two-note coin ding that holds its pitch,General Sounds/Coins/sfx_coin_double5.wav
+2_pickups_and_rewards/coin/coin_double_very_high_02.wav,0.263,,Short very high two-note coin ding that rises in pitch,General Sounds/Coins/sfx_coin_double4.wav
+2_pickups_and_rewards/coin/coin_double_very_high_03.wav,0.27,,Short very high two-note coin ding that falls in pitch,General Sounds/Coins/sfx_coin_double6.wav
+2_pickups_and_rewards/coin/coin_double_very_high_04.wav,0.325,,Medium-length very high two-note coin ding that holds its pitch,General Sounds/Coins/sfx_coin_double2.wav
+2_pickups_and_rewards/coin/coin_double_very_high_05.wav,0.35,,Medium-length very high two-note coin ding that rises in pitch,General Sounds/Coins/sfx_coin_double3.wav
+2_pickups_and_rewards/coin/coin_single_high_01.wav,0.131,,Short high coin ding that holds its pitch,General Sounds/Coins/sfx_coin_single3.wav
+2_pickups_and_rewards/coin/coin_single_high_02.wav,0.131,,Short high coin ding that holds its pitch,General Sounds/Coins/sfx_coin_single5.wav
+2_pickups_and_rewards/coin/coin_single_high_03.wav,0.458,,Medium-length high coin ding that holds its pitch,General Sounds/Coins/sfx_coin_single6.wav
+2_pickups_and_rewards/coin/coin_single_mid.wav,0.171,,Short mid-pitched coin ding that holds its pitch,General Sounds/Coins/sfx_coin_single2.wav
+2_pickups_and_rewards/coin/coin_single_very_high_01.wav,0.139,,Short very high coin ding that holds its pitch,General Sounds/Coins/sfx_coin_single4.wav
+2_pickups_and_rewards/coin/coin_single_very_high_02.wav,0.416,,Medium-length very high coin ding that holds its pitch,General Sounds/Coins/sfx_coin_single1.wav
+2_pickups_and_rewards/coin/sparkle_bling.wav,1.028,,Shiny sparkle / bling,General Sounds/Weird Sounds/sfx_sound_bling.wav
+2_pickups_and_rewards/fanfare/fanfare_medium.wav,0.516,,Little victory fanfare,General Sounds/Fanfares/sfx_sounds_fanfare1.wav
+2_pickups_and_rewards/fanfare/fanfare_short_01.wav,0.28,,Little victory fanfare,General Sounds/Fanfares/sfx_sounds_fanfare2.wav
+2_pickups_and_rewards/fanfare/fanfare_short_02.wav,0.286,,Little victory fanfare,General Sounds/Fanfares/sfx_sounds_fanfare3.wav
+2_pickups_and_rewards/powerup/powerup_falling_medium.wav,0.738,,Medium-length high power-up jingle that falls in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup4.wav
+2_pickups_and_rewards/powerup/powerup_rising_medium_01.wav,0.418,,Medium-length mid-pitched power-up jingle that rises in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup3.wav
+2_pickups_and_rewards/powerup/powerup_rising_medium_02.wav,0.425,,Medium-length high power-up jingle that rises in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup13.wav
+2_pickups_and_rewards/powerup/powerup_rising_medium_03.wav,0.514,,Medium-length mid-pitched power-up jingle that rises in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup14.wav
+2_pickups_and_rewards/powerup/powerup_rising_medium_04.wav,0.695,,Medium-length low power-up jingle that rises in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup16.wav
+2_pickups_and_rewards/powerup/powerup_rising_short.wav,0.227,,Short mid-pitched power-up jingle that rises in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup5.wav
+2_pickups_and_rewards/powerup/powerup_steady_long.wav,0.836,,Long mid-pitched power-up jingle that holds its pitch,General Sounds/Positive Sounds/sfx_sounds_powerup1.wav
+2_pickups_and_rewards/powerup/powerup_steady_medium_01.wav,0.369,,Medium-length mid-pitched power-up jingle that holds its pitch,General Sounds/Positive Sounds/sfx_sounds_powerup17.wav
+2_pickups_and_rewards/powerup/powerup_steady_medium_02.wav,0.448,,Medium-length bright power-up jingle that holds its pitch,General Sounds/Positive Sounds/sfx_sounds_powerup11.wav
+2_pickups_and_rewards/powerup/powerup_steady_medium_03.wav,0.645,,Medium-length bright power-up jingle that holds its pitch,General Sounds/Positive Sounds/sfx_sounds_powerup9.wav
+2_pickups_and_rewards/powerup/powerup_steady_medium_04.wav,0.664,,Medium-length bright power-up jingle that holds its pitch,General Sounds/Positive Sounds/sfx_sounds_powerup7.wav
+2_pickups_and_rewards/powerup/powerup_steady_medium_05.wav,0.705,,Medium-length bright power-up jingle that holds its pitch,General Sounds/Positive Sounds/sfx_sounds_powerup18.wav
+2_pickups_and_rewards/powerup/powerup_steady_short_01.wav,0.188,,Short high power-up jingle that holds its pitch,General Sounds/Positive Sounds/sfx_sounds_powerup15.wav
+2_pickups_and_rewards/powerup/powerup_steady_short_02.wav,0.254,,Short mid-pitched power-up jingle that holds its pitch,General Sounds/Positive Sounds/sfx_sounds_powerup10.wav
+2_pickups_and_rewards/powerup/powerup_zoom_up_medium_01.wav,0.394,,Medium-length high power-up jingle that zooms up in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup8.wav
+2_pickups_and_rewards/powerup/powerup_zoom_up_medium_02.wav,0.608,,Medium-length high power-up jingle that zooms up in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup12.wav
+2_pickups_and_rewards/powerup/powerup_zoom_up_medium_03.wav,0.743,,Medium-length mid-pitched power-up jingle that zooms up in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup2.wav
+2_pickups_and_rewards/powerup/powerup_zoom_up_short.wav,0.294,,Short mid-pitched power-up jingle that zooms up in pitch,General Sounds/Positive Sounds/sfx_sounds_powerup6.wav
+3_hurt_and_death/death_alien/death_alien_high_01.wav,0.69,,Medium-length high alien death cry that holds its pitch,Death Screams/Alien/sfx_deathscream_alien5.wav
+3_hurt_and_death/death_alien/death_alien_high_02.wav,0.823,,Long high alien death cry that holds its pitch,Death Screams/Alien/sfx_deathscream_alien4.wav
+3_hurt_and_death/death_alien/death_alien_high_03.wav,0.829,,Long high alien death cry that holds its pitch,Death Screams/Alien/sfx_deathscream_alien3.wav
+3_hurt_and_death/death_alien/death_alien_hissy.wav,0.432,,Medium-length hissy alien death cry that holds its pitch,Death Screams/Alien/sfx_deathscream_alien6.wav
+3_hurt_and_death/death_alien/death_alien_low.wav,1.452,,Long low alien death cry that falls in pitch,Death Screams/Alien/sfx_deathscream_alien1.wav
+3_hurt_and_death/death_alien/death_alien_very_high.wav,0.78,,Medium-length very high alien death cry that holds its pitch,Death Screams/Alien/sfx_deathscream_alien2.wav
+3_hurt_and_death/death_human/death_human_low_steady.wav,0.375,,Medium-length low human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human8.wav
+3_hurt_and_death/death_human/death_human_mid_falling.wav,0.411,,Medium-length mid-pitched human death cry that falls in pitch,Death Screams/Human/sfx_deathscream_human9.wav
+3_hurt_and_death/death_human/death_human_mid_steady_01.wav,0.432,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human14.wav
+3_hurt_and_death/death_human/death_human_mid_steady_02.wav,0.444,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human6.wav
+3_hurt_and_death/death_human/death_human_mid_steady_03.wav,0.449,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human10.wav
+3_hurt_and_death/death_human/death_human_mid_steady_04.wav,0.451,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human12.wav
+3_hurt_and_death/death_human/death_human_mid_steady_05.wav,0.452,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human7.wav
+3_hurt_and_death/death_human/death_human_mid_steady_06.wav,0.496,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human4.wav
+3_hurt_and_death/death_human/death_human_mid_steady_07.wav,0.524,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human11.wav
+3_hurt_and_death/death_human/death_human_mid_steady_08.wav,0.525,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human1.wav
+3_hurt_and_death/death_human/death_human_mid_steady_09.wav,0.529,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human13.wav
+3_hurt_and_death/death_human/death_human_mid_steady_10.wav,0.604,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human2.wav
+3_hurt_and_death/death_human/death_human_mid_steady_11.wav,0.67,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human3.wav
+3_hurt_and_death/death_human/death_human_mid_steady_12.wav,0.674,,Medium-length mid-pitched human death cry that holds its pitch,Death Screams/Human/sfx_deathscream_human5.wav
+3_hurt_and_death/death_robot/death_android_drop_01.wav,0.305,,Medium-length mid-pitched android death cry that drops down in pitch,Death Screams/Android/sfx_deathscream_android5.wav
+3_hurt_and_death/death_robot/death_android_drop_02.wav,0.388,,Medium-length low android death cry that drops down in pitch,Death Screams/Android/sfx_deathscream_android4.wav
+3_hurt_and_death/death_robot/death_android_falling.wav,0.455,,Medium-length mid-pitched android death cry that falls in pitch,Death Screams/Android/sfx_deathscream_android8.wav
+3_hurt_and_death/death_robot/death_android_rising_01.wav,0.374,,Medium-length mid-pitched android death cry that rises in pitch,Death Screams/Android/sfx_deathscream_android1.wav
+3_hurt_and_death/death_robot/death_android_rising_02.wav,0.387,,Medium-length mid-pitched android death cry that rises in pitch,Death Screams/Android/sfx_deathscream_android2.wav
+3_hurt_and_death/death_robot/death_android_rising_03.wav,0.387,,Medium-length high android death cry that rises in pitch,Death Screams/Android/sfx_deathscream_android6.wav
+3_hurt_and_death/death_robot/death_android_steady_01.wav,0.385,,Medium-length low android death cry that holds its pitch,Death Screams/Android/sfx_deathscream_android3.wav
+3_hurt_and_death/death_robot/death_android_steady_02.wav,0.454,,Medium-length mid-pitched android death cry that holds its pitch,Death Screams/Android/sfx_deathscream_android7.wav
+3_hurt_and_death/death_robot/death_robot_drop_01.wav,0.604,,Medium-length low robot death cry that drops down in pitch,Death Screams/Robot/sfx_deathscream_robot1.wav
+3_hurt_and_death/death_robot/death_robot_drop_02.wav,1.887,,Long low robot death cry that drops down in pitch,Death Screams/Robot/sfx_deathscream_robot3.wav
+3_hurt_and_death/death_robot/death_robot_falling.wav,0.743,,Medium-length low robot death cry that falls in pitch,Death Screams/Robot/sfx_deathscream_robot2.wav
+3_hurt_and_death/death_robot/death_robot_zoom_up.wav,0.557,,Medium-length mid-pitched robot death cry that zooms up in pitch,Death Screams/Robot/sfx_deathscream_robot4.wav
+3_hurt_and_death/hurt/hurt_hit_crunchy_01.wav,0.059,,Tiny crunchy hit / ouch,General Sounds/Simple Damage Sounds/sfx_damage_hit1.wav
+3_hurt_and_death/hurt/hurt_hit_crunchy_02.wav,0.078,,Tiny crunchy hit / ouch,General Sounds/Simple Damage Sounds/sfx_damage_hit7.wav
+3_hurt_and_death/hurt/hurt_hit_deep_01.wav,0.042,,"Tiny deep, bassy hit / ouch",General Sounds/Simple Damage Sounds/sfx_damage_hit4.wav
+3_hurt_and_death/hurt/hurt_hit_deep_02.wav,0.051,,"Tiny deep, bassy hit / ouch",General Sounds/Simple Damage Sounds/sfx_damage_hit2.wav
+3_hurt_and_death/hurt/hurt_hit_heavy_01.wav,0.058,,Tiny heavy hit / ouch,General Sounds/Simple Damage Sounds/sfx_damage_hit9.wav
+3_hurt_and_death/hurt/hurt_hit_heavy_02.wav,0.065,,Tiny heavy hit / ouch,General Sounds/Simple Damage Sounds/sfx_damage_hit6.wav
+3_hurt_and_death/hurt/hurt_hit_heavy_03.wav,0.076,,Tiny heavy hit / ouch,General Sounds/Simple Damage Sounds/sfx_damage_hit8.wav
+3_hurt_and_death/hurt/hurt_hit_heavy_04.wav,0.085,,Tiny heavy hit / ouch,General Sounds/Simple Damage Sounds/sfx_damage_hit10.wav
+3_hurt_and_death/hurt/hurt_hit_heavy_05.wav,0.105,,Tiny heavy hit / ouch,General Sounds/Simple Damage Sounds/sfx_damage_hit5.wav
+3_hurt_and_death/hurt/hurt_hit_heavy_06.wav,0.114,,Tiny heavy hit / ouch,General Sounds/Simple Damage Sounds/sfx_damage_hit3.wav
+3_hurt_and_death/hurt/hurt_zap_drop.wav,0.174,,Short low hurt zap that drops down in pitch,General Sounds/Negative Sounds/sfx_sounds_damage1.wav
+3_hurt_and_death/hurt/hurt_zap_falling_01.wav,0.139,,Short bright hurt zap that falls in pitch,General Sounds/Negative Sounds/sfx_sounds_damage2.wav
+3_hurt_and_death/hurt/hurt_zap_falling_02.wav,0.173,,Short low hurt zap that falls in pitch,General Sounds/Negative Sounds/sfx_sounds_damage3.wav
+4_weapons/cannon/cannon_crunchy_long.wav,0.899,,Crunchy cannon boom,Weapons/Cannon/sfx_wpn_cannon1.wav
+4_weapons/cannon/cannon_deep_long.wav,1.287,,"Deep, bassy cannon boom",Weapons/Cannon/sfx_wpn_cannon2.wav
+4_weapons/cannon/cannon_deep_medium.wav,0.748,,"Deep, bassy cannon boom",Weapons/Cannon/sfx_wpn_cannon4.wav
+4_weapons/cannon/cannon_heavy_long_01.wav,1.476,,Heavy cannon boom,Weapons/Cannon/sfx_wpn_cannon5.wav
+4_weapons/cannon/cannon_heavy_long_02.wav,1.762,,Heavy cannon boom,Weapons/Cannon/sfx_wpn_cannon6.wav
+4_weapons/cannon/cannon_heavy_very_long.wav,2.869,,Heavy cannon boom,Weapons/Cannon/sfx_wpn_cannon3.wav
+4_weapons/empty_and_reload/gun_empty_click_01.wav,0.087,,Dry trigger click (out of ammo),Weapons/Out of Ammo/sfx_wpn_noammo2.wav
+4_weapons/empty_and_reload/gun_empty_click_02.wav,0.092,,Dry trigger click (out of ammo),Weapons/Out of Ammo/sfx_wpn_noammo1.wav
+4_weapons/empty_and_reload/gun_empty_click_03.wav,0.17,,Dry trigger click (out of ammo),Weapons/Out of Ammo/sfx_wpn_noammo3.wav
+4_weapons/empty_and_reload/gun_reload.wav,0.232,,Gun reload clack,Weapons/Out of Ammo/sfx_wpn_reload.wav
+4_weapons/gunshot/gunshot_crackly_medium.wav,0.331,,"Crackly, bright gunshot (0.33s)",Weapons/Single Shot Sounds/sfx_weapon_singleshot8.wav
+4_weapons/gunshot/gunshot_crackly_short.wav,0.121,,"Crackly, bright gunshot (0.12s)",Weapons/Single Shot Sounds/sfx_weapon_singleshot22.wav
+4_weapons/gunshot/gunshot_crunchy_short_01.wav,0.118,,Crunchy gunshot (0.12s),Weapons/Single Shot Sounds/sfx_weapon_singleshot6.wav
+4_weapons/gunshot/gunshot_crunchy_short_02.wav,0.12,,Crunchy gunshot (0.12s),Weapons/Single Shot Sounds/sfx_weapon_singleshot17.wav
+4_weapons/gunshot/gunshot_crunchy_short_03.wav,0.129,,Crunchy gunshot (0.13s),Weapons/Single Shot Sounds/sfx_weapon_singleshot2.wav
+4_weapons/gunshot/gunshot_crunchy_short_04.wav,0.134,,Crunchy gunshot (0.13s),Weapons/Single Shot Sounds/sfx_weapon_singleshot7.wav
+4_weapons/gunshot/gunshot_crunchy_short_05.wav,0.139,,Crunchy gunshot (0.14s),Weapons/Single Shot Sounds/sfx_weapon_singleshot1.wav
+4_weapons/gunshot/gunshot_crunchy_short_06.wav,0.146,,Crunchy gunshot (0.15s),Weapons/Single Shot Sounds/sfx_weapon_singleshot18.wav
+4_weapons/gunshot/gunshot_crunchy_short_07.wav,0.156,,Crunchy gunshot (0.16s),Weapons/Single Shot Sounds/sfx_weapon_singleshot10.wav
+4_weapons/gunshot/gunshot_crunchy_short_08.wav,0.173,,Crunchy gunshot (0.17s),Weapons/Single Shot Sounds/sfx_weapon_singleshot13.wav
+4_weapons/gunshot/gunshot_crunchy_short_09.wav,0.186,,Crunchy gunshot (0.19s),Weapons/Single Shot Sounds/sfx_weapon_singleshot3.wav
+4_weapons/gunshot/gunshot_crunchy_tiny_01.wav,0.036,,Crunchy gunshot (0.04s),Weapons/Single Shot Sounds/sfx_weapon_singleshot5.wav
+4_weapons/gunshot/gunshot_crunchy_tiny_02.wav,0.045,,Crunchy gunshot (0.04s),Weapons/Single Shot Sounds/sfx_weapon_singleshot16.wav
+4_weapons/gunshot/gunshot_crunchy_tiny_03.wav,0.05,,Crunchy gunshot (0.05s),Weapons/Single Shot Sounds/sfx_weapon_singleshot14.wav
+4_weapons/gunshot/gunshot_crunchy_tiny_04.wav,0.057,,Crunchy gunshot (0.06s),Weapons/Single Shot Sounds/sfx_weapon_singleshot4.wav
+4_weapons/gunshot/gunshot_crunchy_tiny_05.wav,0.069,,Crunchy gunshot (0.07s),Weapons/Single Shot Sounds/sfx_weapon_singleshot9.wav
+4_weapons/gunshot/gunshot_crunchy_tiny_06.wav,0.095,,Crunchy gunshot (0.10s),Weapons/Single Shot Sounds/sfx_weapon_singleshot12.wav
+4_weapons/gunshot/gunshot_deep_tiny_01.wav,0.041,,"Deep, bassy gunshot (0.04s)",Weapons/Single Shot Sounds/sfx_weapon_singleshot11.wav
+4_weapons/gunshot/gunshot_deep_tiny_02.wav,0.045,,"Deep, bassy gunshot (0.04s)",Weapons/Single Shot Sounds/sfx_weapon_singleshot20.wav
+4_weapons/gunshot/gunshot_deep_tiny_03.wav,0.06,,"Deep, bassy gunshot (0.06s)",Weapons/Single Shot Sounds/sfx_weapon_singleshot15.wav
+4_weapons/gunshot/gunshot_deep_tiny_04.wav,0.074,,"Deep, bassy gunshot (0.07s)",Weapons/Single Shot Sounds/sfx_weapon_singleshot19.wav
+4_weapons/gunshot/gunshot_heavy_short.wav,0.128,,Heavy gunshot (0.13s),Weapons/Single Shot Sounds/sfx_weapon_singleshot21.wav
+4_weapons/laser/laser_drop_long.wav,1.055,,Long mid-pitched laser zap that drops down in pitch,Weapons/Lasers/sfx_wpn_laser5.wav
+4_weapons/laser/laser_drop_medium_01.wav,0.325,,Medium-length mid-pitched laser zap that drops down in pitch,Weapons/Lasers/sfx_wpn_laser9.wav
+4_weapons/laser/laser_drop_medium_02.wav,0.364,,Medium-length low laser zap that drops down in pitch,Weapons/Lasers/sfx_wpn_laser1.wav
+4_weapons/laser/laser_drop_medium_03.wav,0.393,,Medium-length mid-pitched laser zap that drops down in pitch,Weapons/Lasers/sfx_wpn_laser7.wav
+4_weapons/laser/laser_drop_medium_04.wav,0.492,,Medium-length bright laser zap that drops down in pitch,Weapons/Lasers/sfx_wpn_laser6.wav
+4_weapons/laser/laser_drop_short_01.wav,0.15,,Short mid-pitched laser zap that drops down in pitch,Weapons/Lasers/sfx_wpn_laser8.wav
+4_weapons/laser/laser_drop_short_02.wav,0.186,,Short bright laser zap that drops down in pitch,Weapons/Lasers/sfx_wpn_laser10.wav
+4_weapons/laser/laser_falling_short.wav,0.116,,Short high laser zap that falls in pitch,Weapons/Lasers/sfx_wpn_laser2.wav
+4_weapons/laser/laser_rising_medium.wav,0.581,,Medium-length bright laser zap that rises in pitch,Weapons/Lasers/sfx_wpn_laser 10.wav
+4_weapons/laser/laser_steady_long.wav,0.892,,Long bright laser zap that holds its pitch,Weapons/Lasers/sfx_wpn_laser11.wav
+4_weapons/laser/laser_steady_medium_01.wav,0.348,,Medium-length hissy laser zap that holds its pitch,Weapons/Lasers/sfx_wpn_laser4.wav
+4_weapons/laser/laser_steady_medium_02.wav,0.679,,Medium-length mid-pitched laser zap that holds its pitch,Weapons/Lasers/sfx_wpn_laser12.wav
+4_weapons/laser/laser_steady_medium_03.wav,0.756,,Medium-length hissy laser zap that holds its pitch,Weapons/Lasers/sfx_wpn_laser3.wav
+4_weapons/machine_gun/machine_gun_loop_bright_01.wav,0.058,loop,"Machine-gun burst, seamless loop",Weapons/Machinegun/sfx_wpn_machinegun_loop3.wav
+4_weapons/machine_gun/machine_gun_loop_bright_02.wav,0.215,loop,"Machine-gun burst, seamless loop",Weapons/Machinegun/sfx_wpn_machinegun_loop5.wav
+4_weapons/machine_gun/machine_gun_loop_bright_03.wav,0.323,loop,"Machine-gun burst, seamless loop",Weapons/Machinegun/sfx_wpn_machinegun_loop6.wav
+4_weapons/machine_gun/machine_gun_loop_bright_04.wav,0.343,loop,"Machine-gun burst, seamless loop",Weapons/Machinegun/sfx_wpn_machinegun_loop7.wav
+4_weapons/machine_gun/machine_gun_loop_low.wav,0.062,loop,"Machine-gun burst, seamless loop",Weapons/Machinegun/sfx_wpn_machinegun_loop1.wav
+4_weapons/machine_gun/machine_gun_loop_mid_01.wav,0.058,loop,"Machine-gun burst, seamless loop",Weapons/Machinegun/sfx_wpn_machinegun_loop4.wav
+4_weapons/machine_gun/machine_gun_loop_mid_02.wav,0.222,loop,"Machine-gun burst, seamless loop",Weapons/Machinegun/sfx_wpn_machinegun_loop2.wav
+4_weapons/machine_gun/machine_gun_loop_mid_03.wav,0.384,loop,"Machine-gun burst, seamless loop",Weapons/Machinegun/sfx_wpn_machinegun_loop9.wav
+4_weapons/machine_gun/machine_gun_loop_mid_04.wav,0.457,loop,"Machine-gun burst, seamless loop",Weapons/Machinegun/sfx_wpn_machinegun_loop8.wav
+4_weapons/melee/dagger_stab.wav,0.021,,Tiny sharp stab,Weapons/Melee/sfx_wpn_dagger.wav
+4_weapons/melee/punch_crunchy_01.wav,0.103,,Crunchy punch,Weapons/Melee/sfx_wpn_punch1.wav
+4_weapons/melee/punch_crunchy_02.wav,0.104,,Crunchy punch,Weapons/Melee/sfx_wpn_punch3.wav
+4_weapons/melee/punch_crunchy_03.wav,0.215,,Crunchy punch,Weapons/Melee/sfx_wpn_punch4.wav
+4_weapons/melee/punch_heavy.wav,0.103,,Heavy punch,Weapons/Melee/sfx_wpn_punch2.wav
+4_weapons/melee/sword_swish_01.wav,0.096,,Sword swish,Weapons/Melee/sfx_wpn_sword2.wav
+4_weapons/melee/sword_swish_02.wav,0.111,,Sword swish,Weapons/Melee/sfx_wpn_sword1.wav
+4_weapons/melee/sword_swish_03.wav,0.137,,Sword swish,Weapons/Melee/sfx_wpn_sword3.wav
+4_weapons/missile_bomb/bomb_falling_whistle_long.wav,1.572,,"Bomb falling whistle, longer",Weapons/Grenade Whistles/sfx_wpn_grenadewhistle2.wav
+4_weapons/missile_bomb/bomb_falling_whistle_short.wav,0.975,,Bomb falling whistle,Weapons/Grenade Whistles/sfx_wpn_grenadewhistle1.wav
+4_weapons/missile_bomb/missile_launch.wav,0.783,,Missile launch whoosh,Weapons/Grenade Whistles/sfx_wpn_missilelaunch.wav
+4_weapons/shotgun/shotgun_medium_01.wav,0.372,,Crunchy shotgun blast,Weapons/Shotgun/sfx_weapon_shotgun1.wav
+4_weapons/shotgun/shotgun_medium_02.wav,0.627,,Crunchy shotgun blast,Weapons/Shotgun/sfx_weapon_shotgun2.wav
+4_weapons/shotgun/shotgun_medium_03.wav,0.649,,Crunchy shotgun blast,Weapons/Shotgun/sfx_weapon_shotgun3.wav
+5_explosions_and_hits/explosion_big/explosion_big_crackly.wav,2.229,,"Crackly, bright big explosion (2.23s)",Explosions/Long/sfx_exp_long2.wav
+5_explosions_and_hits/explosion_big/explosion_big_crunchy_01.wav,1.955,,Crunchy big explosion (1.96s),Explosions/Long/sfx_exp_long3.wav
+5_explosions_and_hits/explosion_big/explosion_big_crunchy_02.wav,2.15,,Crunchy big explosion (2.15s),Explosions/Long/sfx_exp_long4.wav
+5_explosions_and_hits/explosion_big/explosion_big_crunchy_03.wav,4.648,,Crunchy big explosion (4.65s),Explosions/Long/sfx_exp_long5.wav
+5_explosions_and_hits/explosion_big/explosion_big_crunchy_04.wav,4.668,,Crunchy big explosion (4.67s),Explosions/Long/sfx_exp_long6.wav
+5_explosions_and_hits/explosion_big/explosion_big_heavy.wav,1.722,,Heavy big explosion (1.72s),Explosions/Long/sfx_exp_long1.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_crackly_01.wav,1.291,,"Crackly, bright chain of explosions (1.29s)",Explosions/Clusters/sfx_exp_cluster6.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_crackly_02.wav,1.857,,"Crackly, bright chain of explosions (1.86s)",Explosions/Clusters/sfx_exp_cluster10.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_crunchy_01.wav,1.123,,Crunchy chain of explosions (1.12s),Explosions/Clusters/sfx_exp_cluster2.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_crunchy_02.wav,1.345,,Crunchy chain of explosions (1.34s),Explosions/Clusters/sfx_exp_cluster3.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_crunchy_03.wav,1.478,,Crunchy chain of explosions (1.48s),Explosions/Clusters/sfx_exp_cluster5.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_deep.wav,0.978,,"Deep, bassy chain of explosions (0.98s)",Explosions/Clusters/sfx_exp_cluster7.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_heavy_01.wav,0.579,,Heavy chain of explosions (0.58s),Explosions/Clusters/sfx_exp_cluster4.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_heavy_02.wav,2.266,,Heavy chain of explosions (2.27s),Explosions/Clusters/sfx_exp_cluster9.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_heavy_03.wav,2.468,,Heavy chain of explosions (2.47s),Explosions/Clusters/sfx_exp_cluster1.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_heavy_04.wav,2.491,,Heavy chain of explosions (2.49s),Explosions/Clusters/sfx_exp_cluster8.wav
+5_explosions_and_hits/explosion_chain/explosion_chain_heavy_05.wav,2.722,,Heavy chain of explosions (2.72s),Explosions/Clusters/sfx_exp_cluster11.wav
+5_explosions_and_hits/explosion_chain/explosion_double_crunchy_01.wav,1.346,,Crunchy double explosion (1.35s),Explosions/Double/sfx_exp_double2.wav
+5_explosions_and_hits/explosion_chain/explosion_double_crunchy_02.wav,1.505,,Crunchy double explosion (1.50s),Explosions/Double/sfx_exp_double1.wav
+5_explosions_and_hits/explosion_chain/explosion_double_heavy.wav,1.358,,Heavy double explosion (1.36s),Explosions/Double/sfx_exp_double3.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_crackly.wav,1.064,,"Crackly, bright explosion (1.06s)",Explosions/Medium Length/sfx_exp_medium10.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_crunchy_01.wav,1.115,,Crunchy explosion (1.11s),Explosions/Medium Length/sfx_exp_medium8.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_crunchy_02.wav,1.128,,Crunchy explosion (1.13s),Explosions/Medium Length/sfx_exp_medium3.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_crunchy_03.wav,1.378,,Crunchy explosion (1.38s),Explosions/Medium Length/sfx_exp_medium2.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_crunchy_04.wav,1.468,,Crunchy explosion (1.47s),Explosions/Medium Length/sfx_exp_medium13.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_crunchy_05.wav,1.833,,Crunchy explosion (1.83s),Explosions/Medium Length/sfx_exp_medium9.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_crunchy_06.wav,1.978,,Crunchy explosion (1.98s),Explosions/Medium Length/sfx_exp_medium4.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_deep_01.wav,1.25,,"Deep, bassy explosion (1.25s)",Explosions/Medium Length/sfx_exp_medium6.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_deep_02.wav,1.66,,"Deep, bassy explosion (1.66s)",Explosions/Medium Length/sfx_exp_medium1.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_heavy_01.wav,1.224,,Heavy explosion (1.22s),Explosions/Medium Length/sfx_exp_medium5.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_heavy_02.wav,1.242,,Heavy explosion (1.24s),Explosions/Medium Length/sfx_exp_medium7.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_heavy_03.wav,1.44,,Heavy explosion (1.44s),Explosions/Medium Length/sfx_exp_medium11.wav
+5_explosions_and_hits/explosion_medium/explosion_medium_heavy_04.wav,1.709,,Heavy explosion (1.71s),Explosions/Medium Length/sfx_exp_medium12.wav
+5_explosions_and_hits/explosion_small/explosion_small_crackly_01.wav,0.462,,"Crackly, bright small explosion (0.46s)",Explosions/Short/sfx_exp_short_soft6.wav
+5_explosions_and_hits/explosion_small/explosion_small_crackly_02.wav,0.51,,"Crackly, bright small explosion (0.51s)",Explosions/Short/sfx_exp_short_soft12.wav
+5_explosions_and_hits/explosion_small/explosion_small_crackly_03.wav,0.56,,"Crackly, bright small explosion (0.56s)",Explosions/Short/sfx_exp_short_soft4.wav
+5_explosions_and_hits/explosion_small/explosion_small_crackly_04.wav,0.57,,"Crackly, bright small explosion (0.57s)",Explosions/Short/sfx_exp_short_soft7.wav
+5_explosions_and_hits/explosion_small/explosion_small_crackly_05.wav,0.598,,"Crackly, bright small explosion (0.60s)",Explosions/Short/sfx_exp_short_soft8.wav
+5_explosions_and_hits/explosion_small/explosion_small_crackly_06.wav,0.604,,"Crackly, bright small explosion (0.60s)",Explosions/Short/sfx_exp_short_soft2.wav
+5_explosions_and_hits/explosion_small/explosion_small_crackly_07.wav,0.665,,"Crackly, bright small explosion (0.67s)",Explosions/Short/sfx_exp_short_soft11.wav
+5_explosions_and_hits/explosion_small/explosion_small_crackly_08.wav,0.756,,"Crackly, bright small explosion (0.76s)",Explosions/Short/sfx_exp_short_soft3.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_01.wav,0.37,,Crunchy small explosion (0.37s),Explosions/Various/sfx_exp_various3.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_02.wav,0.41,,Crunchy small explosion (0.41s),Explosions/Various/sfx_exp_various5.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_03.wav,0.464,,Crunchy small explosion (0.46s),Explosions/Short/sfx_exp_short_soft10.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_04.wav,0.529,,Crunchy small explosion (0.53s),Explosions/Short/sfx_exp_short_soft5.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_05.wav,0.548,,Crunchy small explosion (0.55s),Explosions/Short/sfx_exp_short_hard17.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_06.wav,0.558,,Crunchy small explosion (0.56s),Explosions/Short/sfx_exp_short_soft9.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_07.wav,0.573,,Crunchy small explosion (0.57s),Explosions/Short/sfx_exp_short_hard14.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_08.wav,0.613,,Crunchy small explosion (0.61s),Explosions/Short/sfx_exp_short_hard3.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_09.wav,0.663,,Crunchy small explosion (0.66s),Explosions/Short/sfx_exp_short_hard16.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_10.wav,0.685,,Crunchy small explosion (0.69s),Explosions/Short/sfx_exp_short_hard13.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_11.wav,0.711,,Crunchy small explosion (0.71s),Explosions/Short/sfx_exp_short_hard9.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_12.wav,0.819,,Crunchy small explosion (0.82s),Explosions/Short/sfx_exp_short_hard5.wav
+5_explosions_and_hits/explosion_small/explosion_small_crunchy_13.wav,1.808,,Crunchy small explosion (1.81s),Explosions/Short/sfx_exp_short_hard11.wav
+5_explosions_and_hits/explosion_small/explosion_small_deep.wav,3.974,,"Deep, bassy small explosion (3.97s)",Explosions/Short/sfx_exp_short_hard7.wav
+5_explosions_and_hits/explosion_small/explosion_small_heavy_01.wav,0.358,,Heavy small explosion (0.36s),Explosions/Various/sfx_exp_various2.wav
+5_explosions_and_hits/explosion_small/explosion_small_heavy_02.wav,0.364,,Heavy small explosion (0.36s),Explosions/Various/sfx_exp_various1.wav
+5_explosions_and_hits/explosion_small/explosion_small_heavy_03.wav,0.462,,Heavy small explosion (0.46s),Explosions/Short/sfx_exp_short_hard4.wav
+5_explosions_and_hits/explosion_small/explosion_small_heavy_04.wav,0.6,,Heavy small explosion (0.60s),Explosions/Short/sfx_exp_short_hard1.wav
+5_explosions_and_hits/explosion_small/explosion_small_heavy_05.wav,4.059,,Heavy small explosion (4.06s),Explosions/Various/sfx_exp_various7.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crackly_01.wav,0.207,,"Crackly, bright tiny explosion (0.21s)",Explosions/Shortest/sfx_exp_shortest_hard8.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crackly_02.wav,0.247,,"Crackly, bright tiny explosion (0.25s)",Explosions/Shortest/sfx_exp_shortest_soft6.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crackly_03.wav,0.257,,"Crackly, bright tiny explosion (0.26s)",Explosions/Shortest/sfx_exp_shortest_soft4.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_01.wav,0.16,,Crunchy tiny explosion (0.16s),Explosions/Shortest/sfx_exp_shortest_soft7.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_02.wav,0.182,,Crunchy tiny explosion (0.18s),Explosions/Shortest/sfx_exp_shortest_hard9.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_03.wav,0.184,,Crunchy tiny explosion (0.18s),Explosions/Shortest/sfx_exp_shortest_hard2.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_04.wav,0.185,,Crunchy tiny explosion (0.18s),Explosions/Shortest/sfx_exp_shortest_soft1.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_05.wav,0.226,,Crunchy tiny explosion (0.23s),Explosions/Shortest/sfx_exp_shortest_hard6.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_06.wav,0.252,,Crunchy tiny explosion (0.25s),Explosions/Shortest/sfx_exp_shortest_soft2.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_07.wav,0.271,,Crunchy tiny explosion (0.27s),Explosions/Shortest/sfx_exp_shortest_soft3.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_08.wav,0.278,,Crunchy tiny explosion (0.28s),Explosions/Shortest/sfx_exp_shortest_soft5.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_09.wav,0.385,,Crunchy tiny explosion (0.39s),Explosions/Shortest/sfx_exp_shortest_hard7.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_10.wav,0.601,,Crunchy tiny explosion (0.60s),Explosions/Shortest/sfx_exp_shortest_hard1.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_crunchy_11.wav,0.737,,Crunchy tiny explosion (0.74s),Explosions/Shortest/sfx_exp_shortest_hard10.wav
+5_explosions_and_hits/explosion_tiny/explosion_tiny_heavy.wav,0.279,,Heavy tiny explosion (0.28s),Explosions/Shortest/sfx_exp_shortest_hard5.wav
+5_explosions_and_hits/explosion_weird/explosion_weird_drop.wav,0.974,,Crunchy weird explosion (0.97s),Explosions/Odd/sfx_exp_odd6.wav
+5_explosions_and_hits/explosion_weird/explosion_weird_falling_01.wav,1.236,,Heavy weird explosion (1.24s),Explosions/Odd/sfx_exp_odd5.wav
+5_explosions_and_hits/explosion_weird/explosion_weird_falling_02.wav,1.53,,Heavy weird explosion (1.53s),Explosions/Odd/sfx_exp_odd3.wav
+5_explosions_and_hits/explosion_weird/explosion_weird_falling_03.wav,3.204,,Heavy weird explosion (3.20s),Explosions/Odd/sfx_exp_odd2.wav
+5_explosions_and_hits/explosion_weird/explosion_weird_steady_01.wav,1.211,,Crunchy weird explosion (1.21s),Explosions/Odd/sfx_exp_odd1.wav
+5_explosions_and_hits/explosion_weird/explosion_weird_steady_02.wav,1.877,,Crunchy weird explosion (1.88s),Explosions/Odd/sfx_exp_odd4.wav
+5_explosions_and_hits/explosion_weird/explosion_weird_zoom_up.wav,0.641,,"Deep, bassy weird explosion (0.64s)",Explosions/Odd/sfx_exp_odd7.wav
+5_explosions_and_hits/hit/hit_crackly_short.wav,0.138,,"Crackly, bright hit / impact",General Sounds/Impacts/sfx_sounds_impact2.wav
+5_explosions_and_hits/hit/hit_crunchy_long.wav,1.64,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact9.wav
+5_explosions_and_hits/hit/hit_crunchy_medium.wav,0.362,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact10.wav
+5_explosions_and_hits/hit/hit_crunchy_short_01.wav,0.139,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact8.wav
+5_explosions_and_hits/hit/hit_crunchy_short_02.wav,0.212,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact13.wav
+5_explosions_and_hits/hit/hit_crunchy_short_03.wav,0.222,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact14.wav
+5_explosions_and_hits/hit/hit_crunchy_short_04.wav,0.229,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact15.wav
+5_explosions_and_hits/hit/hit_crunchy_short_05.wav,0.278,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact12.wav
+5_explosions_and_hits/hit/hit_crunchy_tiny_01.wav,0.046,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact4.wav
+5_explosions_and_hits/hit/hit_crunchy_tiny_02.wav,0.093,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact1.wav
+5_explosions_and_hits/hit/hit_crunchy_tiny_03.wav,0.093,,Crunchy hit / impact,General Sounds/Impacts/sfx_sounds_impact7.wav
+5_explosions_and_hits/hit/hit_heavy_short.wav,0.139,,Heavy hit / impact,General Sounds/Impacts/sfx_sounds_impact5.wav
+6_menu_and_ui/blip/blip_high_01.wav,0.06,,Tiny high blip,General Sounds/Simple Bleeps/sfx_sounds_Blip10.wav
+6_menu_and_ui/blip/blip_high_02.wav,0.064,,Tiny high blip,General Sounds/Simple Bleeps/sfx_sounds_Blip1.wav
+6_menu_and_ui/blip/blip_high_03.wav,0.114,,Tiny high blip,General Sounds/Simple Bleeps/sfx_sounds_Blip5.wav
+6_menu_and_ui/blip/blip_low_01.wav,0.047,,Tiny low blip,General Sounds/Simple Bleeps/sfx_sounds_Blip7.wav
+6_menu_and_ui/blip/blip_low_02.wav,0.09,,Tiny low blip,General Sounds/Simple Bleeps/sfx_sounds_Blip11.wav
+6_menu_and_ui/blip/blip_low_03.wav,0.173,,Tiny low blip,General Sounds/Simple Bleeps/sfx_sounds_Blip2.wav
+6_menu_and_ui/blip/blip_mid_01.wav,0.043,,Tiny mid-pitched blip,General Sounds/Simple Bleeps/sfx_sounds_Blip4.wav
+6_menu_and_ui/blip/blip_mid_02.wav,0.065,,Tiny mid-pitched blip,General Sounds/Simple Bleeps/sfx_sounds_Blip9.wav
+6_menu_and_ui/blip/blip_mid_03.wav,0.068,,Tiny mid-pitched blip,General Sounds/Simple Bleeps/sfx_sounds_Blip8.wav
+6_menu_and_ui/blip/blip_mid_04.wav,0.086,,Tiny mid-pitched blip,General Sounds/Simple Bleeps/sfx_sounds_Blip3.wav
+6_menu_and_ui/blip/blip_mid_05.wav,0.101,,Tiny mid-pitched blip,General Sounds/Simple Bleeps/sfx_sounds_Blip6.wav
+6_menu_and_ui/button/button_high_drop.wav,0.333,,Medium-length high button press that drops down in pitch,General Sounds/Buttons/sfx_sounds_button1.wav
+6_menu_and_ui/button/button_high_rising_01.wav,0.232,,Short high button press that rises in pitch,General Sounds/Buttons/sfx_sounds_button9.wav
+6_menu_and_ui/button/button_high_rising_02.wav,0.244,,Short high button press that rises in pitch,General Sounds/Buttons/sfx_sounds_button7.wav
+6_menu_and_ui/button/button_high_steady_01.wav,0.19,,Short high button press that holds its pitch,General Sounds/Buttons/sfx_sounds_button12.wav
+6_menu_and_ui/button/button_high_steady_02.wav,0.461,,Medium-length high button press that holds its pitch,General Sounds/Buttons/sfx_sounds_button4.wav
+6_menu_and_ui/button/button_high_steady_03.wav,0.513,,Medium-length high button press that holds its pitch,General Sounds/Buttons/sfx_sounds_button8.wav
+6_menu_and_ui/button/button_hissy_rising_01.wav,0.067,,Tiny hissy button press that rises in pitch,General Sounds/Buttons/sfx_sounds_button10.wav
+6_menu_and_ui/button/button_hissy_rising_02.wav,0.415,,Medium-length hissy button press that rises in pitch,General Sounds/Buttons/sfx_sounds_button13.wav
+6_menu_and_ui/button/button_mid_falling.wav,0.52,,Medium-length mid-pitched button press that falls in pitch,General Sounds/Buttons/sfx_sounds_button2.wav
+6_menu_and_ui/button/button_mid_rising_01.wav,0.185,,Short mid-pitched button press that rises in pitch,General Sounds/Buttons/sfx_sounds_button6.wav
+6_menu_and_ui/button/button_mid_rising_02.wav,0.283,,Short mid-pitched button press that rises in pitch,General Sounds/Buttons/sfx_sounds_button5.wav
+6_menu_and_ui/button/button_mid_steady.wav,0.093,,Tiny mid-pitched button press that holds its pitch,General Sounds/Buttons/sfx_sounds_button11.wav
+6_menu_and_ui/button/button_very_high_steady.wav,0.155,,Short very high button press that holds its pitch,General Sounds/Buttons/sfx_sounds_button3.wav
+6_menu_and_ui/button/button_very_high_zoom_up.wav,0.425,,Medium-length very high button press that zooms up in pitch,General Sounds/Buttons/sfx_sounds_button14.wav
+6_menu_and_ui/error/error_drop_long.wav,0.836,,Long hissy error / denied buzz that drops down in pitch,General Sounds/Negative Sounds/sfx_sounds_error12.wav
+6_menu_and_ui/error/error_drop_medium.wav,0.765,,Medium-length very high error / denied buzz that drops down in pitch,General Sounds/Negative Sounds/sfx_sounds_negative2.wav
+6_menu_and_ui/error/error_drop_short_01.wav,0.1,,Short hissy error / denied buzz that drops down in pitch,General Sounds/Negative Sounds/sfx_sounds_error6.wav
+6_menu_and_ui/error/error_drop_short_02.wav,0.139,,Short deep error / denied buzz that drops down in pitch,General Sounds/Negative Sounds/sfx_sounds_error7.wav
+6_menu_and_ui/error/error_drop_short_03.wav,0.29,,Short mid-pitched error / denied buzz that drops down in pitch,General Sounds/Negative Sounds/sfx_sounds_error8.wav
+6_menu_and_ui/error/error_falling_long.wav,1.447,,Long low error / denied buzz that falls in pitch,General Sounds/Negative Sounds/sfx_sounds_negative1.wav
+6_menu_and_ui/error/error_falling_medium_01.wav,0.321,,Medium-length mid-pitched error / denied buzz that falls in pitch,General Sounds/Negative Sounds/sfx_sounds_error9.wav
+6_menu_and_ui/error/error_falling_medium_02.wav,0.325,,Medium-length mid-pitched error / denied buzz that falls in pitch,General Sounds/Negative Sounds/sfx_sounds_error1.wav
+6_menu_and_ui/error/error_falling_medium_03.wav,0.377,,Medium-length mid-pitched error / denied buzz that falls in pitch,General Sounds/Negative Sounds/sfx_sounds_error13.wav
+6_menu_and_ui/error/error_falling_short_01.wav,0.197,,Short mid-pitched error / denied buzz that falls in pitch,General Sounds/Negative Sounds/sfx_sounds_error15.wav
+6_menu_and_ui/error/error_falling_short_02.wav,0.211,,Short low error / denied buzz that falls in pitch,General Sounds/Negative Sounds/sfx_sounds_error3.wav
+6_menu_and_ui/error/error_rising_tiny.wav,0.049,,Tiny hissy error / denied buzz that rises in pitch,General Sounds/Negative Sounds/sfx_sounds_error14.wav
+6_menu_and_ui/error/error_steady_medium.wav,0.457,,Medium-length bright error / denied buzz that holds its pitch,General Sounds/Negative Sounds/sfx_sounds_error11.wav
+6_menu_and_ui/error/error_steady_short_01.wav,0.265,,Short high error / denied buzz that holds its pitch,General Sounds/Negative Sounds/sfx_sounds_error2.wav
+6_menu_and_ui/error/error_steady_short_02.wav,0.297,,Short mid-pitched error / denied buzz that holds its pitch,General Sounds/Negative Sounds/sfx_sounds_error10.wav
+6_menu_and_ui/error/error_steady_tiny.wav,0.046,,Tiny very high error / denied buzz that holds its pitch,General Sounds/Negative Sounds/sfx_sounds_error4.wav
+6_menu_and_ui/error/error_zoom_up_medium.wav,0.325,,Medium-length high error / denied buzz that zooms up in pitch,General Sounds/Negative Sounds/sfx_sounds_error5.wav
+6_menu_and_ui/menu_move/menu_move_high_01.wav,0.039,,Tiny tick for moving the menu cursor,General Sounds/Menu Sounds/sfx_menu_move1.wav
+6_menu_and_ui/menu_move/menu_move_high_02.wav,0.06,,Tiny tick for moving the menu cursor,General Sounds/Menu Sounds/sfx_menu_move2.wav
+6_menu_and_ui/menu_move/menu_move_high_03.wav,0.076,,Tiny tick for moving the menu cursor,General Sounds/Menu Sounds/sfx_menu_move3.wav
+6_menu_and_ui/menu_move/menu_move_mid.wav,0.049,,Tiny tick for moving the menu cursor,General Sounds/Menu Sounds/sfx_menu_move4.wav
+6_menu_and_ui/menu_move/menu_move_very_high.wav,0.046,,Tiny tick for moving the menu cursor,General Sounds/Menu Sounds/sfx_menu_move5.wav
+6_menu_and_ui/menu_select/menu_select_falling.wav,1.076,,Long mid-pitched menu confirm that falls in pitch,General Sounds/Menu Sounds/sfx_menu_select4.wav
+6_menu_and_ui/menu_select/menu_select_steady_01.wav,0.305,,Medium-length bright menu confirm that holds its pitch,General Sounds/Menu Sounds/sfx_menu_select2.wav
+6_menu_and_ui/menu_select/menu_select_steady_02.wav,0.36,,Medium-length very high menu confirm that holds its pitch,General Sounds/Menu Sounds/sfx_menu_select5.wav
+6_menu_and_ui/menu_select/menu_select_steady_03.wav,0.733,,Medium-length very high menu confirm that holds its pitch,General Sounds/Menu Sounds/sfx_menu_select3.wav
+6_menu_and_ui/menu_select/menu_select_zoom_up.wav,0.351,,Medium-length mid-pitched menu confirm that zooms up in pitch,General Sounds/Menu Sounds/sfx_menu_select1.wav
+6_menu_and_ui/pause/pause_1_close.wav,0.22,,Pause menu close (pair 1: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause1_out.wav
+6_menu_and_ui/pause/pause_1_open.wav,0.248,,Pause menu open (pair 1: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause1_in.wav
+6_menu_and_ui/pause/pause_2_close.wav,0.258,,Pause menu close (pair 2: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause2_out.wav
+6_menu_and_ui/pause/pause_2_open.wav,0.257,,Pause menu open (pair 2: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause2_in.wav
+6_menu_and_ui/pause/pause_3_close.wav,0.269,,Pause menu close (pair 3: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause3_out.wav
+6_menu_and_ui/pause/pause_3_open.wav,0.269,,Pause menu open (pair 3: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause3_in.wav
+6_menu_and_ui/pause/pause_4_close.wav,0.268,,Pause menu close (pair 4: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause4_out.wav
+6_menu_and_ui/pause/pause_4_open.wav,0.268,,Pause menu open (pair 4: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause4_in.wav
+6_menu_and_ui/pause/pause_5_close.wav,0.442,,Pause menu close (pair 5: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause5_out.wav
+6_menu_and_ui/pause/pause_5_open.wav,0.45,,Pause menu open (pair 5: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause5_in.wav
+6_menu_and_ui/pause/pause_6_close.wav,0.375,,Pause menu close (pair 6: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause6_out.wav
+6_menu_and_ui/pause/pause_6_open.wav,0.373,,Pause menu open (pair 6: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause6_in.wav
+6_menu_and_ui/pause/pause_7_close.wav,0.512,,Pause menu close (pair 7: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause7_out.wav
+6_menu_and_ui/pause/pause_7_open.wav,0.511,,Pause menu open (pair 7: use _open and _close together),General Sounds/Pause Sounds/sfx_sounds_pause7_in.wav
+7_bleeps_and_bloops/beep/beep_high_drop.wav,0.604,,Medium-length high beep that drops down in pitch,General Sounds/Neutral Sounds/sfx_sound_neutral5.wav
+7_bleeps_and_bloops/beep/beep_high_falling_01.wav,0.177,,Short high beep that falls in pitch,General Sounds/High Pitched Sounds/sfx_sounds_high2.wav
+7_bleeps_and_bloops/beep/beep_high_falling_02.wav,0.246,,Short high beep that falls in pitch,General Sounds/High Pitched Sounds/sfx_sounds_high7.wav
+7_bleeps_and_bloops/beep/beep_high_steady_01.wav,0.082,,Tiny high beep that holds its pitch,General Sounds/High Pitched Sounds/sfx_sounds_high1.wav
+7_bleeps_and_bloops/beep/beep_high_steady_02.wav,0.111,,Short high beep that holds its pitch,General Sounds/High Pitched Sounds/sfx_sounds_high6.wav
+7_bleeps_and_bloops/beep/beep_high_steady_03.wav,0.292,,Short high beep that holds its pitch,General Sounds/Interactions/sfx_sounds_interaction10.wav
+7_bleeps_and_bloops/beep/beep_low_steady.wav,0.139,,Short low beep that holds its pitch,General Sounds/Interactions/sfx_sounds_interaction7.wav
+7_bleeps_and_bloops/beep/beep_mid_drop.wav,0.295,,Short mid-pitched beep that drops down in pitch,General Sounds/High Pitched Sounds/sfx_sounds_high5.wav
+7_bleeps_and_bloops/beep/beep_mid_falling.wav,0.318,,Medium-length mid-pitched beep that falls in pitch,General Sounds/Neutral Sounds/sfx_sound_neutral2.wav
+7_bleeps_and_bloops/beep/beep_mid_zoom_up.wav,0.266,,Short mid-pitched beep that zooms up in pitch,General Sounds/Neutral Sounds/sfx_sound_neutral1.wav
+7_bleeps_and_bloops/beep/beep_very_high_falling_01.wav,0.195,,Short very high beep that falls in pitch,General Sounds/High Pitched Sounds/sfx_sounds_high3.wav
+7_bleeps_and_bloops/beep/beep_very_high_falling_02.wav,0.282,,Short very high beep that falls in pitch,General Sounds/High Pitched Sounds/sfx_sounds_high4.wav
+7_bleeps_and_bloops/buzz_hum/buzz_hum_high_medium.wav,0.499,,Medium-length high buzz / hum that holds its pitch,General Sounds/Interactions/sfx_sounds_interaction20.wav
+7_bleeps_and_bloops/buzz_hum/buzz_hum_low_medium.wav,0.549,,Medium-length low buzz / hum that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction21.wav
+7_bleeps_and_bloops/buzz_hum/buzz_hum_low_very_long.wav,2.084,,Long low buzz / hum that holds its pitch,General Sounds/Interactions/sfx_sounds_interaction8.wav
+7_bleeps_and_bloops/click_swish/click_swish_short_01.wav,0.174,,Short low click / swish that falls in pitch,General Sounds/Interactions/sfx_sounds_interaction19.wav
+7_bleeps_and_bloops/click_swish/click_swish_short_02.wav,0.18,,Short bright click / swish that holds its pitch,General Sounds/Interactions/sfx_sounds_interaction22.wav
+7_bleeps_and_bloops/click_swish/click_swish_tiny_01.wav,0.056,,Tiny hissy click / swish that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction9.wav
+7_bleeps_and_bloops/click_swish/click_swish_tiny_02.wav,0.098,,Tiny high click / swish that rises in pitch,General Sounds/Neutral Sounds/sfx_sound_neutral8.wav
+7_bleeps_and_bloops/stutter/stutter_long.wav,1.225,,Long high stuttering beeps that holds its pitch,General Sounds/Neutral Sounds/sfx_sound_neutral3.wav
+7_bleeps_and_bloops/stutter/stutter_medium_01.wav,0.551,,Medium-length low stuttering beeps that falls in pitch,General Sounds/Interactions/sfx_sounds_interaction15.wav
+7_bleeps_and_bloops/stutter/stutter_medium_02.wav,0.691,,Medium-length mid-pitched stuttering beeps that falls in pitch,General Sounds/Neutral Sounds/sfx_sound_neutral7.wav
+7_bleeps_and_bloops/sweep_up/sweep_up_medium_01.wav,0.377,,Medium-length mid-pitched upward sweep that rises in pitch,General Sounds/Neutral Sounds/sfx_sound_neutral6.wav
+7_bleeps_and_bloops/sweep_up/sweep_up_medium_02.wav,0.464,,Medium-length low upward sweep that zooms up in pitch,General Sounds/Interactions/sfx_sounds_interaction16.wav
+7_bleeps_and_bloops/sweep_up/sweep_up_medium_03.wav,0.471,,Medium-length very high upward sweep that goes up then down,General Sounds/Neutral Sounds/sfx_sound_neutral10.wav
+7_bleeps_and_bloops/sweep_up/sweep_up_medium_04.wav,0.511,,Medium-length mid-pitched upward sweep that rises in pitch,General Sounds/Weird Sounds/sfx_sound_nagger1.wav
+7_bleeps_and_bloops/sweep_up/sweep_up_short_01.wav,0.116,,Short low upward sweep that holds its pitch,General Sounds/Interactions/sfx_sounds_interaction1.wav
+7_bleeps_and_bloops/sweep_up/sweep_up_short_02.wav,0.139,,Short mid-pitched upward sweep that rises in pitch,General Sounds/Interactions/sfx_sounds_interaction14.wav
+7_bleeps_and_bloops/sweep_up/sweep_up_short_03.wav,0.282,,Short mid-pitched upward sweep that zooms up in pitch,General Sounds/Weird Sounds/sfx_sound_nagger2.wav
+7_bleeps_and_bloops/sweep_up/sweep_up_short_04.wav,0.284,,Short mid-pitched upward sweep that zooms up in pitch,General Sounds/Interactions/sfx_sounds_interaction24.wav
+7_bleeps_and_bloops/warble/warble_bright_medium.wav,0.593,,Medium-length bright wobbly warble that holds its pitch,General Sounds/Interactions/sfx_sounds_interaction11.wav
+7_bleeps_and_bloops/warble/warble_high_medium_01.wav,0.424,,Medium-length high wobbly warble that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction5.wav
+7_bleeps_and_bloops/warble/warble_high_medium_02.wav,0.658,,Medium-length high wobbly warble that holds its pitch,General Sounds/Neutral Sounds/sfx_sound_neutral9.wav
+7_bleeps_and_bloops/warble/warble_low_medium.wav,0.562,,Medium-length low wobbly warble that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction17.wav
+7_bleeps_and_bloops/warble/warble_low_short.wav,0.209,,Short low wobbly warble that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction26.wav
+7_bleeps_and_bloops/warble/warble_mid_medium_01.wav,0.546,,Medium-length mid-pitched wobbly warble that falls in pitch,General Sounds/Interactions/sfx_sounds_interaction13.wav
+7_bleeps_and_bloops/warble/warble_mid_medium_02.wav,0.563,,Medium-length mid-pitched wobbly warble that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction4.wav
+7_bleeps_and_bloops/warble/warble_mid_medium_03.wav,0.565,,Medium-length mid-pitched wobbly warble that falls in pitch,General Sounds/Interactions/sfx_sounds_interaction12.wav
+7_bleeps_and_bloops/warble/warble_very_high_medium.wav,0.522,,Medium-length very high wobbly warble that falls in pitch,General Sounds/Neutral Sounds/sfx_sound_neutral4.wav
+7_bleeps_and_bloops/zap_down/zap_down_long.wav,0.985,,Long high downward zap that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction3.wav
+7_bleeps_and_bloops/zap_down/zap_down_medium_01.wav,0.304,,Medium-length low downward zap that drops down in pitch,General Sounds/Neutral Sounds/sfx_sound_neutral11.wav
+7_bleeps_and_bloops/zap_down/zap_down_medium_02.wav,0.475,,Medium-length high downward zap that holds its pitch,General Sounds/Interactions/sfx_sounds_interaction6.wav
+7_bleeps_and_bloops/zap_down/zap_down_medium_03.wav,0.608,,Medium-length low downward zap that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction23.wav
+7_bleeps_and_bloops/zap_down/zap_down_medium_04.wav,0.667,,Medium-length hissy downward zap that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction2.wav
+7_bleeps_and_bloops/zap_down/zap_down_short_01.wav,0.232,,Short low downward zap that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction18.wav
+7_bleeps_and_bloops/zap_down/zap_down_short_02.wav,0.236,,Short mid-pitched downward zap that drops down in pitch,General Sounds/Interactions/sfx_sounds_interaction25.wav
+8_machines_and_alarms/alarm/alarm_loop_high_01.wav,0.534,loop,"High alarm, seamless loop",General Sounds/Alarms/Alarms/sfx_alarm_loop5.wav
+8_machines_and_alarms/alarm/alarm_loop_high_02.wav,0.812,loop,"High alarm, seamless loop",General Sounds/Alarms/Alarms/sfx_alarm_loop2.wav
+8_machines_and_alarms/alarm/alarm_loop_high_03.wav,0.981,loop,"High alarm, seamless loop",General Sounds/Alarms/Alarms/sfx_alarm_loop4.wav
+8_machines_and_alarms/alarm/alarm_loop_low.wav,0.7,loop,"Low alarm, seamless loop",General Sounds/Alarms/Alarms/sfx_alarm_loop7.wav
+8_machines_and_alarms/alarm/alarm_loop_mid_01.wav,0.51,loop,"Mid-pitched alarm, seamless loop",General Sounds/Alarms/Alarms/sfx_alarm_loop6.wav
+8_machines_and_alarms/alarm/alarm_loop_mid_02.wav,0.702,loop,"Mid-pitched alarm, seamless loop",General Sounds/Alarms/Alarms/sfx_alarm_loop8.wav
+8_machines_and_alarms/alarm/alarm_loop_mid_03.wav,0.789,loop,"Mid-pitched alarm, seamless loop",General Sounds/Alarms/Alarms/sfx_alarm_loop1.wav
+8_machines_and_alarms/alarm/alarm_loop_mid_04.wav,1.003,loop,"Mid-pitched alarm, seamless loop",General Sounds/Alarms/Alarms/sfx_alarm_loop3.wav
+8_machines_and_alarms/alarm/whistle_referee.wav,0.371,,Referee whistle blast,General Sounds/Weird Sounds/sfx_sound_refereewhistle.wav
+8_machines_and_alarms/low_health_alarm/low_health_beep_loop_high_01.wav,0.45,loop,"Low-health warning beeps, seamless loop",General Sounds/Alarms/Low health Alarms/sfx_lowhealth_alarmloop5.wav
+8_machines_and_alarms/low_health_alarm/low_health_beep_loop_high_02.wav,0.8,loop,"Low-health warning beeps, seamless loop",General Sounds/Alarms/Low health Alarms/sfx_lowhealth_alarmloop1.wav
+8_machines_and_alarms/low_health_alarm/low_health_beep_loop_high_03.wav,0.8,loop,"Low-health warning beeps, seamless loop",General Sounds/Alarms/Low health Alarms/sfx_lowhealth_alarmloop2.wav
+8_machines_and_alarms/low_health_alarm/low_health_beep_loop_high_04.wav,0.8,loop,"Low-health warning beeps, seamless loop",General Sounds/Alarms/Low health Alarms/sfx_lowhealth_alarmloop3.wav
+8_machines_and_alarms/low_health_alarm/low_health_beep_loop_low.wav,0.228,loop,"Low-health warning beeps, seamless loop",General Sounds/Alarms/Low health Alarms/sfx_lowhealth_alarmloop7.wav
+8_machines_and_alarms/low_health_alarm/low_health_beep_loop_mid_01.wav,0.3,loop,"Low-health warning beeps, seamless loop",General Sounds/Alarms/Low health Alarms/sfx_lowhealth_alarmloop6.wav
+8_machines_and_alarms/low_health_alarm/low_health_beep_loop_mid_02.wav,0.8,loop,"Low-health warning beeps, seamless loop",General Sounds/Alarms/Low health Alarms/sfx_lowhealth_alarmloop4.wav
+8_machines_and_alarms/machine/machine_grinding.wav,2.276,,Grinding machinery,General Sounds/Weird Sounds/sfx_sound_mechanicalnoise6.wav
+8_machines_and_alarms/machine/machine_low_rumble.wav,1.532,,Low mechanical rumble,General Sounds/Weird Sounds/sfx_sound_mechanicalnoise3.wav
+8_machines_and_alarms/machine/machine_ratchet_winding_down.wav,2.177,,Clattering ratchet winding down,General Sounds/Weird Sounds/sfx_sound_mechanicalnoise2.wav
+8_machines_and_alarms/machine/machine_rev_up_long.wav,2.735,,Machine revving up,General Sounds/Weird Sounds/sfx_sound_mechanicalnoise1.wav
+8_machines_and_alarms/machine/machine_rev_up_short.wav,0.869,,Quick machine rev up,General Sounds/Weird Sounds/sfx_sound_mechanicalnoise4.wav
+8_machines_and_alarms/machine/machine_static_hiss.wav,2.444,,Hissing static machine noise,General Sounds/Weird Sounds/sfx_sound_mechanicalnoise5.wav
+8_machines_and_alarms/machine/power_down_01.wav,2.042,,Power shutting down,General Sounds/Weird Sounds/sfx_sound_shutdown1.wav
+8_machines_and_alarms/machine/power_down_02_slow.wav,2.391,,Slow power-down wind-down,General Sounds/Weird Sounds/sfx_sound_shutdown2.wav
+8_machines_and_alarms/machine/power_on_rising.wav,1.608,,Power-up whine rising,General Sounds/Weird Sounds/sfx_sound_poweron.wav
+8_machines_and_alarms/machine/static_noise_burst.wav,1.457,,Burst of white-noise static,General Sounds/Weird Sounds/sfx_sound_noise.wav
+8_machines_and_alarms/machine/steam_hiss_depressurize.wav,5.381,,Long steam / air hiss,General Sounds/Weird Sounds/sfx_sound_depressurizing.wav
+8_machines_and_alarms/machine/vaporize_rising.wav,1.864,,"Sci-fi vaporizing, rising",General Sounds/Weird Sounds/sfx_sound_vaporizing.wav
+8_machines_and_alarms/vehicle/car_brakes_squeal.wav,0.279,,Short brake squeal,Movement/Vehicles/sfx_vehicle_breaks.wav
+8_machines_and_alarms/vehicle/car_engine_loop_low.wav,1.1,loop,"Low car engine, seamless loop",Movement/Vehicles/sfx_vehicle_carloop1.wav
+8_machines_and_alarms/vehicle/car_engine_loop_rough.wav,0.809,loop,"Rough car engine, seamless loop",Movement/Vehicles/sfx_vehicle_carloop2.wav
+8_machines_and_alarms/vehicle/engine_loop.wav,1.145,loop,"Engine idle, seamless loop",Movement/Vehicles/sfx_vehicle_engineloop.wav
+8_machines_and_alarms/vehicle/helicopter_loop_01.wav,0.789,loop,"Helicopter blades, seamless loop",Movement/Vehicles/sfx_vehicle_helicopterloop1.wav
+8_machines_and_alarms/vehicle/helicopter_loop_02.wav,1.847,loop,"Helicopter blades, seamless loop",Movement/Vehicles/sfx_vehicle_helicopterloop2.wav
+8_machines_and_alarms/vehicle/helicopter_loop_03.wav,1.47,loop,"Helicopter blades (deep), seamless loop",Movement/Vehicles/sfx_vehicle_helicopterloop3.wav
+8_machines_and_alarms/vehicle/helicopter_loop_04.wav,1.505,loop,"Helicopter blades (deepest), seamless loop",Movement/Vehicles/sfx_vehicle_helicopterloop4.wav
+8_machines_and_alarms/vehicle/plane_propeller_loop.wav,1.699,loop,"Propeller plane drone, seamless loop",Movement/Vehicles/sfx_vehicle_plainloop.wav
+9_weather_and_ambience/rain/rain_loop_gentle.ogg,37.5,loop,"Gentle rain on a window, seamless loop (38s)",Rain OGG.zip/4.ogg
+9_weather_and_ambience/rain/rain_loop_heavy.ogg,27.0,loop,"Heavy rain on a window, seamless loop (27s)",Rain OGG.zip/1.ogg
+9_weather_and_ambience/rain/rain_loop_pouring.ogg,26.0,loop,"Pouring rain on a window, seamless loop (26s)",Rain OGG.zip/2.ogg
+9_weather_and_ambience/rain/rain_loop_steady.ogg,45.0,loop,"Steady rain on a window, seamless loop (45s)",Rain OGG.zip/3.ogg
+9_weather_and_ambience/rain/rain_with_thunder_crack.ogg,44.37,,"Rain with a big thunder crack about 20s in, not a loop (44s)",rain-thunder.ogg

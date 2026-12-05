@@ -15,8 +15,14 @@ scripts/audio/sound_bank.gd says which sound plays when.
 | voices/ | Hurt Sound Effects | EZduzziteh | CC0 | https://opengameart.org/content/hurt-sound-effects |
 | freesound/siren.wav | "Delta-7 Evacuation Siren" | FusionWolf3740 | CC0 | https://freesound.org/people/FusionWolf3740/sounds/570464/ |
 | freesound/crowd_cheer.wav | "Crowd cheer.wav" | BeeProductive | CC0 | https://freesound.org/people/BeeProductive/sounds/430046/ |
+| junkala/ (picked from library/) | Essential Retro Video Game Sound Effects Collection [512] | Juhani Junkala | CC0 | https://opengameart.org/content/512-sound-effects-8-bit-style |
+| synth/jump_thump.wav | made for this game (a synthesized 8-bit kick) | - | - | - |
+| library/ (not in the game, pick from it) | Essential Retro Video Game Sound Effects Collection [512] | Juhani Junkala | CC0 | https://opengameart.org/content/512-sound-effects-8-bit-style |
+| library/9_weather_and_ambience/rain | Rain (loopable); Rain + Long Thunder | Ylmir; WuxiaScrub | CC0 | https://opengameart.org/content/rain-loopable , https://opengameart.org/content/rain-long-thunder |
 
 The sounds in the top folder (jump.wav, crash.wav, spring.wav...) came with the game before these packs.
 
 The platformer, paper, voice and Freesound sounds were trimmed, split or cut out of longer files, and
 set to the same loudness by design-reference/src/build_sounds.py.
+The junkala/ sounds are the library files turned up so they peak near -1 dB like the rest (the land and
+ground pound ones were also evened out with each other). They keep their library names.

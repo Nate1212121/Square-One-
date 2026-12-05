@@ -16,6 +16,9 @@ const HAND_HIT_SPEED := 40.0        # a thrown hand at least this fast flicks it
 ## Doors with the same Channel (or Close Channel) listen to this lever from
 ## any room in the tower. Leave empty to only link doors by their trigger paths.
 @export var channel := ""
+## Doors to show the first time it's flicked: the camera cuts to each in turn (in this
+## order) and watches it shut or open, then cuts back to Dad (see DoorReveal).
+@export var reveal_doors: Array[NodePath] = []
 
 var is_flipped := false
 var player: CharacterBody2D
@@ -60,6 +63,8 @@ func flip() -> void:
 	tween.tween_property(handle, "rotation", -off_angle, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	base.frame = 1
 	Sfx.play(self, "lever")
+	if not reveal_doors.is_empty():
+		DoorReveal.start(self, reveal_doors)   # before anything hears it: holds the doors for the camera
 	flipped.emit()
 
 

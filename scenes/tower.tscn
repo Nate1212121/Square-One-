@@ -14,6 +14,12 @@
 [ext_resource type="Script" uid="uid://vnjr4ftcfm7v" path="res://scripts/roomSystem/city_backdrop.gd" id="13_city"]
 [ext_resource type="PackedScene" uid="uid://l7plopjw5j8" path="res://scenes/rooms/lobby/doorstop.tscn" id="13_k4j06"]
 [ext_resource type="PackedScene" uid="uid://7so4kexpxy3r" path="res://scenes/rooms/lobby/stairs.tscn" id="14_i2ndj"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="15_2vbvo"]
+[ext_resource type="PackedScene" uid="uid://diqaqh8hv4u7l" path="res://scenes/rooms/penthouse/platformingagain.tscn" id="16_64n81"]
+[ext_resource type="PackedScene" uid="uid://crcputs8e37cu" path="res://scenes/rooms/penthouse/parkour.tscn" id="17_kw3tj"]
+[ext_resource type="PackedScene" uid="uid://cjs3wyywkdcgd" path="res://scenes/rooms/lobby/stairs2.tscn" id="18_k6fnl"]
+[ext_resource type="PackedScene" uid="uid://076ae3c3rw47" path="res://scenes/rooms/penthouse/twobyoneweird.tscn" id="19_3hems"]
+[ext_resource type="PackedScene" uid="uid://3h7q3g3b2q6c" path="res://scenes/rooms/penthouse/trophy_room.tscn" id="20_xxmqw"]
 
 [node name="Tower" type="Node2D" unique_id=1862635730 node_paths=PackedStringArray("start_room")]
 script = ExtResource("1_p8022")
@@ -29,7 +35,7 @@ script = ExtResource("13_city")
 position = Vector2(400, 0)
 
 [node name="DebugStart" type="Marker2D" parent="." unique_id=1955314717]
-position = Vector2(30, 200)
+position = Vector2(1300, -1220)
 script = ExtResource("12_dbgst")
 
 [node name="Platformin2" parent="." unique_id=818877800 instance=ExtResource("5_jfguu")]
@@ -58,3 +64,22 @@ position = Vector2(400, -672)
 
 [node name="SampleRoom8" parent="." unique_id=281804731 instance=ExtResource("14_i2ndj")]
 position = Vector2(800, -672)
+
+[node name="PistonDoor" parent="." unique_id=464261277 instance=ExtResource("15_2vbvo")]
+position = Vector2(0, 176)
+vertical = true
+
+[node name="SampleRoom9" parent="." unique_id=1956180713 instance=ExtResource("16_64n81")]
+position = Vector2(800, -1344)
+
+[node name="SampleRoom10" parent="." unique_id=669409476 instance=ExtResource("17_kw3tj")]
+position = Vector2(800, -1120)
+
+[node name="SampleRoom11" parent="." unique_id=950509113 instance=ExtResource("18_k6fnl")]
+position = Vector2(800, -896)
+
+[node name="SampleRoom12" parent="." unique_id=1290277462 instance=ExtResource("19_3hems")]
+position = Vector2(400, -1344)
+
+[node name="TrophyRoom" parent="." unique_id=1356680452 instance=ExtResource("20_xxmqw")]
+position = Vector2(1200, -1344)

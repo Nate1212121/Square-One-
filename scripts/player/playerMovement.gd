@@ -51,7 +51,7 @@ signal block_smashed(world_pos: Vector2)  # a ground pound broke a "breakable" t
 @export_group("Breakable Blocks")
 @export var break_min_fall := 96.0  # pound from at least this high (pixels) to smash "breakable" tiles (96 = 12 metal tiles)
 @export var break_hit_stop_time := 0.05   # freeze-frame when blocks smash (seconds, real time)
-@export var break_ripple_delay := 0.03   # the rest of the row breaks outward, one tile every this many seconds
+@export var break_ripple_delay := 0.03   # the rest of the clump breaks outward, one ring of tiles every this many seconds
 
 @export_group("Wall Slide & Jump")
 @export var wall_slide_gravity_scale := 0.1  # gravity while sliding (0.3 = 30% of normal)
@@ -364,7 +364,7 @@ func _pound_through_platform() -> bool:
 
 
 # Pounding onto "breakable" tiles from high enough smashes them and you keep diving.
-# The rest of that row of breakable tiles then breaks outward to the left and right.
+# The rest of that clump of breakable tiles then crumbles outward in every direction.
 # The pound always falls at ground_pound_speed, so "hard enough" is measured by fall height.
 # Returns true if anything broke (so this frame doesn't count as a landing).
 func _smash_breakable_floor() -> bool:
@@ -382,13 +382,17 @@ func _smash_breakable_floor() -> bool:
 			continue   # this tileset has no "breakable" data
 		# Every tile Dad is standing on breaks at once, edge to edge. If one he only
 		# touches with his edge were left for the ripple, he'd land on it during the
-		# hit-stop and the pound would end there.
+		# hit-stop and the pound would end there. In a thick clump he falls faster than
+		# the ripple spreads, so he lands on each row below in turn and smashes it too:
+		# one hit-stop per row.
+		var broken: Array[Vector2i] = []
 		for cell in _cells_under_body(layer):
 			if _is_breakable(layer, cell):
 				_break_cell(layer, cell)
-				_ripple_break(layer, cell, -1)
-				_ripple_break(layer, cell, 1)
-				smashed = true
+				broken.append(cell)
+		if not broken.is_empty():
+			_ripple_break(layer, broken)
+			smashed = true
 
 	if smashed:
 		velocity = Vector2(0.0, ground_pound_speed)   # move_and_slide zeroed it; keep falling
@@ -421,16 +425,29 @@ func _break_cell(layer: TileMapLayer, cell: Vector2i) -> void:
 	block_smashed.emit(layer.to_global(layer.map_to_local(cell)))
 
 
-# Breaks the breakable tiles next to `cell` one at a time, heading in `step` (-1 left, 1 right),
-# until the row runs out. Runs on game time, so it waits out the hit stop first.
-func _ripple_break(layer: TileMapLayer, cell: Vector2i, step: int) -> void:
-	var next := cell + Vector2i(step, 0)
-	while _is_breakable(layer, next):
+# Breaks the rest of the clump of breakable tiles joined to `cells` (side by side or
+# stacked; tiles that only touch at a corner aren't joined). It spreads out from them
+# one ring at a time (a breadth-first flood fill), every break_ripple_delay seconds,
+# until the whole clump is gone. A broken tile is erased, so the map itself remembers
+# which tiles are done. Runs on game time, so it waits out the hit stop first.
+# A room with respawn_breakables puts the clump back when Dad dies; the ripple
+# then has no broken tiles left to spread from, so it ends.
+func _ripple_break(layer: TileMapLayer, cells: Array[Vector2i]) -> void:
+	var ring := cells
+	while not ring.is_empty():
 		await get_tree().create_timer(break_ripple_delay, false).timeout
-		if not is_instance_valid(layer) or not _is_breakable(layer, next):
+		if not is_instance_valid(layer) or not is_inside_tree():
 			return
-		_break_cell(layer, next)
-		next += Vector2i(step, 0)
+		var next: Array[Vector2i] = []
+		for cell in ring:
+			if layer.get_cell_source_id(cell) != -1:
+				continue   # put back meanwhile (Dad died in a room that respawns them): stop here
+			for side in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var neighbor: Vector2i = cell + side
+				if _is_breakable(layer, neighbor):
+					_break_cell(layer, neighbor)
+					next.append(neighbor)
+		ring = next
 
 
 func _check_landing(fall_speed: float) -> void:

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://p1xo74fx533d"
+path="res://.godot/imported/land_deep_04.wav-c8697c3c655157fbcce1ef40cf6d83a0.sample"
+
+[deps]
+
+source_file="res://assets/sound effects/junkala/land_deep_04.wav"
+dest_files=["res://.godot/imported/land_deep_04.wav-c8697c3c655157fbcce1ef40cf6d83a0.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

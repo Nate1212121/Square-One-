@@ -20,6 +20,7 @@ script = ExtResource("3_1ukyc")
 
 [node name="Props" type="TileMapLayer" parent="." unique_id=1713597410]
 z_index = -1
+tile_map_data = PackedByteArray("AAAEAAkAAgALAAcAAAANAAkAAgAPAAAAAAAJAAQAAgAFAAoAAAALABQAAgAOAAcAAAA=")
 tile_set = ExtResource("2_q7uwt")
 
 [node name="Foreground" type="TileMapLayer" parent="." unique_id=1340744659]

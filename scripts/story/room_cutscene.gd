@@ -2,7 +2,7 @@ class_name RoomCutscene
 extends Node2D
 # A cutscene keyframed right in a room (the trophy room: scenes/rooms/penthouse/trophy_room.tscn).
 # Put one in a room scene with an AnimationPlayer child and keyframe anything in the room
-# with it: the trophy, the shutters, a puppet of Dad, a camera, captions. It plays where it
+# with it: the trophy, the shutters, a puppet of Dad, a camera, speech. It plays where it
 # happens, with the room all around it.
 #
 # Children it uses (only the AnimationPlayer is needed):
@@ -19,20 +19,29 @@ extends Node2D
 # position and zoom (the room camera could be looking anywhere).
 #
 # Call Method keys on this node: sfx() and sound() play sounds, shake() shakes the camera,
-# and wait_for() stops the timeline while something else plays (a cut away outside).
+# cut_to() cuts away to another room's cutscene (the guards in stairs2) and carries on when
+# it's done, wait_for() does the same for anything else with a play(), and remove() takes
+# nodes out of the game (guards that ran off).
 #
 # Starting it: give it a `trigger` (anything with is_on(): the trophy, a button, a lever) and
 # it plays the first time that turns on. Or call play() from code and await it. It plays
 # once (until the game restarts). Dad is frozen while it plays, and can't be hurt.
+#
+# A cut-away (one that another cutscene cut_to()s, with no trigger of its own) leaves Dad
+# alone: it wakes its room up for the shot (even a room far from Dad, which the tower has
+# put to sleep), cuts straight to its CutsceneCamera, and cuts straight back after.
 
 signal started
 signal finished
 
 ## Plays the first time this turns on (anything with is_on(): the trophy, a button, a
-## lever). Leave it empty to start it from code with play().
+## lever). Leave it empty to start it from code with play(), or from another cutscene's
+## cut_to() key.
 @export var trigger: Node
 ## The animation to play (in the AnimationPlayer).
 @export var animation: StringName = &"cutscene"
+## Dad's speed when he gets control back (running off to the right: (170, 0)).
+@export var exit_velocity := Vector2.ZERO
 
 # How capture tracks glide into their first key
 const CAPTURE_TRANS := Tween.TRANS_SINE
@@ -42,6 +51,7 @@ const HAND_BACK_TIME := 0.35   # the room camera eases back to its own zoom (it 
 var playing := false
 var _played := false
 var _player: CharacterBody2D
+var _to_remove: Array[Node] = []
 
 @onready var timeline: AnimationPlayer = $AnimationPlayer
 @onready var puppet: Node2D = get_node_or_null("DadPuppet")
@@ -51,7 +61,7 @@ var _player: CharacterBody2D
 func _ready() -> void:
 	add_to_group("room_cutscenes")
 	# Capture only when the cutscene starts (play() asks for it): resuming after
-	# wait_for() must carry on from where it stopped.
+	# cut_to() or wait_for() must carry on from where it stopped.
 	timeline.playback_auto_capture = false
 	if puppet:
 		puppet.hide()
@@ -82,8 +92,22 @@ static func for_trigger(tree: SceneTree, node: Node) -> RoomCutscene:
 func play() -> void:
 	if playing:
 		return
+	var cut_away := _another_is_playing()
 	playing = true
 	_played = true
+	if cut_away:
+		await _play_as_cut_away()
+	else:
+		await _play_with_dad()
+	for node in _to_remove:
+		if is_instance_valid(node):
+			node.queue_free()
+	_to_remove.clear()
+	playing = false
+	finished.emit()
+
+
+func _play_with_dad() -> void:
 	var director := get_tree().get_first_node_in_group("story_director")
 	if director:
 		director.busy = true   # no pausing, and no other cutscene, while it plays
@@ -107,8 +131,46 @@ func play() -> void:
 		_freeze_player(false)
 	if director:
 		director.busy = false
-	playing = false
-	finished.emit()
+
+
+# Another room's shot, in the middle of a cutscene: wake the room, cut to it, cut back.
+func _play_as_cut_away() -> void:
+	var room := _my_room()
+	var was_visible := room.visible if room else true
+	var was_mode := room.process_mode if room else Node.PROCESS_MODE_INHERIT
+	if room:
+		room.visible = true
+		room.process_mode = Node.PROCESS_MODE_INHERIT   # its guards stay switched off (the tower did that)
+	var from_camera := get_viewport().get_camera_2d()
+	if camera:
+		camera.offset = Vector2.ZERO
+		camera.enabled = true
+		camera.make_current()
+	started.emit()
+
+	timeline.play_with_capture(animation, -1.0, -1.0, 1.0, false, CAPTURE_TRANS, CAPTURE_EASE)
+	await timeline.animation_finished
+
+	if camera and from_camera and is_instance_valid(from_camera):
+		from_camera.make_current()
+		camera.enabled = false
+	if room and is_instance_valid(room):
+		room.visible = was_visible
+		room.process_mode = was_mode
+
+
+func _another_is_playing() -> bool:
+	for cutscene in get_tree().get_nodes_in_group("room_cutscenes"):
+		if cutscene != self and cutscene.playing:
+			return true
+	return false
+
+
+func _my_room() -> Node2D:
+	var node := get_parent()
+	while node != null and not node is Room:
+		node = node.get_parent()
+	return node as Node2D
 
 
 # --- For Call Method keys ----------------------------------------------------
@@ -128,8 +190,21 @@ func shake(amount := 4.0) -> void:
 	CutsceneTools.shake_camera(self, amount)
 
 
+## Stops the timeline, plays the RoomCutscene node called `cutscene_name` (in any room, like
+## "StairsGuardsCutscene" in stairs2) and waits for it to finish, then carries on.
+func cut_to(cutscene_name: StringName) -> void:
+	for cutscene in get_tree().get_nodes_in_group("room_cutscenes"):
+		if cutscene != self and cutscene.name == cutscene_name:
+			timeline.pause()
+			await cutscene.play()
+			if is_inside_tree():
+				timeline.play()   # carries on from where it stopped
+			return
+	push_warning("%s: cut_to() can't find a cutscene called %s (is its room in the tower?)" % [name, cutscene_name])
+
+
 ## Stops the timeline, calls `method` on the node at `path` (from this node) and waits
-## for it to finish, then carries on. For cutting away somewhere else (AlarmCutaway).
+## for it to finish, then carries on.
 func wait_for(path: NodePath, method: StringName = &"play") -> void:
 	var node := get_node_or_null(path)
 	if node == null or not node.has_method(method):
@@ -138,7 +213,20 @@ func wait_for(path: NodePath, method: StringName = &"play") -> void:
 	timeline.pause()
 	await Callable(node, method).call()
 	if is_inside_tree():
-		timeline.play()   # carries on from where it stopped
+		timeline.play()
+
+
+## Takes these nodes (paths from this node) out of the game until it restarts: they hide
+## now and are deleted when the cutscene ends (guards that ran off).
+func remove(paths: Array) -> void:
+	for path in paths:
+		var node := get_node_or_null(path)
+		if node == null:
+			continue
+		if node is CanvasItem:
+			node.hide()
+		node.process_mode = Node.PROCESS_MODE_DISABLED
+		_to_remove.append(node)
 
 
 # --- Dad and the camera ------------------------------------------------------
@@ -162,7 +250,7 @@ func _swap_out_puppet() -> void:
 	if puppet == null:
 		return
 	_player.global_position = puppet.global_position
-	_player.velocity = Vector2.ZERO
+	_player.velocity = exit_velocity
 	_player.show()
 	puppet.hide()
 

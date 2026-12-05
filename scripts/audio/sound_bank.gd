@@ -13,27 +13,22 @@ class_name SoundBank
 
 const SOUNDS := {
 	# --- Dad -------------------------------------------------------------------
-	"jump": {"files": ["jump.wav"], "volume": -1.0, "pitch": 0.06},          # placeholder until a boing
+	"jump": {"files": ["synth/jump_thump.wav"], "volume": -11.0, "pitch": 0.06},   # a small soft thump (more to try: library/1_movement/jump/jump_soft_thump_*)
 	"wall_kick": {"files": ["kenney/impactGeneric_light_000.ogg", "kenney/impactGeneric_light_001.ogg",
 			"kenney/impactGeneric_light_002.ogg", "kenney/impactGeneric_light_003.ogg",
 			"kenney/impactGeneric_light_004.ogg"], "volume": -12.0, "tune": 1.15},
-	"land": {"files": ["kenney/impactSoft_medium_000.ogg", "kenney/impactSoft_medium_001.ogg",
-			"kenney/impactSoft_medium_002.ogg", "kenney/impactSoft_medium_003.ogg",
-			"kenney/impactSoft_medium_004.ogg"], "volume": -9.0, "gap": 0.1},          # quieter for small drops
-	"land_hard": {"files": ["kenney/impactSoft_heavy_000.ogg", "kenney/impactSoft_heavy_001.ogg",
-			"kenney/impactSoft_heavy_002.ogg", "kenney/impactSoft_heavy_003.ogg",
-			"kenney/impactSoft_heavy_004.ogg"], "volume": -6.0, "gap": 0.1},
+	"land": {"files": ["junkala/land_deep_01.wav", "junkala/land_deep_02.wav", "junkala/land_deep_03.wav",
+			"junkala/land_deep_04.wav"], "volume": -8.0, "gap": 0.1},                 # quieter for small drops
+	"land_hard": {"files": ["junkala/land_deep_01.wav", "junkala/land_deep_02.wav", "junkala/land_deep_03.wav",
+			"junkala/land_deep_04.wav"], "volume": -2.0, "tune": 0.8, "gap": 0.1},    # the same thuds, deeper and louder
 	"pound_dive": {"files": ["platformer/swipe_long_1.wav", "platformer/swipe_long_2.wav"],
 			"volume": -13.0, "tune": 0.75},
-	"pound_slam": {"files": ["kenney/impactWood_heavy_000.ogg", "kenney/impactWood_heavy_001.ogg",
-			"kenney/impactWood_heavy_002.ogg", "kenney/impactWood_heavy_003.ogg",
-			"kenney/impactWood_heavy_004.ogg"], "volume": -4.0, "tune": 0.9},
+	"pound_slam": {"files": ["junkala/ground_pound_deep_medium_01.wav", "junkala/ground_pound_deep_tiny.wav",
+			"junkala/ground_pound_heavy_short.wav"], "volume": -7.0},
 	"smash": {"files": ["kenney/impactMining_000.ogg", "kenney/impactMining_001.ogg", "kenney/impactMining_002.ogg",
 			"kenney/impactMining_003.ogg", "kenney/impactMining_004.ogg"], "volume": -4.0},   # a cracked block breaking
 	"boost": {"files": ["platformer/swipe_long_3.wav"], "volume": -11.0, "tune": 1.2},  # super jump / speed boost
-	"death": {"files": ["kenney/impactPunch_heavy_000.ogg", "kenney/impactPunch_heavy_001.ogg",
-			"kenney/impactPunch_heavy_002.ogg", "kenney/impactPunch_heavy_003.ogg",
-			"kenney/impactPunch_heavy_004.ogg"], "volume": -2.0, "pitch": 0.03},
+	"death": {"files": ["junkala/hurt_hit_deep_02.wav"], "volume": -3.0, "pitch": 0.03},
 	"death_crash": {"files": ["crash.wav"], "volume": -8.0, "pitch": 0.0},        # under the hit (the old death sound)
 	"slime_bounce": {"files": ["spring.wav"], "volume": 0.0},                       # placeholder until a boing
 
@@ -69,7 +64,7 @@ const SOUNDS := {
 	# --- Printers (they shoot paper balls) -------------------------------------
 	"printer_chug": {"files": ["kenney/tick_001.ogg", "kenney/tick_002.ogg", "kenney/tick_004.ogg"],
 			"volume": -18.0, "tune": 0.6, "gap": 0.03},                              # gearing up to fire
-	"printer_fire": {"files": ["kenney/bookFlip1.ogg", "kenney/bookFlip3.ogg"], "volume": -11.0, "tune": 1.2},
+	"printer_fire": {"files": ["junkala/gunshot_crackly_short.wav"], "volume": -25.0},
 	"printer_off": {"files": ["kenney/minimize_001.ogg", "kenney/minimize_002.ogg", "kenney/minimize_003.ogg"],
 			"volume": -14.0, "tune": 0.8},                                           # its lever switched it off
 	"paper_hit": {"files": ["paper/paper_crushed_1.wav", "paper/paper_crushed_2.wav", "paper/paper_sound_3.wav"],
@@ -80,7 +75,7 @@ const SOUNDS := {
 			"volume": -10.0},
 	"button_down": {"files": ["kenney/click1.ogg", "kenney/click2.ogg"], "volume": -12.0, "tune": 0.8},
 	"button_up": {"files": ["kenney/mouserelease1.ogg"], "volume": -17.0, "tune": 0.7},
-	"door_open": {"files": ["kenney/metalLatch.ogg"], "volume": -13.0, "gap": 0.1},
+	"door_open": {"files": ["junkala/door_open_crunchy_02.wav"], "volume": -22.0, "gap": 0.1},
 	"door_close": {"files": ["kenney/impactMetal_medium_000.ogg", "kenney/impactMetal_medium_001.ogg",
 			"kenney/impactMetal_medium_002.ogg", "kenney/impactMetal_medium_003.ogg",
 			"kenney/impactMetal_medium_004.ogg"], "volume": -11.0, "gap": 0.1},

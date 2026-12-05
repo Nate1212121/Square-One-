@@ -13,6 +13,10 @@ const SCREEN := Vector2(400, 224)   # 50 x 28 tiles (8 px)
 		size_in_screens = value.max(Vector2i.ONE)
 		queue_redraw()
 
+## Dying in this room puts back every "breakable" tile Dad smashed here (otherwise
+## smashed tiles stay gone for good).
+@export var respawn_breakables := false
+
 ## Editor: paints office wall into every empty cell of this room's Background
 ## layer (anything already painted there, like windows, stays), auto-tiled the
 ## same way as painting it by hand (see BackgroundAutotileLayer): a crown
@@ -27,6 +31,38 @@ func _ready() -> void:
 		set_notify_local_transform(true)   # so we can snap when moved inside a Tower
 	else:
 		add_to_group("rooms")
+		if respawn_breakables:
+			_remember_breakables()
+			reset.connect(_respawn_breakables)
+
+
+# --- Respawning breakable tiles ----------------------------------------------
+
+var _breakables := {}   # TileMapLayer -> {cell: [source id, atlas coords, alternative]}
+
+
+# Notes down every "breakable" tile on this room's tile layers as the room starts.
+func _remember_breakables() -> void:
+	for layer in find_children("*", "TileMapLayer", true, false):
+		if layer.tile_set == null or layer.tile_set.get_custom_data_layer_by_name("breakable") < 0:
+			continue
+		var cells := {}
+		for cell in layer.get_used_cells():
+			var data: TileData = layer.get_cell_tile_data(cell)
+			if data and data.get_custom_data("breakable"):
+				cells[cell] = [layer.get_cell_source_id(cell), layer.get_cell_atlas_coords(cell), layer.get_cell_alternative_tile(cell)]
+		if not cells.is_empty():
+			_breakables[layer] = cells
+
+
+# Dad died here: every smashed one comes back, just as it was.
+func _respawn_breakables() -> void:
+	for layer: TileMapLayer in _breakables:
+		var cells: Dictionary = _breakables[layer]
+		for cell: Vector2i in cells:
+			if layer.get_cell_source_id(cell) == -1:
+				var tile: Array = cells[cell]
+				layer.set_cell(cell, tile[0], tile[1], tile[2])
 
 
 # Editor: moving a room inside a Tower snaps it to the Tower's grid.

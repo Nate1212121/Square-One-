@@ -83,7 +83,7 @@ THEMES = {
                        frame=('tn0', 'tn1', 'tn2'), blind=('tn2', 'tn3')),
     'penthouse':  dict(pattern='carpet',     wall=('pl0', 'pl1', 'pl2'), trim=('br2', 'br3', 'br4'),
                        frame=('br2', 'br3', 'br4'), blind=('pl2', 'pl3'),
-                       plate=('br2', 'br3', 'br4', 'br5')),
+                       plate=('br2', 'br3', 'br4', 'br5'), crown_gap=False),
     'records':    dict(pattern='pinstripe',  wall=('ink2', 'g0', 'sl0'), trim=('br0', 'br1', 'br2'),
                        frame=('br1', 'br2', 'tn2'), blind=('tn2', 'tn3')),
     'security':   dict(pattern='cinder',     wall=('ink1', 'ink2', 'sl0'), trim=('ink2', 'sl0', 'sl1'),
@@ -219,21 +219,19 @@ def wall_tile(theme, variant):
         if variant == 3:   # gold fleck
             t.set(3, 3, 'br2')
     elif pat == 'carpet':
-        # Red carpet: a diamond lattice with a gold stud in every diamond.
+        # Red carpet: a quiet diamond lattice, a dark dot in each diamond.
         # Darker than the penthouse's foreground carpet, so blocks stand out.
         for y in range(T):
             for x in range(T):
                 if (x + y) % 8 == 0 or (x - y) % 8 == 0:
                     t.set(x, y, d)
-        t.set(4, 4, 'br2')
-        if variant == 1:   # pile brushed the other way
-            for x, y in [(2, 4), (6, 4), (4, 2), (4, 6)]:
-                t.set(x, y, l)
-        if variant == 2:   # worn stud
+        t.set(4, 4, d)
+        if variant == 1:   # no dot
+            t.set(4, 4, b)
+        if variant == 2:   # a faint red dot, now and then
             t.set(4, 4, l)
-        if variant == 3:   # brighter stud
-            t.set(4, 4, 'br3')
-            t.set(0, 0, l)
+        if variant == 3:   # a stray dark speck
+            t.set(2, 6, d)
     elif pat == 'pinstripe':
         # Old library wallpaper: thin stripes, some water stains
         for y in range(T):
@@ -308,17 +306,20 @@ def wall_tile(theme, variant):
 # --- Trim & decor ------------------------------------------------------------
 
 def crown_tile(theme):
-    """Top of a wall, right under a ceiling: a molding, then wall."""
+    """Top of a wall, right under a ceiling: a molding, then wall. Themes with
+    crown_gap=False drop the dark line above the molding, so it sits right
+    against the ceiling (the wall below keeps its place in the pattern)."""
     td, tb, tl = theme['trim']
     t = wall_tile(theme, 0)
-    rows = ['ink1', tl, tb, td]
+    rows = (['ink1'] if theme.get('crown_gap', True) else []) + [tl, tb, td]
     for y, c in enumerate(rows):
         for x in range(T):
             t.set(x, y, c)
+    dent = len(rows) - 1
     for x in range(T):   # dentils
         if x % 2 == 0:
-            t.set(x, 3, tb)
-        t.set(x, 4, darker(t.get(x, 4)))
+            t.set(x, dent, tb)
+        t.set(x, dent + 1, darker(t.get(x, dent + 1)))
     return t
 
 

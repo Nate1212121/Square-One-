@@ -1,22 +1,20 @@
-[gd_scene format=4]
+[gd_scene format=4 uid="uid://3h7q3g3b2q6c"]
 
-[ext_resource type="Script" path="res://scripts/roomSystem/room.gd" id="1_m0i3i"]
-[ext_resource type="TileSet" path="res://assets/tile sets/office_penthouse_tileset.tres" id="2_ncioy"]
-[ext_resource type="Script" path="res://scripts/tiles/background_autotile.gd" id="3_eo3xs"]
-[ext_resource type="Script" path="res://scripts/tiles/metal_autotile.gd" id="4_np6ct"]
+[ext_resource type="Script" uid="uid://brn6xq4bnbgpa" path="res://scripts/roomSystem/room.gd" id="1_m0i3i"]
+[ext_resource type="TileSet" uid="uid://c8vtxddyohnlu" path="res://assets/tile sets/office_penthouse_tileset.tres" id="2_ncioy"]
+[ext_resource type="Script" uid="uid://5pahkej6wd1d" path="res://scripts/tiles/background_autotile.gd" id="3_eo3xs"]
+[ext_resource type="Script" uid="uid://j230mp4rs5y8" path="res://scripts/tiles/metal_autotile.gd" id="4_np6ct"]
 [ext_resource type="PackedScene" path="res://scenes/story/big_trophy.tscn" id="5_d6h48"]
-[ext_resource type="Script" path="res://scripts/story/lockdown_shutter.gd" id="6_mac7o"]
+[ext_resource type="Script" uid="uid://c5jlabgiks4ak" path="res://scripts/story/lockdown_shutter.gd" id="6_mac7o"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="7_vguqk"]
-[ext_resource type="Script" path="res://scripts/story/room_cutscene.gd" id="8_1rqgy"]
-[ext_resource type="AudioStream" path="res://assets/sound effects/spring.wav" id="9_2bhsp"]
-[ext_resource type="AudioStream" path="res://assets/sound effects/crash.wav" id="10_ff0y2"]
-[ext_resource type="AudioStream" path="res://assets/sound effects/bang.wav" id="11_ueah7"]
-[ext_resource type="Texture2D" path="res://assets/TEMP/sprites/slime_body.png" id="12_ccry7"]
-[ext_resource type="Texture2D" path="res://assets/TEMP/sprites/slime_baby.png" id="13_cbug1"]
-[ext_resource type="Theme" path="res://assets/ui/pixel_theme.tres" id="14_hjf7e"]
-[ext_resource type="Script" path="res://scripts/story/alarm_cutaway.gd" id="15_af4od"]
+[ext_resource type="Script" uid="uid://burefs7ekd1aa" path="res://scripts/story/room_cutscene.gd" id="8_1rqgy"]
+[ext_resource type="AudioStream" uid="uid://d3ke2a33nojto" path="res://assets/sound effects/spring.wav" id="9_2bhsp"]
+[ext_resource type="AudioStream" uid="uid://37cc0k7k0od4" path="res://assets/sound effects/crash.wav" id="10_ff0y2"]
+[ext_resource type="Texture2D" uid="uid://dvweqk8y6pv3u" path="res://assets/TEMP/sprites/slime_body.png" id="12_ccry7"]
+[ext_resource type="Texture2D" uid="uid://d2rbwu4dm0ymj" path="res://assets/TEMP/sprites/slime_baby.png" id="13_cbug1"]
+[ext_resource type="FontFile" uid="uid://dn63v5t1xtxyj" path="res://assets/fonts/PIXY.ttf" id="13_leajd"]
 
-[sub_resource type="Animation" id="Animation_qdxog"]
+[sub_resource type="Animation" id="Animation_wv518"]
 length = 0.001
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -153,7 +151,7 @@ tracks/10/keys = {
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = true
-tracks/11/path = NodePath("Overlay/Caption:visible")
+tracks/11/path = NodePath("Speech:visible")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
@@ -165,30 +163,42 @@ tracks/11/keys = {
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("Overlay/Caption:visible_ratio")
+tracks/12/path = NodePath("Speech:text")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
-"update": 0,
-"values": [1.0]
+"update": 1,
+"values": ["Ahahaha, those low-slifes..."]
 }
 tracks/13/type = "value"
 tracks/13/imported = false
 tracks/13/enabled = true
-tracks/13/path = NodePath("Overlay/Flash:color")
+tracks/13/path = NodePath("Speech:visible_ratio")
 tracks/13/interp = 1
 tracks/13/loop_wrap = true
 tracks/13/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
+"values": [1.0]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Overlay/Flash:color")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
 "values": [Color(0.81, 0.34, 0.24, 0)]
 }
 
-[sub_resource type="Animation" id="Animation_llabx"]
-length = 5.75
+[sub_resource type="Animation" id="Animation_m0i3i"]
+length = 10.6
 capture_included = true
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -197,10 +207,10 @@ tracks/0/path = NodePath("DadPuppet:position")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0.4),
-"transitions": PackedFloat32Array(1),
+"times": PackedFloat32Array(0.4, 7.4, 7.52, 7.66, 8.8, 9.1, 9.3, 9.45, 9.95, 10.4),
+"transitions": PackedFloat32Array(1, 0.5, 2, 1, 0.5, 1, 1, 1, 2, 1),
 "update": 2,
-"values": [Vector2(168, 194)]
+"values": [Vector2(168, 194), Vector2(168, 194), Vector2(168, 184), Vector2(168, 194), Vector2(168, 194), Vector2(168, 188), Vector2(168, 188), Vector2(168, 194), Vector2(168, 194), Vector2(392, 194)]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -209,10 +219,10 @@ tracks/1/path = NodePath("DadPuppet:scale")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 1.75, 1.83, 1.95, 2.03),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 1.75, 1.83, 1.95, 2.03, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 7.4, 7.47, 7.6, 7.66, 7.75, 8.8, 9.1, 9.3, 9.32, 9.45, 9.55, 9.65, 9.85, 9.95, 10.05, 10.4, 10.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0.4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(1, 1), Vector2(1, 1), Vector2(1.25, 0.8), Vector2(0.95, 1.05), Vector2(1, 1)]
+"values": [Vector2(1, 1), Vector2(1, 1), Vector2(1.25, 0.8), Vector2(0.95, 1.05), Vector2(1, 1), Vector2(1, 1), Vector2(1.1, 0.9), Vector2(1, 1), Vector2(1.1, 0.9), Vector2(1, 1), Vector2(1.1, 0.9), Vector2(1, 1), Vector2(1, 1), Vector2(0.8, 1.25), Vector2(1, 1), Vector2(1.2, 0.85), Vector2(1, 1), Vector2(1, 1), Vector2(2, 2), Vector2(2, 2), Vector2(2.2, 1.8), Vector2(0.85, 1.15), Vector2(1.05, 0.95), Vector2(1, 1), Vector2(1, 1), Vector2(1.25, 0.8), Vector2(1.45, 0.7), Vector2(1.45, 0.7), Vector2(1, 1)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -221,10 +231,10 @@ tracks/2/path = NodePath("CutsceneCamera:position")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(1, 4.1, 4.6),
+"times": PackedFloat32Array(1, 9.7, 10.1),
 "transitions": PackedFloat32Array(1, -2, 1),
 "update": 2,
-"values": [Vector2(184, 160), Vector2(184, 160), Vector2(200, 112)]
+"values": [Vector2(184, 156), Vector2(184, 156), Vector2(200, 112)]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
@@ -233,10 +243,10 @@ tracks/3/path = NodePath("CutsceneCamera:zoom")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(1, 4.1, 4.6),
+"times": PackedFloat32Array(1, 9.7, 10.1),
 "transitions": PackedFloat32Array(1, -2, 1),
 "update": 2,
-"values": [Vector2(2.4, 2.4), Vector2(2.4, 2.4), Vector2(1, 1)]
+"values": [Vector2(2, 2), Vector2(2, 2), Vector2(1, 1)]
 }
 tracks/4/type = "value"
 tracks/4/imported = false
@@ -245,10 +255,10 @@ tracks/4/path = NodePath("../Trophy/Sprite:position")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0, 1, 1.3, 1.75, 4.1, 4.45),
-"transitions": PackedFloat32Array(1, 0.5, 0.4, 1, 2, 1),
+"times": PackedFloat32Array(0, 1, 1.3, 1.75, 7.4, 7.52, 7.66, 8.8, 9.1, 9.18, 9.32),
+"transitions": PackedFloat32Array(1, 0.5, 0.4, 1, 0.5, 2, 1, 0.4, 0.5, 2, 1),
 "update": 0,
-"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, -10), Vector2(-32, 10), Vector2(-32, 10), Vector2(-32, 18)]
+"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, -10), Vector2(-32, 10), Vector2(-32, 10), Vector2(-32, 0), Vector2(-32, 10), Vector2(-32, 10), Vector2(-32, -2), Vector2(-32, -8), Vector2(-32, 12)]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -257,10 +267,10 @@ tracks/5/path = NodePath("../Trophy/Sprite:scale")
 tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
-"times": PackedFloat32Array(0, 4.1, 4.45),
+"times": PackedFloat32Array(0, 9.18, 9.32),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [Vector2(1, 1), Vector2(1, 1), Vector2(0.2, 0.2)]
+"values": [Vector2(1, 1), Vector2(1, 1), Vector2(0.5, 0.5)]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -269,7 +279,7 @@ tracks/6/path = NodePath("../Trophy/Sprite:visible")
 tracks/6/interp = 1
 tracks/6/loop_wrap = true
 tracks/6/keys = {
-"times": PackedFloat32Array(0, 4.45),
+"times": PackedFloat32Array(0, 9.32),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [true, false]
@@ -281,7 +291,7 @@ tracks/7/path = NodePath("../Trophy/Shine:visible")
 tracks/7/interp = 1
 tracks/7/loop_wrap = true
 tracks/7/keys = {
-"times": PackedFloat32Array(0, 1.75, 4.07),
+"times": PackedFloat32Array(0, 1.75, 7.4),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [false, true, false]
@@ -317,69 +327,67 @@ tracks/10/path = NodePath("../Trophy/Shine:rotation")
 tracks/10/interp = 1
 tracks/10/loop_wrap = true
 tracks/10/keys = {
-"times": PackedFloat32Array(0, 1.75, 4.07),
+"times": PackedFloat32Array(0, 1.75, 7.4),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 0,
-"values": [0.0, 0.0, 1.5184364492350668]
+"values": [0.0, 0.0, 3.697916352662986]
 }
 tracks/11/type = "value"
 tracks/11/imported = false
 tracks/11/enabled = true
-tracks/11/path = NodePath("Overlay/Caption:visible")
+tracks/11/path = NodePath("Speech:visible")
 tracks/11/interp = 1
 tracks/11/loop_wrap = true
 tracks/11/keys = {
-"times": PackedFloat32Array(0, 1.87, 4.07),
-"transitions": PackedFloat32Array(1, 1, 1),
+"times": PackedFloat32Array(0, 2, 4.2, 4.3, 7.3, 8.5, 9.65),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [false, true, false]
+"values": [false, true, false, true, false, true, false]
 }
 tracks/12/type = "value"
 tracks/12/imported = false
 tracks/12/enabled = true
-tracks/12/path = NodePath("Overlay/Caption:visible_ratio")
+tracks/12/path = NodePath("Speech:text")
 tracks/12/interp = 1
 tracks/12/loop_wrap = true
 tracks/12/keys = {
-"times": PackedFloat32Array(0, 1.87, 2.89),
+"times": PackedFloat32Array(0, 4.3, 8.5),
 "transitions": PackedFloat32Array(1, 1, 1),
-"update": 0,
-"values": [0.0, 0.0, 1.0]
+"update": 1,
+"values": ["Ahahaha, those low-slifes...", "I can't believe I stole this so easily from them.", "Gotta go"]
 }
 tracks/13/type = "value"
 tracks/13/imported = false
 tracks/13/enabled = true
-tracks/13/path = NodePath("Overlay/Flash:color")
+tracks/13/path = NodePath("Speech:visible_ratio")
 tracks/13/interp = 1
 tracks/13/loop_wrap = true
 tracks/13/keys = {
-"times": PackedFloat32Array(0, 4.1, 4.2, 4.55, 4.65, 5, 5.1, 5.45),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 2, 2.98, 4.3, 6.015, 8.5, 8.78),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0.45), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0.45), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0.45), Color(0.81, 0.34, 0.24, 0)]
+"values": [0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 1.0]
 }
-tracks/14/type = "method"
+tracks/14/type = "value"
 tracks/14/imported = false
 tracks/14/enabled = true
-tracks/14/path = NodePath("../LeftShutter")
+tracks/14/path = NodePath("Overlay/Flash:color")
 tracks/14/interp = 1
 tracks/14/loop_wrap = true
 tracks/14/keys = {
-"times": PackedFloat32Array(4.25),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [0.0],
-"method": &"slam"
-}]
+"times": PackedFloat32Array(0, 7.4, 7.5, 7.85, 7.95, 8.3, 8.5, 8.6, 8.95, 9.2, 9.3, 9.65, 9.9, 10, 10.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0.45), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0.45), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0.4), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0.4), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0), Color(0.81, 0.34, 0.24, 0.4), Color(0.81, 0.34, 0.24, 0)]
 }
 tracks/15/type = "method"
 tracks/15/imported = false
 tracks/15/enabled = true
-tracks/15/path = NodePath("../RightShutter")
+tracks/15/path = NodePath("../LeftShutter")
 tracks/15/interp = 1
 tracks/15/loop_wrap = true
 tracks/15/keys = {
-"times": PackedFloat32Array(4.43),
+"times": PackedFloat32Array(7.55),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [0.0],
@@ -389,12 +397,26 @@ tracks/15/keys = {
 tracks/16/type = "method"
 tracks/16/imported = false
 tracks/16/enabled = true
-tracks/16/path = NodePath(".")
+tracks/16/path = NodePath("../RightShutter")
 tracks/16/interp = 1
 tracks/16/loop_wrap = true
 tracks/16/keys = {
-"times": PackedFloat32Array(1, 1.75, 4.1, 4.12),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(7.73),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [0.0],
+"method": &"slam"
+}]
+}
+tracks/17/type = "method"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath(".")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(1, 1.75, 7.4, 7.42, 7.45, 8.8, 9.32, 10),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
 "values": [{
 "args": [ExtResource("9_2bhsp"), 1.4, -6.0],
 "method": &"sound"
@@ -405,28 +427,20 @@ tracks/16/keys = {
 "args": [ExtResource("10_ff0y2"), 0.8, 0.0],
 "method": &"sound"
 }, {
-"args": [ExtResource("11_ueah7"), 0.7, 0.0],
-"method": &"sound"
-}]
-}
-tracks/17/type = "method"
-tracks/17/imported = false
-tracks/17/enabled = true
-tracks/17/path = NodePath(".")
-tracks/17/interp = 1
-tracks/17/loop_wrap = true
-tracks/17/keys = {
-"times": PackedFloat32Array(4.1, 4.55, 5),
-"transitions": PackedFloat32Array(1, 1, 1),
-"values": [{
-"args": [6.0],
-"method": &"shake"
+"args": ["alarm_siren", 1.0, 0.0],
+"method": &"sfx"
 }, {
-"args": [2.5],
-"method": &"shake"
+"args": ["jump", 1.3, -8.0],
+"method": &"sfx"
 }, {
-"args": [2.5],
-"method": &"shake"
+"args": ["slime_bounce", 0.7, -4.0],
+"method": &"sfx"
+}, {
+"args": ["catch", 0.6, 0.0],
+"method": &"sfx"
+}, {
+"args": ["boost", 1.0, 0.0],
+"method": &"sfx"
 }]
 }
 tracks/18/type = "method"
@@ -436,18 +450,35 @@ tracks/18/path = NodePath(".")
 tracks/18/interp = 1
 tracks/18/loop_wrap = true
 tracks/18/keys = {
-"times": PackedFloat32Array(4.07),
+"times": PackedFloat32Array(7.4, 9.32),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [5.0],
+"method": &"shake"
+}, {
+"args": [2.0],
+"method": &"shake"
+}]
+}
+tracks/19/type = "method"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath(".")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(8.45),
 "transitions": PackedFloat32Array(1),
 "values": [{
-"args": [NodePath("AlarmCutaway"), &"play_for_story"],
-"method": &"wait_for"
+"args": [&"StairsGuardsCutscene"],
+"method": &"cut_to"
 }]
 }
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_0s12i"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_ncioy"]
 _data = {
-&"RESET": SubResource("Animation_qdxog"),
-&"cutscene": SubResource("Animation_llabx")
+&"RESET": SubResource("Animation_wv518"),
+&"cutscene": SubResource("Animation_m0i3i")
 }
 
 [node name="TrophyRoom" type="Node2D" unique_id=1356680452]
@@ -492,9 +523,10 @@ show_wires = false
 [node name="TrophyCutscene" type="Node2D" parent="." unique_id=1605629173 node_paths=PackedStringArray("trigger")]
 script = ExtResource("8_1rqgy")
 trigger = NodePath("../Trophy")
+exit_velocity = Vector2(170, 0)
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="TrophyCutscene" unique_id=438825888]
-libraries/ = SubResource("AnimationLibrary_0s12i")
+libraries/ = SubResource("AnimationLibrary_ncioy")
 
 [node name="DadPuppet" type="Node2D" parent="TrophyCutscene" unique_id=1815035952]
 visible = false
@@ -518,6 +550,25 @@ texture = ExtResource("13_cbug1")
 position = Vector2(200, 112)
 enabled = false
 
+[node name="Speech" type="Label" parent="TrophyCutscene" unique_id=121009438]
+visible = false
+z_index = 50
+offset_left = 88.0
+offset_top = 102.0
+offset_right = 248.0
+offset_bottom = 142.0
+theme_override_fonts/font = ExtResource("13_leajd")
+theme_override_font_sizes/font_size = 10
+theme_override_colors/font_color = Color(0.92, 0.93, 0.91, 1)
+theme_override_colors/font_shadow_color = Color(0.06, 0.08, 0.12, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_constants/outline_size = 0
+text = "Ahahaha, those low-slifes..."
+horizontal_alignment = 1
+vertical_alignment = 2
+autowrap_mode = 3
+
 [node name="Overlay" type="CanvasLayer" parent="TrophyCutscene" unique_id=1320117025]
 layer = 16
 
@@ -527,21 +578,3 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.81, 0.34, 0.24, 0)
-
-[node name="Caption" type="Label" parent="TrophyCutscene/Overlay" unique_id=722322245]
-visible = false
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 18.0
-offset_bottom = 50.0
-theme = ExtResource("14_hjf7e")
-theme_override_font_sizes/font_size = 22
-theme_override_colors/font_color = Color(0.91, 0.76, 0.44, 1)
-theme_override_colors/font_shadow_color = Color(0.06, 0.08, 0.12, 1)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 3
-text = "world's best dad."
-horizontal_alignment = 1
-
-[node name="AlarmCutaway" type="CanvasLayer" parent="TrophyCutscene" unique_id=760302944]
-script = ExtResource("15_af4od")

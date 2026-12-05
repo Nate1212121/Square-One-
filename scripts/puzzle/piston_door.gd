@@ -72,6 +72,9 @@ const DOORWAY_MARGIN := 1.0     # the doorway check is this much smaller all rou
 const DOORWAY_BODIES := 2 | 8   # who a door never shuts on: the Player and Enemy (guard) physics layers
 
 var is_open := false
+## A cutscene can hold the door as it is for a while (DoorReveal: so it shuts or opens while
+## the camera is on it). It ignores its buttons and levers until let go.
+var held := false
 var _passed := false   # entrance: the player has come up through it, so it stays shut
 var _triggers: Array[Node] = []
 var _close_triggers: Array[Node] = []
@@ -111,14 +114,14 @@ func _ready() -> void:
 # Waking up after the Tower put our room to sleep: a button or lever in another
 # room may have changed meanwhile. Nobody could see us, so jump straight there.
 func _notification(what: int) -> void:
-	if what != NOTIFICATION_ENABLED or Engine.is_editor_hint() or entrance or _lamp == null:
+	if what != NOTIFICATION_ENABLED or Engine.is_editor_hint() or entrance or _lamp == null or held:
 		return
 	if _wants_open() != is_open:
 		_set_open(not is_open, true)
 
 
 func _physics_process(_delta: float) -> void:
-	if Engine.is_editor_hint():
+	if Engine.is_editor_hint() or held:
 		return
 	var want_open: bool
 	if entrance:
@@ -202,6 +205,11 @@ func _find_nodes(paths: Array[NodePath]) -> Array[Node]:
 
 
 # --- Buttons and levers ---
+
+## Its buttons and levers want it the other way (it will open or shut once it's not held).
+func would_move() -> bool:
+	return not entrance and _wants_open() != is_open
+
 
 func _wants_open() -> bool:
 	if _any_on(_close_triggers):
