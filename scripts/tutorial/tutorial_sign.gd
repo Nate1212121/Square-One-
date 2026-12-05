@@ -120,6 +120,8 @@ func _fit() -> void:
 	_label.custom_minimum_size = Vector2(max_width, 0)
 	_label.size = Vector2(max_width, 0)
 	for i in 2:
+		if not is_inside_tree():
+			return   # (taken out of the game while it waited: F6 on a room scene swaps it for the game)
 		await get_tree().process_frame
 		if not is_instance_valid(_label):
 			return
@@ -129,6 +131,8 @@ func _fit() -> void:
 	# narrower to the widest line, then measure again at that width
 	_label.custom_minimum_size = Vector2(width, 0)
 	_label.size = Vector2(width, 0)
+	if not is_inside_tree():
+		return
 	await get_tree().process_frame
 	if not is_instance_valid(_label):
 		return

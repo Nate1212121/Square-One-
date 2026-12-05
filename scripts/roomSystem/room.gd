@@ -3,10 +3,17 @@ class_name Room
 extends Node2D
 # Put this on the root of every room scene. The room starts at this node (its top-left
 # corner) and is size_in_screens screens big; the editor draws its outline in orange.
+#
+# Testing a room: open its scene and press F6 (Run Current Scene). The game starts with Dad
+# in the Tower's copy of the room, the story set up as if he got there (StoryDirector
+# _start_in_test_room). A room scene that isn't in the Tower yet gets added beside it.
+# Put an active DebugStart in the room to start at a spot of your own.
 
 signal reset   # the player died in this room: guards, turrets and levers go back to how they started
 
 const SCREEN := Vector2(400, 224)   # 50 x 28 tiles (8 px)
+const GAME_SCENE := "res://scenes/game.tscn"
+const TEST_META := &"test_room"     # (on the root Window: the room scene F6 was pressed on)
 
 @export var size_in_screens := Vector2i(1, 1):
 	set(value):
@@ -30,10 +37,23 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		set_notify_local_transform(true)   # so we can snap when moved inside a Tower
 	else:
+		if get_tree().current_scene == self:
+			_play_in_game()   # (F6 on this room's scene)
+			return
 		add_to_group("rooms")
 		if respawn_breakables:
 			_remember_breakables()
 			reset.connect(_respawn_breakables)
+
+
+# Run Current Scene (F6) on a room scene: play it in the game instead (a room alone has no
+# Dad, camera or story). The StoryDirector reads the meta and starts Dad in this room.
+func _play_in_game() -> void:
+	process_mode = Node.PROCESS_MODE_DISABLED
+	hide()
+	get_tree().root.set_meta(TEST_META, scene_file_path)
+	print("Room: testing %s in the game (F6 on a room scene)." % scene_file_path.get_file())
+	get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 
 
 # --- Respawning breakable tiles ----------------------------------------------

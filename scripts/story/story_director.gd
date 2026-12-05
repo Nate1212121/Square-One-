@@ -8,6 +8,7 @@ extends Node
 
 const HUD_SCENE := preload("res://scenes/story/story_hud.tscn")
 const EXECUTION_SCENE := "res://scenes/story/execution.tscn"
+const DEBUG_START := preload("res://scripts/roomSystem/debug_start.gd")
 const TICK_SOUND := preload("res://assets/sound effects/tick.wav")
 
 # A room's countdown: per screen of room, the first timed room gets START_SECONDS, each room
@@ -114,7 +115,15 @@ func _ready() -> void:
 	add_child(preload("res://scripts/ui/progress_hud.gd").new())   # the progress bar: to the trophy, then the escape
 	add_child(preload("res://scripts/ui/interact_prompt.gd").new())   # E over levers, binoculars, keycard doors
 	GameSettings.load_settings()
-	if GameSettings.checkpoints and checkpoint != "":
+	var test_scene := String(get_tree().root.get_meta(Room.TEST_META, ""))
+	if test_scene != "":
+		# F6 on a room scene (scripts/roomSystem/room.gd): straight into that room
+		checkpoint = ""
+		run_time = 0.0
+		run_retries = 0
+		run_skipped = true   # (a test run sets no best time)
+		_start_in_test_room.call_deferred(test_scene)
+	elif GameSettings.checkpoints and checkpoint != "":
 		_start_at_checkpoint.call_deferred()
 	else:
 		checkpoint = ""
@@ -313,6 +322,58 @@ func _start_at_checkpoint() -> void:
 			_retry_bonus = true   # (the first room's countdown is generous after being caught)
 			skip_to(r)
 			return
+
+
+# Testing: F6 on a room scene starts the game in the Tower's copy of that room, set up as if
+# Dad got there (skip_to: past the trophy, the chase is on; before it, all calm). A room scene
+# that isn't in the Tower yet is added to it, off to the right of everything. An active
+# DebugStart inside the room puts Dad on it instead of the room's start.
+func _start_in_test_room(path: String) -> void:
+	for f in 3:
+		await get_tree().physics_frame   # (the Tower places Dad in its start room first)
+	var tower := get_tree().root.find_child("Tower", true, false)
+	if tower == null or not tower.has_method("get_rooms"):
+		push_warning("StoryDirector: no Tower, can't test %s" % path)
+		return
+	var target: Node2D = null
+	for r in tower.get_rooms():
+		if r.scene_file_path == path:
+			target = r
+			break
+	if target == null:
+		target = _add_test_room(tower, path)
+		if target == null:
+			push_warning("StoryDirector: %s isn't a room scene, starting normally" % path)
+			return
+	var waited := 0
+	while busy and waited < 600:   # (skip_to waits for any intro pan to finish)
+		await get_tree().physics_frame
+		waited += 1
+	skip_to(target)
+	for node in target.find_children("*", "Marker2D", true, false):
+		if node.get_script() == DEBUG_START and node.active:
+			player.global_position = node.global_position
+			player.velocity = Vector2.ZERO
+			break
+	print("StoryDirector: testing %s (%s), Dad at %s" % [target.name, path.get_file(), player.global_position])
+
+
+# A room scene that isn't in the Tower, added for testing: to the right of every other room.
+func _add_test_room(tower: Node, path: String) -> Node2D:
+	var packed := load(path) as PackedScene
+	if packed == null:
+		return null
+	var room := packed.instantiate()
+	if not room is Room:
+		room.free()
+		return null
+	var right := 0.0
+	for r in tower.get_rooms():
+		right = maxf(right, r.get_world_rect().end.x)
+	room.position = Vector2(snappedf(right + 400.0, 8.0), 0.0)
+	tower.add_child(room)
+	print("StoryDirector: %s isn't in the Tower, added it at %s for testing" % [path.get_file(), room.position])
+	return room
 
 
 # A new floor: its name fades in under the countdown for a moment ("floor 3  lobby"), so the
