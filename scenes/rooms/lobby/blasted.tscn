@@ -67,6 +67,7 @@ color = Color(0.3, 0.85, 0.35, 1)
 z_as_relative = false
 position = Vector2(81, 47)
 text = "What can you do before pressing this button?"
+max_width = 200.0
 
 [node name="HintSign2" parent="." unique_id=958175970 instance=ExtResource("7_wt702")]
 z_as_relative = false

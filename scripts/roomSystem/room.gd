@@ -13,7 +13,7 @@ const TEST_META := &"test_room"
 		size_in_screens = value.max(Vector2i.ONE)
 		queue_redraw()
 
-@export var respawn_breakables := false
+@export var respawn_breakables := true
 
 @export_tool_button("Fill Background With Wall", "Paint") var fill_background_button := fill_background_with_wall
 

@@ -93,6 +93,8 @@ func recall_all() -> void:
 
 func bring_all_home() -> void:
 	for fist: Polygon2D in thrown.keys():
+		if thrown[fist].quip_left > 0:
+			_throws_to_line = 1
 		thrown[fist].queue_free()
 		show_fist(fist)
 		fist.scale = Vector2.ONE

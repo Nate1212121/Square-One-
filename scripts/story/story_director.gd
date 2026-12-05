@@ -138,7 +138,7 @@ func _check_for_new_room() -> void:
 	_visited[here] = true
 	room = here
 	rooms_seen += 1
-	if (woken or _has_trophy(here)) and here.has_node("EntranceHatch"):
+	if _has_trophy(here) or (woken and here.has_node("EntranceHatch")):
 		checkpoint = String(here.name)
 	if here.has_signal("reset") and not here.reset.is_connected(_on_room_reset):
 		here.reset.connect(_on_room_reset.bind(here))
