@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://j230mp4rs5y8" path="res://scripts/tiles/metal_autotile.gd" id="4_qxhhn"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="5_wcsbq"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="6_qxhhn"]
+[ext_resource type="PackedScene" path="res://scenes/tutorial/hint_sign.tscn" id="7_qxhhn"]
 
 [node name="SampleRoom" type="Node2D" unique_id=1189043717]
 script = ExtResource("1_agnqh")
@@ -34,3 +35,8 @@ position = Vector2(32, 432)
 position = Vector2(384, 177)
 vertical = true
 trigger_paths = Array[NodePath]([NodePath("../PuzzleButton")])
+
+[node name="HintSign" parent="." unique_id=503532804 instance=ExtResource("7_qxhhn")]
+z_as_relative = false
+position = Vector2(312, 352)
+text = "Pound on THE BREAKABLE BLOCKS (in the right order though)"

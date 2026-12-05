@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_1.tscn" id="2_r"]
 [ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_2.tscn" id="3_r"]
 [ext_resource type="PackedScene" path="res://scenes/climb/floor_01_a.tscn" id="4_r"]
-[ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_3.tscn" id="5_r"]
+[ext_resource type="PackedScene" uid="uid://dl5wohdqyte38" path="res://scenes/tutorial/tutorial_3.tscn" id="5_r"]
 [ext_resource type="PackedScene" path="res://scenes/climb/floor_01_b.tscn" id="6_r"]
 [ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_4.tscn" id="7_r"]
 [ext_resource type="PackedScene" path="res://scenes/climb/floor_01_c.tscn" id="8_r"]
@@ -63,7 +63,7 @@ z_index = -100
 script = ExtResource("17_r")
 
 [node name="DebugStart" type="Marker2D" parent="." unique_id=1955314717]
-position = Vector2(-5592, -240)
+position = Vector2(-5696, -248)
 script = ExtResource("16_r")
 active = false
 
