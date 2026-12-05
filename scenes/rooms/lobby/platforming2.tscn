@@ -5,6 +5,8 @@
 [ext_resource type="Script" uid="uid://j230mp4rs5y8" path="res://scripts/tiles/metal_autotile.gd" id="4_tm2al"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="5_wqfyn"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="6_k7oix"]
+[ext_resource type="Script" uid="uid://d1vswd5ycdof6" path="res://scripts/tutorial/trick_ghost.gd" id="7_yc2dk"]
+[ext_resource type="Resource" path="res://ghosts/room3.tres" id="8_mc0w0"]
 [ext_resource type="Script" uid="uid://5pahkej6wd1d" path="res://scripts/tiles/background_autotile.gd" id="20_bgauto"]
 
 [node name="Platformin2" type="Node2D" unique_id=1189043717]
@@ -35,3 +37,10 @@ position = Vector2(384, 176)
 vertical = true
 trigger_paths = Array[NodePath]([NodePath("../PuzzleButton")])
 color = Color(0.3, 0.85, 0.35, 1)
+
+[node name="TrickGhost" type="Node2D" parent="." unique_id=1333299601]
+position = Vector2(129.94135, 65.978615)
+script = ExtResource("7_yc2dk")
+recording = ExtResource("8_mc0w0")
+appear_after = 20.0
+metadata/_custom_type_script = "uid://d1vswd5ycdof6"

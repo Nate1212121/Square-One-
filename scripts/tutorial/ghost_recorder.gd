@@ -26,11 +26,18 @@ func _start():
 	recording = true
 	rec = GhostRecording.new()
 	rec.start_position = player.global_position
+	# Remember the room too, so a TrickGhost dropped into that room's scene can put itself
+	# in the right spot (the room scene doesn't know where the room sits in the tower).
+	for room in get_tree().get_nodes_in_group("rooms"):
+		if room.get_world_rect().has_point(player.global_position):
+			rec.room_scene = room.scene_file_path
+			rec.room_offset = player.global_position - room.global_position
+			break
 	positions.clear()
 	part_positions.clear()
 	part_rotations.clear()
 	part_scales.clear()
-	print_debug("START RECORDING")
+	print_debug("START RECORDING in ", rec.room_scene if rec.room_scene else "no room")
 
 func _physics_process(delta: float) -> void:
 	if not recording: return

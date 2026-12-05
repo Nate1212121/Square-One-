@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://j230mp4rs5y8" path="res://scripts/tiles/metal_autotile.gd" id="4_u7bt8"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="5_dropbx"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="6_dropbx"]
+[ext_resource type="PackedScene" path="res://scenes/tutorial/hint_sign.tscn" id="7_wt702"]
 
 [node name="SampleRoom" type="Node2D" unique_id=1189043717]
 script = ExtResource("1_gvu8r")
@@ -61,3 +62,14 @@ position = Vector2(384, 176)
 vertical = true
 trigger_paths = Array[NodePath]([NodePath("../GreenButton")])
 color = Color(0.3, 0.85, 0.35, 1)
+
+[node name="HintSign" parent="." unique_id=326259009 instance=ExtResource("7_wt702")]
+z_as_relative = false
+position = Vector2(81, 47)
+text = "What can you do before pressing this button?"
+
+[node name="HintSign2" parent="." unique_id=958175970 instance=ExtResource("7_wt702")]
+z_as_relative = false
+position = Vector2(274, 98)
+appear_after = 60.0
+text = "Hint: Put Something inside the kid barrier before going up"

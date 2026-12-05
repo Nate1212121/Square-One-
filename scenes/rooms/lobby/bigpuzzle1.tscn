@@ -9,6 +9,10 @@
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/lever.tscn" id="6_hiyeu"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/keycard_door.tscn" id="7_qm3fk"]
 [ext_resource type="PackedScene" path="res://scenes/keycard_guard.tscn" id="8_vlpc0"]
+[ext_resource type="Script" uid="uid://d1vswd5ycdof6" path="res://scripts/tutorial/trick_ghost.gd" id="13_4bjqn"]
+[ext_resource type="Resource" path="res://ghosts/twobytwo.tres" id="14_s5lxk"]
+[ext_resource type="Resource" path="res://ghosts/groundpound.tres" id="15_jc27t"]
+[ext_resource type="Resource" path="res://ghosts/falling.tres" id="16_ib0bl"]
 [ext_resource type="Script" uid="uid://5pahkej6wd1d" path="res://scripts/tiles/background_autotile.gd" id="20_bgauto"]
 [ext_resource type="Script" uid="uid://bemqwpx64xsat" path="res://scripts/roomSystem/room_intro_pan.gd" id="21_intropan"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/binoculars.tscn" id="22_binoculars"]
@@ -90,10 +94,12 @@ shots_per_burst = 5
 [node name="Lever" parent="." unique_id=220522814 instance=ExtResource("6_hiyeu")]
 position = Vector2(147, 432)
 reveal_doors = Array[NodePath]([NodePath("../PistonDoor3"), NodePath("../PistonDoor")])
+stays_flicked = true
 
 [node name="Lever2" parent="." unique_id=1432492723 instance=ExtResource("6_hiyeu")]
 position = Vector2(66, 432)
 reveal_doors = Array[NodePath]([NodePath("../PistonDoor4"), NodePath("../PistonDoor2")])
+stays_flicked = true
 
 [node name="KeycardDoor" parent="." unique_id=1303789129 instance=ExtResource("7_qm3fk")]
 position = Vector2(592, 48)
@@ -158,5 +164,26 @@ color = Color(0.68, 0.42, 0.95, 1)
 [node name="IntroPan" type="Node" parent="." unique_id=854438761]
 script = ExtResource("21_intropan")
 
-[node name="Binoculars" parent="." instance=ExtResource("22_binoculars")]
+[node name="Binoculars" parent="." unique_id=1761742972 instance=ExtResource("22_binoculars")]
 position = Vector2(372, 432)
+
+[node name="TrickGhost" type="Node2D" parent="." unique_id=923614983]
+position = Vector2(259.34937, 425.92523)
+script = ExtResource("13_4bjqn")
+recording = ExtResource("14_s5lxk")
+appear_after = 15.0
+metadata/_custom_type_script = "uid://d1vswd5ycdof6"
+
+[node name="TrickGhost2" type="Node2D" parent="." unique_id=28743591]
+position = Vector2(525.0365, 281.924)
+script = ExtResource("13_4bjqn")
+recording = ExtResource("15_jc27t")
+appear_after = 15.0
+metadata/_custom_type_script = "uid://d1vswd5ycdof6"
+
+[node name="TrickGhost3" type="Node2D" parent="." unique_id=455671723]
+position = Vector2(186.10284, 145.92404)
+script = ExtResource("13_4bjqn")
+recording = ExtResource("16_ib0bl")
+appear_after = 15.0
+metadata/_custom_type_script = "uid://d1vswd5ycdof6"

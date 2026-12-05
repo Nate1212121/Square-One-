@@ -1,7 +1,8 @@
 class_name Lever
 extends Node2D
 # Lever that shuts turrets off and opens doors. Flick it by pressing E ("interact")
-# next to it, or by hitting it with a thrown hand. Resets when its room resets.
+# next to it, or by hitting it with a thrown hand. Resets when its room resets
+# (unless Stays Flicked is on).
 
 signal flipped   # turrets (and their wires) listen for this
 
@@ -19,6 +20,9 @@ const HAND_HIT_SPEED := 40.0        # a thrown hand at least this fast flicks it
 ## Doors to show the first time it's flicked: the camera cuts to each in turn (in this
 ## order) and watches it shut or open, then cuts back to Dad (see DoorReveal).
 @export var reveal_doors: Array[NodePath] = []
+## Once flicked, it stays flicked when the room resets (the player dying or restarting),
+## so its doors stay as it left them and its turrets stay off.
+@export var stays_flicked := false
 
 var is_flipped := false
 var player: CharacterBody2D
@@ -71,6 +75,8 @@ func flip() -> void:
 
 
 func reset() -> void:
+	if stays_flicked and is_flipped:
+		return
 	is_flipped = false
 	handle.rotation = off_angle
 	base.frame = 0

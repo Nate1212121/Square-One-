@@ -25,6 +25,7 @@ const BEAM := preload("res://assets/sprites/story/alarm_beam.png")
 const RED_WINDOWS := preload("res://assets/sprites/story/alarm_windows.png")
 
 const SCREEN_MIDDLE := Vector2(200, 112)
+const SKY_AT := Vector2(-8, -56)   # the sky's top-left (it runs from over the roof down to the street)
 const TOWER_X := 112.0
 const FLOOR_TOP := 62.0          # the tower's first floor, and each floor's height (build_story.py)
 const FLOOR_H := 24.0
@@ -60,13 +61,9 @@ func _ready() -> void:
 
 
 func _build() -> void:
-	var sky := Sprite2D.new()
-	sky.texture = SKY
-	sky.position = SCREEN_MIDDLE
-	sky.z_index = -20            # under the world (whose sprites keep the intro's z order)
-	add_child(sky)
 	world = Node2D.new()
 	add_child(world)
+	_sprite(SKY, SKY_AT, -20)    # the sky hangs behind the city, as in the intro
 	for beam_i in 2:             # the beams turn behind the tower (they light the sky, not the glass)
 		var beam := _sprite(BEAM, Vector2.ZERO, -12)
 		beam.offset = Vector2(0, -BEAM.get_height() / 2.0)
