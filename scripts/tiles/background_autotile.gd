@@ -66,6 +66,12 @@ const SWITCH := Vector2i(2, 2)
 const SCONCE := Vector2i(3, 2)
 const PILLAR := Vector2i(0, 3)     # 2 wide: capital, shaft (repeat), base
 
+# In the game this layer sits on the back wall's z (our rooms' BackWall is at -10 too), under
+# the wires (z -3, scripts/puzzle/conduit.gd), the props and the doors. The friend's rooms save
+# it at z -2, which drew the wall over every wire in them. Game only: in the editor the saved
+# value stays as it is, so the scenes don't change when saved.
+const BACK_WALL_Z := -10
+
 const N := Vector2i(0, -1)
 const S := Vector2i(0, 1)
 const E := Vector2i(1, 0)
@@ -109,6 +115,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	set_process(Engine.is_editor_hint())
+	if not Engine.is_editor_hint():
+		z_index = mini(z_index, BACK_WALL_Z)
 
 
 # Editor: a few times a second, see if the Foreground changed.
