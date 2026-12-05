@@ -10,8 +10,8 @@
 [ext_resource type="Script" uid="uid://burefs7ekd1aa" path="res://scripts/story/room_cutscene.gd" id="8_1rqgy"]
 [ext_resource type="AudioStream" uid="uid://d3ke2a33nojto" path="res://assets/sound effects/spring.wav" id="9_2bhsp"]
 [ext_resource type="AudioStream" uid="uid://37cc0k7k0od4" path="res://assets/sound effects/crash.wav" id="10_ff0y2"]
-[ext_resource type="Texture2D" uid="uid://dvweqk8y6pv3u" path="res://assets/TEMP/sprites/slime_body.png" id="12_ccry7"]
-[ext_resource type="Texture2D" uid="uid://d2rbwu4dm0ymj" path="res://assets/TEMP/sprites/slime_baby.png" id="13_cbug1"]
+[ext_resource type="Texture2D" uid="uid://cfytsb6ehr2ic" path="res://assets/sprites/characters/dad.png" id="12_ccry7"]
+[ext_resource type="Texture2D" uid="uid://c1u0grdparcsg" path="res://assets/sprites/characters/kid.png" id="13_cbug1"]
 [ext_resource type="FontFile" uid="uid://dn63v5t1xtxyj" path="res://assets/fonts/PIXY.ttf" id="13_leajd"]
 
 [sub_resource type="Animation" id="Animation_leajd"]
@@ -533,16 +533,14 @@ visible = false
 position = Vector2(168, 194)
 
 [node name="Body" type="Sprite2D" parent="TrophyCutscene/DadPuppet" unique_id=1158694132]
-self_modulate = Color(0.45, 0.86, 0.33, 1)
 texture = ExtResource("12_ccry7")
+hframes = 4
 
 [node name="LeftKid" type="Sprite2D" parent="TrophyCutscene/DadPuppet" unique_id=754456933]
-self_modulate = Color(0.45, 0.86, 0.33, 1)
 position = Vector2(-9, 2)
 texture = ExtResource("13_cbug1")
 
 [node name="RightKid" type="Sprite2D" parent="TrophyCutscene/DadPuppet" unique_id=2123669701]
-self_modulate = Color(0.45, 0.86, 0.33, 1)
 position = Vector2(9, 2)
 texture = ExtResource("13_cbug1")
 
