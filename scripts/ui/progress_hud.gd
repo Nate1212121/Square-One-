@@ -17,6 +17,7 @@ const FONT_SIZE := 10            # (PIXY is crisp at 10, 20, 30, 40)
 const SCREEN := Vector2i(400, 225)
 const LAYER := 21                # over the story HUD (20), under hold-to-skip (30) and the pause menu (60)
 const TROPHY_ROOM := "TrophyRoom"
+const START_ROOM := "AwardRoom"  # the bar starts once the award ceremony here is over (the user, 2026-12-04)
 const ROOF := "Roof"
 
 const GOLD := Color("e8c270")    # to the trophy
@@ -56,6 +57,8 @@ var progress := 0.0              # 0..1 of the current phase
 
 var _order := {}                 # room name -> its place in the Tower's order
 var _trophy_at := -1
+var _start_at := 0
+var _started := false            # the award ceremony is over: from here on the bar shows
 var _roof_at := -1
 var _pop := Pop.IDLE
 var _pop_t := 0.0
@@ -115,12 +118,20 @@ func _process(_delta: float) -> void:
 	if over and _roof_at >= 0:
 		here = _roof_at   # (the ending has the roof: the climb is done)
 	if here > furthest:
-		if furthest < 0:
-			furthest = here   # (the room the game starts in: nothing to show)
+		if furthest < 0 or not _started:
+			furthest = here   # (the room the game starts in, or still before the ceremony: nothing to show)
 		else:
 			var before := furthest
 			furthest = here
 			_on_further(before)
+	if not _started and _ceremony_over():
+		# The award ceremony just ended: the bar comes in at 0%, as if Dad had just come
+		# through a door (the user, 2026-12-04)
+		_started = true
+		var before_start := maxi(furthest, _start_at)
+		furthest = before_start
+		_pop = Pop.IDLE
+		_on_further(before_start)
 	phase = Phase.ESCAPE if _escaping() else Phase.TROPHY
 	progress = _progress_at(furthest, phase)
 	if _pop != Pop.IDLE and _pop_phase != phase:
@@ -130,7 +141,7 @@ func _process(_delta: float) -> void:
 	var dying: bool = player != null and is_instance_valid(player) and DeathEffect.is_dying(player)
 	_update_popup(dt, busy or over or dying)   # (dying: also a player frozen for a cutscene)
 
-	var strip_on := not busy and not over and not dying and furthest >= 0
+	var strip_on := _started and not busy and not over and not dying and furthest >= 0
 	_strip.modulate.a = move_toward(_strip.modulate.a, 1.0 if strip_on else 0.0, dt / STRIP_FADE)
 	_strip.visible = _strip.modulate.a > 0.0
 	if _strip.visible:
@@ -151,6 +162,19 @@ func _on_further(before: int) -> void:
 		_pop_t = 0.0
 	_pop_phase = now_phase
 	_to = _progress_at(furthest, now_phase)
+
+
+# The award ceremony has played (or Dad is already past the award hall: the floor select, a checkpoint).
+func _ceremony_over() -> bool:
+	if furthest > _start_at:
+		return true
+	var hall: Node = tower.get_node_or_null(START_ROOM) if tower else null
+	if hall == null:
+		return true
+	var cut: Node = hall.get_node_or_null("AwardCutscene")
+	if cut == null:
+		return true
+	return bool(cut.get("_played")) and not bool(cut.get("playing")) and not bool(director.busy)
 
 
 func _stop_popup() -> void:
@@ -209,6 +233,7 @@ func _find_things() -> bool:
 			_order[String(rooms[i].name)] = i
 		# (names, not the nodes: the ending clears the rooms below the roof away)
 		_trophy_at = int(_order.get(TROPHY_ROOM, -1))
+		_start_at = int(_order.get(START_ROOM, 0))
 		_roof_at = int(_order.get(ROOF, rooms.size() - 1))
 	return true
 
@@ -237,7 +262,8 @@ func _progress_at(place: int, which: Phase) -> float:
 	if place < 0:
 		return 0.0
 	if which == Phase.TROPHY:
-		return 1.0 if _trophy_at <= 0 else clampf(float(place) / _trophy_at, 0.0, 1.0)
+		var span := _trophy_at - _start_at
+		return 1.0 if span <= 0 else clampf(float(place - _start_at) / span, 0.0, 1.0)
 	var start := maxi(_trophy_at, 0)
 	if _roof_at <= start:
 		return 1.0
