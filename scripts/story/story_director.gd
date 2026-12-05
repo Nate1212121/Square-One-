@@ -63,6 +63,12 @@ var _trophy_moment: TrophyMoment
 var _big_caption: Label
 var _swarm: TimeUpSwarm
 var _restart_hint: Label
+# The room Dad is in now (even one he's been in before) and how long he's been in it: in a calm
+# room the "R: restart room" hint shows after STUCK_HINT_AFTER seconds there (2026-12-04, the
+# user: "you can still get soft locked": in the tutorial nothing said R was there).
+const STUCK_HINT_AFTER := 45.0
+var _here: Node2D
+var _here_for := 0.0
 
 
 func _ready() -> void:
@@ -117,7 +123,8 @@ func _physics_process(delta: float) -> void:
 	_check_for_new_room()
 	if not climb_over:
 		run_time += delta
-	_restart_hint.visible = running and not busy
+	_here_for += delta
+	_restart_hint.visible = not busy and not climb_over and (running or _here_for >= STUCK_HINT_AFTER)
 	if running and not busy and not DeathEffect.is_dying(player):   # (the clock stops while a cutscene or a room's intro pan plays)
 		_count_down(delta)
 	_update_music(delta)
@@ -135,6 +142,9 @@ func _check_for_new_room() -> void:
 	if climb_over:
 		return
 	var here := CutsceneTools.room_at(get_tree(), player.global_position)
+	if here != _here:
+		_here = here
+		_here_for = 0.0
 	if here == null or here == room or _visited.has(here):
 		return
 	_visited[here] = true
