@@ -8,6 +8,7 @@ const LAYER := 60
 const DIM := Color(0, 0, 0, 0.55)
 const LABEL_WIDTH := 64.0
 const SLIDER_WIDTH := 84.0
+const SKIP_LIST_WIDTH := 120.0
 const SAMPLE_SOUND := "button_down"
 
 enum Leave { NONE, RESUME, TITLE, RESTART, SKIP }
@@ -334,6 +335,9 @@ func _build() -> void:
 	skip_label.text = "floor"
 	skip_row.add_child(skip_label)
 	_skip_list = OptionButton.new()
+	_skip_list.fit_to_longest_item = false
+	_skip_list.clip_text = true
+	_skip_list.custom_minimum_size.x = SKIP_LIST_WIDTH
 	_skip_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	skip_row.add_child(_skip_list)
 	skip_row.add_child(_button("go", _on_skip))
