@@ -6,14 +6,14 @@ const EXECUTION_SCENE := "res://scenes/story/execution.tscn"
 const DEBUG_START := preload("res://scripts/roomSystem/debug_start.gd")
 const TICK_SOUND := preload("res://assets/sound effects/tick.wav")
 
-const START_SECONDS := 30.0
+const START_SECONDS := 40.0
 const SECONDS_LOST_PER_ROOM := 1.0
-const MIN_SECONDS := 18.0
+const MIN_SECONDS := 28.0
 const SECONDS_PER_SWITCH := 4.0
 const PAR_FACTOR := 1.0
-const PAR_SLACK := 4.0
+const PAR_SLACK := 14.0
 const RETRY_FACTOR := 1.6
-const RETRY_SLACK := 10.0
+const RETRY_SLACK := 20.0
 var _retry_bonus := false
 
 @export var warning_lines := PackedStringArray([
