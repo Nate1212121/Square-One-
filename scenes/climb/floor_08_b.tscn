@@ -99,11 +99,6 @@ vertical = true
 color = Color(0.95, 0.45, 0.75, 1)
 trigger_paths = Array[NodePath]([NodePath("../Button3")])
 
-[node name="Guard2" parent="." instance=ExtResource("13_r")]
-position = Vector2(464, 90)
-start_facing = 1
-starts_at_desk = false
-
 [node name="Printer1" parent="." instance=ExtResource("15_r")]
 position = Vector2(600, 96)
 
