@@ -163,7 +163,8 @@ func _check_for_new_room() -> void:
 		here.reset.connect(_on_room_reset.bind(here))
 	if running:
 		_start_countdown()
-	elif not woken and rooms_seen == calm_rooms + 1 and not busy and not _has_trophy(here):
+	elif not woken and rooms_seen == calm_rooms + 1 and not busy and not _has_trophy(here) \
+			and not _trophy_waiting():
 		_play_warning()
 
 
@@ -206,6 +207,29 @@ func _dad_takes_trophy(trophy: Node2D = null) -> void:
 
 
 # A room with a trophy still in it waits for the trophy to be taken before the warning.
+# A trophy still on its stand somewhere in the tower: then only taking it wakes the building
+# (2026-12-04: the friend's award hall and rooms come between the tutorials and the trophy room).
+func _trophy_waiting() -> bool:
+	for trophy in get_tree().get_nodes_in_group("trophy"):
+		if not trophy.taken:
+			return true
+	return false
+
+
+# Rooms before the trophy room in the Tower's order (the tutorials, the award hall, the friend's
+# rooms): skipping to one of them starts no chase.
+func _before_trophy(target: Node2D) -> bool:
+	var tower := target.get_parent()
+	if tower == null or not tower.has_method("get_rooms"):
+		return false
+	for r in tower.get_rooms():
+		if r == target:
+			return true
+		if String(r.name) == "TrophyRoom":
+			return false
+	return false
+
+
 func _has_trophy(a_room: Node) -> bool:
 	for trophy in get_tree().get_nodes_in_group("trophy"):
 		if a_room.is_ancestor_of(trophy) and not trophy.taken:
@@ -309,9 +333,9 @@ func skip_to(target: Node2D) -> void:
 		spot = tower.respawn_point(target)
 	if spot == null:
 		spot = target.get_world_rect().get_center()
-	var tutorial := false
+	var tutorial := _before_trophy(target)
 	if tower and "tutorial_rooms" in tower:
-		tutorial = target in tower.tutorial_rooms
+		tutorial = tutorial or target in tower.tutorial_rooms
 	for t in get_tree().get_nodes_in_group("trophy"):
 		if not tutorial and not target.is_ancestor_of(t) and not t.taken:
 			t.taken = true   # (skipping past the steal: the trophy's gone from its stand...)
