@@ -8,7 +8,8 @@ extends Node2D
 #  2. The crowd gasps.
 #  3. Two guards come on from both sides and carry Dad off the stage.
 #  4. Outside, the tower at night (AlarmCutaway's art): Dad gets thrown out of the lobby doors,
-#     and the camera follows the trophy up the tower to the top floor.
+#     and the camera follows the trophy up the tower to the trophy room's floor (mid-tower:
+#     the 8 timed floors and the roof are above it).
 #  5. Back down to Dad, looking up: "I gotta get that trophy... 'cause I am the best dad!"
 # Then Dad is back at the award hall's door, with the lobby door open across the hall.
 # Holding Space skips it (HoldToSkip, bottom-right corner).
@@ -30,6 +31,11 @@ const FLOOR_COLOR := Color(0.2, 0.24, 0.31)
 const STAGE_Y := 162.0               # Dad's middle, standing on the stage
 const STREET_Y := 470.0              # (AlarmCutaway's street and lobby doors)
 const DOOR_X := 200.0
+const LAND_X := 312.0                # Dad lands on the street, right of the tower
+# The trophy room's floor: in the middle of the tower, not the top (8 floors and the roof
+# are above it). Floors counted from the top of AlarmCutaway's tower (14 floors).
+const TROPHY_FLOOR := 8
+const TROPHY_Y := AlarmCutaway.FLOOR_TOP + TROPHY_FLOOR * AlarmCutaway.FLOOR_H + 12.0
 
 var _cut: RoomCutscene
 var _skipped := false
@@ -215,7 +221,7 @@ func _outside() -> void:
 	outside.world.add_child(dad)
 	var guard := CutsceneTools.guard_puppet()
 	guard.position = Vector2(DOOR_X + 6, STREET_Y - 7)
-	guard.scale.x = -1
+	guard.scale.x = 1   # (facing Dad, out on the street to the right)
 	guard.z_index = -3
 	guard.hide()
 	outside.world.add_child(guard)
@@ -235,17 +241,17 @@ func _outside() -> void:
 	guard.show()
 	Sfx.play(self, "door_open")
 	var throw := _tween()
-	throw.tween_property(dad, "position", Vector2(DOOR_X - 60, STREET_Y - 6), 0.5)
+	throw.tween_property(dad, "position", Vector2(LAND_X, STREET_Y - 6), 0.5)
 	var hop := _tween()
 	hop.tween_property(dad, "position:y", STREET_Y - 26, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	hop.tween_property(dad, "position:y", STREET_Y - 6, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	dad.scale.x = -1
+	dad.scale.x = 1
 	await _beat(0.5)
 	Sfx.play(self, "land_hard")
 	CutsceneTools.shake_camera(self, 2.0)
 	var squash := _tween()
-	squash.tween_property(dad, "scale", Vector2(-1.3, 0.7), 0.06)
-	squash.tween_property(dad, "scale", Vector2(-1, 1), 0.15)
+	squash.tween_property(dad, "scale", Vector2(1.3, 0.7), 0.06)
+	squash.tween_property(dad, "scale", Vector2(1, 1), 0.15)
 	await _beat(0.5)
 	guard.hide()
 	Sfx.play(self, "door_close")
@@ -253,11 +259,11 @@ func _outside() -> void:
 	# The trophy goes up the tower, the camera with it
 	trophy.show()
 	Sfx.play(self, "trophy_chime", 0.8)
-	var up_time := 2.6
+	var up_time := 1.8
 	var rise := _tween()
-	rise.tween_property(trophy, "position:y", AlarmCutaway.FLOOR_TOP + 10, up_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	rise.tween_property(trophy, "position:y", TROPHY_Y, up_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	var pan := _tween()
-	pan.tween_method(outside._look_at, AlarmCutaway.BOTTOM_Y, AlarmCutaway.TOP_Y, up_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	pan.tween_method(outside._look_at, AlarmCutaway.BOTTOM_Y, TROPHY_Y, up_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _beat(up_time + 0.1)
 	if _skipped:
 		outside.queue_free()
@@ -271,10 +277,10 @@ func _outside() -> void:
 	await _beat(0.9)
 	glint.queue_free()
 	# Back down to Dad, looking up at it
-	dad.scale.x = 1
+	dad.scale.x = -1   # (facing the tower)
 	var down := _tween()
-	down.tween_method(outside._look_at, AlarmCutaway.TOP_Y, AlarmCutaway.BOTTOM_Y, 1.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	await _beat(1.7)
+	down.tween_method(outside._look_at, TROPHY_Y, AlarmCutaway.BOTTOM_Y, 1.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _beat(1.3)
 	if _skipped:
 		outside.queue_free()
 		return
