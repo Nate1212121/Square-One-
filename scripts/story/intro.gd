@@ -8,7 +8,8 @@ extends Node2D
 #  2. Dad's car (Dad and his two kids in the windows) pulls up, the barrier lifts, and it rolls
 #     down the ramp into the garage under the lobby, the camera closing in on it.
 # Shot like a film: black bars top and bottom, the captions in the bottom bar (one line each:
-# PIXY at 20 px in 384 px). Any key skips (it says so in the top bar). About 8.5 s.
+# PIXY at 20 px in 384 px). Holding Space skips it (HoldToSkip: "hold [SPACE] to skip" in the
+# bottom-right corner, just over the bottom bar so it never covers a caption). About 8.5 s.
 
 const GAME_SCENE := "res://scenes/game.tscn"
 const LINES := [
@@ -33,6 +34,7 @@ const PARK_X := 196.0            # and parks here, under the lobby
 const GUARD_WALK := Vector2(150, 206)  # the lobby guard walks between these x's
 
 const BARRIER_SOUND := preload("res://assets/sound effects/trapdoor.wav")
+const HOLD_TO_SKIP := preload("res://scripts/ui/hold_to_skip.gd")
 
 @onready var cam: Camera2D = $Camera2D
 @onready var car: Sprite2D = $Car
@@ -43,6 +45,7 @@ const BARRIER_SOUND := preload("res://assets/sound effects/trapdoor.wav")
 
 var guard: Node2D
 var _done := false
+var _skip_prompt: HOLD_TO_SKIP
 
 
 func _ready() -> void:
@@ -52,12 +55,12 @@ func _ready() -> void:
 	$Lobby.add_child(guard)
 	_guard_paces()
 	_build_letterbox()
+	_skip_prompt = HOLD_TO_SKIP.new()
+	_skip_prompt.bottom_margin = int(BAR_H) + 3   # (over the bottom bar: the captions are in it)
+	add_child(_skip_prompt)
+	_skip_prompt.skipped.connect(_start_game)
+	_skip_prompt.open()
 	_play_story()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_pressed() and not event.is_echo() and (event is InputEventKey or event is InputEventMouseButton):
-		_start_game()
 
 
 func _play_story() -> void:
@@ -69,7 +72,7 @@ func _play_story() -> void:
 	_start_game()
 
 
-# Black bars top and bottom, the caption in the bottom one, "any key: skip" in the top one.
+# Black bars top and bottom, the caption in the bottom one.
 func _build_letterbox() -> void:
 	var screen := $Overlay/Screen as Control
 	for y in [0.0, SCREEN.y - BAR_H]:
@@ -88,17 +91,6 @@ func _build_letterbox() -> void:
 	caption.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	screen.move_child(caption, -1)
 	screen.move_child(black, -1)     # (fades cover everything)
-	var skip := Label.new()
-	skip.text = "any key: skip"
-	skip.add_theme_font_size_override("font_size", 10)
-	skip.modulate = Color(1, 1, 1, 0.45)
-	skip.autowrap_mode = TextServer.AUTOWRAP_OFF
-	skip.position = Vector2(SCREEN.x - 156, 0)
-	skip.size = Vector2(150, BAR_H)
-	skip.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	skip.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	screen.add_child(skip)
-	screen.move_child(skip, black.get_index())
 
 
 # --- the tower ----------------------------------------------------------------------
@@ -208,6 +200,7 @@ func _start_game() -> void:
 	if _done:
 		return
 	_done = true
+	_skip_prompt.close()
 	var fade := create_tween()
 	fade.tween_property(black, "color:a", 1.0, 0.6)
 	await fade.finished

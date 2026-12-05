@@ -3,7 +3,7 @@ extends Node2D
 # Caught (time ran out): Dad stands in the Council's security office, his trophy inside him (he
 # gulped it down in the steal), guards on both sides. They pile on him one after another, the
 # trophy is squeezed out of him and pops out of the heap, and the guard on top catches it. "back to square one." and the game restarts.
-# Any key skips (after the first moment).
+# Holding Space skips it (after the first moment): HoldToSkip, in the bottom-right corner.
 
 const GAME_SCENE := "res://scenes/game.tscn"
 const CAPTION := "back to square one."
@@ -22,6 +22,7 @@ const TROPHY_APEX := Vector2(10, -78)
 const LEAP_SOUND := preload("res://assets/sound effects/jump.wav")
 const HURT_SOUND := preload("res://assets/sound effects/playerhurt.wav")
 const CATCH_SOUND := preload("res://assets/sound effects/button.wav")
+const HOLD_TO_SKIP := preload("res://scripts/ui/hold_to_skip.gd")
 
 @onready var dad: Sprite2D = $Slime
 @onready var kids: Array[Sprite2D] = [$LeftHand, $RightHand]
@@ -31,7 +32,7 @@ const CATCH_SOUND := preload("res://assets/sound effects/button.wav")
 var guards: Array[Node2D] = []   # in the order they jump
 var _landed := 0
 var _done := false
-var _skippable := false
+var _skip_prompt: HOLD_TO_SKIP
 
 
 func _ready() -> void:
@@ -40,13 +41,10 @@ func _ready() -> void:
 	trophy.position = Vector2(0, -6)   # (his middle)
 	trophy.scale = Vector2.ZERO
 	_add_guards()
+	_skip_prompt = HOLD_TO_SKIP.new()
+	add_child(_skip_prompt)
+	_skip_prompt.skipped.connect(_restart)
 	_play_story()
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if _skippable and event.is_pressed() and not event.is_echo() \
-			and (event is InputEventKey or event is InputEventMouseButton):
-		_restart()
 
 
 # Left and right in turn, so the heap builds from both sides.
@@ -67,7 +65,7 @@ func _add_guard(x: float, facing: int) -> Node2D:
 func _play_story() -> void:
 	screen.fade_in(0.5)
 	await _wait(0.7)
-	_skippable = true
+	_skip_prompt.open()   # (skippable from here)
 	await _dad_trembles()
 	if _done:
 		return
@@ -193,6 +191,7 @@ func _restart() -> void:
 	if _done:
 		return
 	_done = true
+	_skip_prompt.close()
 	await screen.fade_out(0.6).finished
 	await screen.type_caption(CAPTION, CAPTION.length() * 0.05).finished
 	await _wait(1.4)

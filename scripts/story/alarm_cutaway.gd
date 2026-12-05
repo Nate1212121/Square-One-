@@ -6,9 +6,8 @@ extends CanvasLayer
 # guards march in from both ends of the street, in step, into the lobby. Then back to Dad.
 # The same night and tower as the intro (scenes/story/intro.tscn), built here in code from
 # the same art (design-reference/src/build_story.py).
-# The first time it plays in full (about 8 s) and can't be skipped (a click is a throw, so a
-# stray one mustn't cut it). After "back to square one" it's short (just the alarm), and any
-# key or click skips it.
+# The first time it plays in full (about 8 s) and can't be skipped. After "back to square one"
+# it's short (just the alarm), and holding Space skips it (HoldToSkip, bottom-right corner).
 
 const SKY := preload("res://assets/sprites/story/night_sky.png")
 const SKYLINE_FAR := preload("res://assets/sprites/story/skyline_far.png")
@@ -23,6 +22,7 @@ const CAR := preload("res://assets/sprites/story/dad_car.png")
 const BEACON := preload("res://assets/sprites/story/alarm_beacon.png")
 const BEAM := preload("res://assets/sprites/story/alarm_beam.png")
 const RED_WINDOWS := preload("res://assets/sprites/story/alarm_windows.png")
+const HOLD_TO_SKIP := preload("res://scripts/ui/hold_to_skip.gd")
 
 const SCREEN_MIDDLE := Vector2(200, 112)
 const SKY_AT := Vector2(-8, -56)   # the sky's top-left (it runs from over the roof down to the street)
@@ -47,7 +47,7 @@ var red_floors: Array[Sprite2D] = []
 var glow: ColorRect
 var black: ColorRect
 var _skipped := false
-var _can_skip := false           # only the short version can be skipped
+var _skip_prompt: HOLD_TO_SKIP   # only the short version can be skipped (it's open then)
 var _ringing := false            # the alarm is going (the light pulses while it is)
 var _siren: AudioStreamPlayer
 var _marching := 0              # troops still marching (the stomps go on while any are)
@@ -57,6 +57,9 @@ var _time := 0.0
 func _ready() -> void:
 	layer = 15                   # over the game, under the story HUD (20)
 	_build()
+	_skip_prompt = HOLD_TO_SKIP.new()
+	add_child(_skip_prompt)
+	_skip_prompt.skipped.connect(func(): _skipped = true)
 	hide()
 
 
@@ -110,13 +113,6 @@ func _sprite(texture: Texture2D, at: Vector2, z: int) -> Sprite2D:
 	return sprite
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if visible and _can_skip and _time > 0.4 and event.is_pressed() and not event.is_echo() \
-			and (event is InputEventKey or event is InputEventMouseButton):
-		_skipped = true
-		get_viewport().set_input_as_handled()
-
-
 func _process(delta: float) -> void:
 	if not visible:
 		return
@@ -134,7 +130,6 @@ func play_for_story() -> void:
 # Plays the whole cutaway; await it. short: just the alarm (seen it before).
 func play(short := false) -> void:
 	_skipped = false
-	_can_skip = short
 	_time = 0.0
 	_look_at(TOP_Y)
 	beacon.frame = 0
@@ -143,6 +138,8 @@ func play(short := false) -> void:
 	for floor_red in red_floors:
 		floor_red.hide()
 	show()
+	if short:
+		_skip_prompt.open()
 	await _fade(black, 0.0, 0.15)
 	await _beat(0.35)
 	_alarm_on()
@@ -152,6 +149,7 @@ func play(short := false) -> void:
 		await _beat(1.0)
 		await _down_the_tower()
 		await _troops_march_in()
+	_skip_prompt.close()
 	_ringing = false
 	_siren_off(0.35)
 	await _fade(black, 1.0, 0.2)
