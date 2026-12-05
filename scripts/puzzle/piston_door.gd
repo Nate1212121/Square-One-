@@ -389,8 +389,13 @@ func _show_bolt() -> void:
 		half.set_frame(roundi(_bolt * FRAME_UNLOCKED))
 
 
-# A puff out of each end of the seam (both faces of the door).
+# A puff out of each end of the seam (both faces of the door). Off since 2026-12-04 (the user:
+# "remove the dust particles made when opening and closing doors"); SHOW_PUFFS brings them back.
+const SHOW_PUFFS := false
+
 func _puff_seam(tint: Color) -> void:
+	if not SHOW_PUFFS:
+		return
 	var gap := get_gap_size()
 	if vertical:
 		_puff(Vector2(0, gap.y / 2.0), Vector2.LEFT, tint)
