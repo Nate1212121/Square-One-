@@ -2,6 +2,7 @@ class_name GameSettings
 extends RefCounted
 
 const PATH := "user://settings.cfg"
+const VERSION := 2
 
 static var volume := 1.0
 static var music := 1.0
@@ -23,7 +24,8 @@ static func load_settings() -> void:
 	music = cfg.get_value("audio", "music", music)
 	sounds = cfg.get_value("audio", "sounds", sounds)
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
-	checkpoints = cfg.get_value("game", "checkpoints", checkpoints)
+	if cfg.get_value("game", "version", 1) >= VERSION:
+		checkpoints = cfg.get_value("game", "checkpoints", checkpoints)
 	best_time = cfg.get_value("game", "best_time", best_time)
 	if not fullscreen and not OS.has_feature("web"):
 		apply_fullscreen()
@@ -35,6 +37,7 @@ static func save_settings() -> void:
 	cfg.set_value("audio", "music", music)
 	cfg.set_value("audio", "sounds", sounds)
 	cfg.set_value("video", "fullscreen", fullscreen)
+	cfg.set_value("game", "version", VERSION)
 	cfg.set_value("game", "checkpoints", checkpoints)
 	cfg.set_value("game", "best_time", best_time)
 	cfg.save(PATH)
