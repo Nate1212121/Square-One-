@@ -245,15 +245,21 @@ func _is_on(trigger) -> bool:
 # --- Entrance hatch ---
 
 # Open while the player is in the gap or right below it. Once they're completely
-# above it, it slides shut behind them and stays shut (they can stand on it).
+# above it, it slides shut behind them and stays shut (they can stand on it), until
+# they're back down under it.
 func _entrance_wants_open() -> bool:
-	if _passed:
-		return false
 	if not _find_player():
 		return false
 	var gap := get_gap_size()
 	var local := _player.global_position - global_position
 	var in_column := local.x > -8.0 and local.x < gap.x + 8.0
+	if _passed:
+		# Back down under it (a pound dropped him back through it as it shut, or the floor
+		# select took him down to a floor he'd climbed): it opens for him again as he comes
+		# up, or the room above would stay sealed for good (2026-12-04, soft locks)
+		if not (in_column and local.y > gap.y + 8.0):
+			return false
+		_passed = false
 	if in_column and local.y < -8.0 and is_open:
 		_passed = true   # feet are clear of the gap: shut for good
 		return false

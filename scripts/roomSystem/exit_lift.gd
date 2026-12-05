@@ -11,6 +11,7 @@ const EXIT_DEPTH := 22.0        # how far below the ceiling line the lift kicks 
 const MARKER_HALF_WIDTH := 18.0 # an Exit marker's reach to each side
 const RISE := 38.0              # carry the player this far above the line between the rooms
 const TOP_EDGE := 8.0           # an opening this close to the room's top counts as in the ceiling
+const SETTLE_TIME := 0.15       # after a carry, the hatch under him needs this long to slam shut
 
 var player: Node2D
 var tower: Node                 # the Tower that made us (for finding the room above)
@@ -18,6 +19,11 @@ var room: Node2D                # the room the player is in
 var target_y := 0.0             # carrying the player up to this y
 var lifting := false
 var time_left := 0.0
+var settle := 0.0               # just after a carry: a hatch below is still slamming (no pound yet)
+
+
+func _ready() -> void:
+	add_to_group("exit_lift")   # (the player won't start a ground pound while we carry him)
 
 
 # Start carrying the player up past this line (the y between two rooms).
@@ -29,6 +35,7 @@ func carry_up_to(line_y: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	settle = maxf(settle - delta, 0.0)
 	if player == null or not player is CharacterBody2D:
 		return
 	if DeathEffect.is_dying(player):
@@ -76,6 +83,7 @@ func _carry(delta: float) -> void:
 	time_left -= delta
 	if time_left <= 0.0 or body.global_position.y <= target_y + 1.0 or body.is_on_ceiling():
 		lifting = false   # (a low ceiling: stop pushing him into it)
+		settle = SETTLE_TIME
 		return
 	# Just enough upward speed to reach the target against gravity
 	var rise: float = body.global_position.y - target_y

@@ -50,6 +50,8 @@ func _physics_process(_delta: float) -> void:
 		ON_TOP:
 			if _is_over_gap(player.global_position - global_position):
 				_fall()
+			elif _off_the_roof():
+				_back_onto_the_roof()
 
 
 func _process(_delta: float) -> void:
@@ -63,6 +65,27 @@ func _is_over_gap(local: Vector2) -> bool:
 	var past_left_edge := local.x > GAP_FIRST_COL * 16.0 + 6.0
 	var before_right_edge := local.x < (GAP_LAST_COL + 1) * 16.0 - 6.0
 	return past_left_edge and before_right_edge and local.y > LEDGE_ROW * 16.0
+
+
+# Off the roof some other way than the gap: over the low wall at its left end, or back down
+# the hatch (the rooms under it are gone by now). R and the pause menu are off up here, so
+# nothing else would ever stop his fall (2026-12-04, soft locks).
+func _off_the_roof() -> bool:
+	var rect: Rect2 = room.get_world_rect()
+	var at := player.global_position
+	return at.x < rect.position.x or at.x > rect.end.x or at.y > rect.end.y
+
+
+# Back onto the roof, where he came up.
+func _back_onto_the_roof() -> void:
+	var start := room.get_node_or_null("PlayerStart") as Node2D
+	player.global_position = start.global_position if start else room.get_world_rect().get_center()
+	player.velocity = Vector2.ZERO
+	if "is_ground_pounding" in player:
+		player.is_ground_pounding = false
+	var view := get_viewport().get_camera_2d()
+	if view and "has_room" in view:
+		view.has_room = false   # (the room camera snaps back, like after a death)
 
 
 # --- 1. On the roof -------------------------------------------------------------

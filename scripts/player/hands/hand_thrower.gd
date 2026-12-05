@@ -83,16 +83,35 @@ func throw_at(target: Vector2, from := Vector2.INF) -> bool:
 # point). A popped kid can't be called. (2026-12-03: it used to be the kid thrown first, so a
 # kid parked on a button came back instead of the one you'd just used; the rooms need both
 # "keep the first, call the second" and the other way round.)
+#
+# A kid off the screen counts as standing at the screen's edge on its side, so pointing at
+# that edge picks it (2026-12-04: with Dad far from both, every spot on the screen was nearer
+# the kid he could see, so the one left behind could never be picked).
 func recall_one() -> void:
 	var aim := player.get_global_mouse_position() if player is CanvasItem else Vector2.INF
+	var view := _world_on_screen()
 	var best: Hand = null
+	var best_distance := INF
 	for hand: Hand in thrown.values():
 		if hand.is_going_home() or hand.is_popped():
 			continue
-		if best == null or hand.global_position.distance_to(aim) < best.global_position.distance_to(aim):
+		var at := hand.global_position
+		if view.has_area():
+			at = at.clamp(view.position, view.end)
+		var distance := at.distance_to(aim)
+		if best == null or distance < best_distance:
 			best = hand
+			best_distance = distance
 	if best:
 		best.go_home()
+
+
+# The part of the world on the screen right now.
+func _world_on_screen() -> Rect2:
+	var item := player as CanvasItem
+	if item == null:
+		return Rect2()
+	return item.get_canvas_transform().affine_inverse() * item.get_viewport_rect()
 
 
 func recall_all() -> void:
