@@ -146,6 +146,7 @@ func _check_for_new_room() -> void:
 	if here != _here:
 		_here = here
 		_here_for = 0.0
+		_tune_movement(here)
 	if here == null or here == room or _visited.has(here):
 		return
 	_visited[here] = true
@@ -208,6 +209,32 @@ func _dad_takes_trophy(trophy: Node2D = null) -> void:
 
 
 # A room with a trophy still in it waits for the trophy to be taken before the warning.
+# Our tutorial and climb rooms were built and tested with these ground-pound values; the friend's
+# rooms with his, the defaults in playerMovement.gd. Dad switches as he goes from one to the other
+# (2026-12-04: with his, our cracked floors couldn't be smashed, 80 px being under his 96).
+const OUR_POUND := {
+	"pound_jump_window": 0.25,
+	"pound_jump_min_fall": 2.0,
+	"pound_jump_minor": 1.5,
+	"pound_jump_major_height": 4.0,
+	"break_min_fall": 48.0,
+}
+var _his_pound := {}
+
+
+func _tune_movement(here: Node) -> void:
+	if player == null or here == null:
+		return
+	if _his_pound.is_empty():
+		for key in OUR_POUND:
+			_his_pound[key] = player.get(key)
+	var path := here.scene_file_path
+	var ours := path.contains("/tutorial/") or path.contains("/climb/") or path.contains("/ending/")
+	var values: Dictionary = OUR_POUND if ours else _his_pound
+	for key in values:
+		player.set(key, values[key])
+
+
 # A trophy still on its stand somewhere in the tower: then only taking it wakes the building
 # (2026-12-04: the friend's award hall and rooms come between the tutorials and the trophy room).
 func _trophy_waiting() -> bool:
