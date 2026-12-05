@@ -50,15 +50,11 @@ position = Vector2(122, 198)
 starts_at_desk = false
 
 [node name="Guard6" parent="." unique_id=830681583 instance=ExtResource("6_1j7uj")]
-position = Vector2(294, 199)
-starts_at_desk = false
-
-[node name="Guard10" parent="." unique_id=1609161560 instance=ExtResource("6_1j7uj")]
-position = Vector2(200, 57)
+position = Vector2(235, 199)
 starts_at_desk = false
 
 [node name="Guard7" parent="." unique_id=1430417685 instance=ExtResource("6_1j7uj")]
-position = Vector2(346, 198)
+position = Vector2(263, 199)
 starts_at_desk = false
 
 [node name="Guard2" parent="." unique_id=1024540575 instance=ExtResource("6_1j7uj")]
@@ -67,14 +63,17 @@ position = Vector2(160, 151)
 [node name="Turret" parent="." unique_id=1449930001 instance=ExtResource("7_koago")]
 position = Vector2(30, 40)
 lever = NodePath("../Lever")
+fire_interval = 4.0
 
 [node name="Turret2" parent="." unique_id=213875127 instance=ExtResource("7_koago")]
 position = Vector2(372, 72)
 lever = NodePath("../Lever2")
+fire_interval = 4.0
 
 [node name="Turret3" parent="." unique_id=288119868 instance=ExtResource("7_koago")]
 position = Vector2(372, 104)
 lever = NodePath("../Lever2")
+fire_interval = 4.0
 
 [node name="Lever" parent="." unique_id=2102787648 instance=ExtResource("8_uqxvg")]
 position = Vector2(192, 144)
@@ -85,7 +84,7 @@ position = Vector2(208, 144)
 rotation = 1.5707964
 
 [node name="KeycardGuard" parent="." unique_id=259366202 instance=ExtResource("9_hmkck")]
-position = Vector2(152, 199)
+position = Vector2(200, 57)
 
 [node name="KeycardDoor" parent="." unique_id=427908959 instance=ExtResource("9_hyk5w")]
 position = Vector2(384, 175)

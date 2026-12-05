@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/tutorial/hint_sign.gd" id="1_hint"]
+
+[node name="HintSign" type="Node2D"]
+script = ExtResource("1_hint")
+text = "Hint: type your hint here"
+show_distance = 0.0

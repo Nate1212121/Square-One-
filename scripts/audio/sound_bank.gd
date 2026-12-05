@@ -97,4 +97,7 @@ const SOUNDS := {
 	"ui_click": {"files": ["kenney/click1.ogg", "kenney/click2.ogg"], "volume": -8.0, "pitch": 0.03, "gap": 0.0},
 	"glint": {"files": ["kenney/glass_001.ogg", "kenney/glass_002.ogg", "kenney/glass_003.ogg"],
 			"volume": -18.0, "tune": 1.3},                                          # the trophy sparkling
+	# --- Binoculars: looking at the whole room, and putting them down ---------------
+	"binoculars_up": {"files": ["kenney/cloth1.ogg", "kenney/cloth2.ogg"], "volume": -12.0, "tune": 1.15},
+	"binoculars_down": {"files": ["kenney/click1.ogg", "kenney/click2.ogg"], "volume": -14.0, "tune": 0.75},
 }

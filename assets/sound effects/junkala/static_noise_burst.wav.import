@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cb3rbh6h6x77e"
+path="res://.godot/imported/static_noise_burst.wav-5ddd11ba6c0214f206a27621b0075e6c.sample"
+
+[deps]
+
+source_file="res://assets/sound effects/junkala/static_noise_burst.wav"
+dest_files=["res://.godot/imported/static_noise_burst.wav-5ddd11ba6c0214f206a27621b0075e6c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

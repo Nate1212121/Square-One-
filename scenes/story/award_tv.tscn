@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/story/award_tv.gd" id="1_tv"]
+[ext_resource type="Texture2D" path="res://assets/sprites/award_hall/tv_static.png" id="2_snow"]
+[ext_resource type="Texture2D" path="res://assets/sprites/award_hall/tv.png" id="3_body"]
+[ext_resource type="AudioStream" path="res://assets/sound effects/junkala/machine_static_hiss.wav" id="4_hiss"]
+
+[node name="AwardTV" type="Node2D"]
+z_index = -1
+script = ExtResource("1_tv")
+
+[node name="Rig" type="Node2D" parent="."]
+
+[node name="Screen" type="ColorRect" parent="Rig"]
+clip_contents = true
+offset_left = -26.0
+offset_top = 7.0
+offset_right = 12.0
+offset_bottom = 35.0
+mouse_filter = 2
+color = Color(0.082, 0.114, 0.157, 1)
+
+[node name="Picture" type="Node2D" parent="Rig/Screen"]
+visible = false
+
+[node name="Snow" type="Sprite2D" parent="Rig/Screen"]
+visible = false
+texture = ExtResource("2_snow")
+centered = false
+hframes = 4
+
+[node name="Glow" type="ColorRect" parent="Rig/Screen"]
+visible = false
+offset_right = 38.0
+offset_bottom = 28.0
+mouse_filter = 2
+color = Color(0.92, 0.93, 0.91, 1)
+
+[node name="Body" type="Sprite2D" parent="Rig"]
+texture = ExtResource("3_body")
+centered = false
+offset = Vector2(-32, 0)
+
+[node name="Led" type="ColorRect" parent="Rig"]
+visible = false
+offset_left = 24.0
+offset_top = 9.0
+offset_right = 25.0
+offset_bottom = 10.0
+mouse_filter = 2
+color = Color(0.87, 0.52, 0.65, 1)
+
+[node name="Hiss" type="AudioStreamPlayer2D" parent="Rig"]
+stream = ExtResource("4_hiss")
+bus = &"SFX"
