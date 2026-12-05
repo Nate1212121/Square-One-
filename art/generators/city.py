@@ -1,17 +1,20 @@
-"""Builds the dusk city seen through the office windows (CityBackdrop,
-scripts/roomSystem/city_backdrop.gd) into assets/sprites/city/.
+"""Builds the night city seen through the office windows (CityBackdrop,
+scripts/roomSystem/city_backdrop.gd) into assets/sprites/city/, saved into
+art/city/*.aseprite first and exported back with the Aseprite CLI. Since
+2026-12-04 it's the title screen's night (see "The night" below); the dusk
+helpers stay for intro_skyline.py.
 Run: python3 city.py (needs Pillow). Every color is from art/apollo.gpl.
 
-  sky.png        400 x 225, fixed to the screen: dusk bands, a few clouds
+  sky.png        400 x 225, fixed to the screen: navy, the moon, purple clouds, stars
   city_far.png   hazy towers on the horizon      (drops 2 px a floor)
   city_mid.png   the middle distance             (drops 5 px a floor)
   city_near.png  the blocks across the street    (drops 10 px a floor)
 
 The buildings are placed by hand (see FAR / MID / NEAR below), not rolled at
 random: the windows of every room look at roughly the same 400 px of each
-layer, so that stretch is laid out like a picture. The light comes from the
-afterglow low on the horizon and from the left; lit offices come in clusters
-of one color, the way a floor of an office tower stays lit late.
+layer, so that stretch is laid out like a picture. At night the moon (top
+right) lights their roofs and right edges, and each one's windows are lit in
+one color, the title screen's way.
 
 Skyline layers wrap sideways and are laid out as seen from the ground floor,
 where row 40 of each is the top of the screen. Their last rows are one flat
@@ -34,6 +37,9 @@ C = {
     # lights and the sunlit tower
     'br1': (96, 44, 44), 'br2': (136, 75, 43), 'br3': (190, 119, 43), 'br4': (222, 158, 65),
     'br5': (232, 193, 112), 'or3': (218, 134, 62), 'rd3': (165, 48, 48), 'cy5': (164, 221, 219),
+    # the night (title screen's city): purples, the star core, a dim window
+    'pl0': (36, 21, 39), 'pl1': (64, 39, 81), 'pl2': (122, 54, 123), 'wt': (235, 237, 233),
+    'dm': (77, 43, 50),
 }
 
 
@@ -451,12 +457,216 @@ NEAR = [
 ]
 
 
-def main(out):
+# --- The night (2026-12-04) ------------------------------------------------------
+# The user: "for the background windows in my friend's levels please make them
+# correlate to this image": the title screen's night city
+# (design-reference/src/build_title_city.py -> assets/sprites/story/title_city.png).
+# Same night, same Apollo colors: a navy sky with an indigo glow under the moon (top
+# right) and purple low down, the purple cloud banks, crisp 4-point stars; dark navy
+# buildings whose roofs and right edges catch the moon, regular window grids lit
+# orange / cream / yellow / blue (some dark). Every building above keeps its place,
+# width, height and roof; only the way it's drawn changed. (The dusk helpers above
+# stay: intro_skyline.py still uses them.)
+
+BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
+
+# The title's three cloud banks, row by row: y -> [(x0, x1), ...]
+CLOUD_RUNS = {
+    40: [(0, 15)], 41: [(0, 17)], 42: [(0, 19), (196, 209)], 43: [(0, 24), (192, 212)],
+    44: [(0, 27), (188, 215)], 45: [(0, 30), (184, 227)], 46: [(0, 32), (181, 229)],
+    47: [(0, 42), (180, 230)], 48: [(0, 45), (76, 84), (178, 231), (376, 385)],
+    49: [(0, 46), (73, 101), (177, 232), (337, 346), (370, 392)],
+    50: [(0, 47), (72, 104), (176, 232), (322, 396)], 51: [(0, 48), (70, 115), (175, 233), (318, 399)],
+    52: [(0, 49), (66, 121), (175, 233), (316, 399)], 53: [(0, 129), (174, 234), (315, 399)],
+    54: [(0, 131), (174, 235), (315, 399)], 55: [(0, 132), (174, 236), (314, 399)],
+    56: [(0, 133), (173, 236), (314, 399)], 57: [(0, 134), (173, 236), (314, 399)],
+    58: [(0, 135), (173, 237), (313, 399)], 59: [(0, 136), (173, 237), (313, 399)],
+    60: [(0, 137), (173, 237), (312, 399)], 61: [(0, 138), (173, 237), (312, 399)],
+    62: [(0, 138), (173, 237), (311, 399)], 63: [(0, 138), (174, 237), (311, 399)],
+    64: [(0, 138), (174, 236), (310, 399)], 65: [(0, 138), (174, 236), (310, 399)],
+    66: [(0, 138), (175, 235), (310, 399)], 67: [(0, 138), (176, 234), (310, 399)],
+    68: [(0, 138), (178, 233), (310, 399)], 69: [(0, 138), (181, 232), (311, 399)],
+    70: [(0, 137), (183, 229), (311, 399)], 71: [(0, 137), (184, 227), (311, 399)],
+    72: [(0, 136), (185, 226), (312, 399)], 73: [(0, 136), (188, 224), (313, 399)],
+    74: [(0, 135), (192, 201), (216, 223), (313, 399)], 75: [(0, 134), (314, 399)],
+    76: [(0, 47), (59, 134), (315, 399)], 77: [(0, 45), (60, 133), (316, 399)],
+    78: [(0, 44), (62, 133), (316, 399)], 79: [(0, 41), (63, 76), (89, 132), (317, 399)],
+    80: [(13, 38), (64, 74), (90, 132), (319, 399)], 81: [(19, 34), (66, 74), (91, 132), (323, 399)],
+    82: [(67, 73), (93, 130), (328, 399)], 83: [(69, 72), (331, 395)], 84: [(336, 393)],
+    85: [(355, 387)], 86: [(360, 374)],
+}
+CLOUD_STARS = [(26, 62), (125, 60), (373, 84)]   # glowing through the clouds
+# (x, y, kind): 'big' 7 x 7, 'tall' 5 wide x 7 tall, 'small' 5 x 5 (the title's, and a few
+# more for the windows high up)
+STARS = [
+    (85, 22, 'small'), (184, 27, 'tall'), (16, 141, 'big'), (173, 117, 'small'), (271, 83, 'small'),
+    (341, 169, 'big'), (367, 28, 'small'), (1, 1, 'small'),
+    (40, 12, 'small'), (138, 9, 'tall'), (232, 14, 'small'), (391, 12, 'small'), (152, 92, 'small'),
+    (58, 104, 'tall'), (247, 104, 'small'), (384, 108, 'small'),
+]
+MOON = (301.0, 21.5, 15.8)   # center and radius
+
+
+def star(cv, x, y, kind):
+    arm = {'small': (2, 2), 'tall': (2, 3), 'big': (3, 3)}[kind]
+    for i in range(-arm[0], arm[0] + 1):   # four points
+        cv.set(x + i, y, 'tn5', wrap=False)
+    for j in range(-arm[1], arm[1] + 1):
+        cv.set(x, y + j, 'tn5', wrap=False)
+    for dx in (-1, 0, 1):                  # a solid middle
+        for dy in (-1, 0, 1):
+            cv.set(x + dx, y + dy, 'tn5', wrap=False)
+    cv.set(x, y, 'wt', wrap=False)
+
+
+def night_sky(out):
+    """sky.png: the title's sky without its buildings."""
+    W, H = 400, 225
+    cv = Canvas(W, H)
+    for y in range(H):
+        for x in range(W):
+            # the glow (a wide ellipse over the top right) and purple low down, a few px
+            # of ordered dither where they meet the navy
+            d = (((x - 290) / 250.0) ** 2 + ((y + 20) / 95.0) ** 2) ** 0.5
+            c = 'ink1'
+            if max(0.0, min(1.0, 0.5 + (1.0 - d) * 10.0)) * 16 > BAYER[y % 4][x % 4]:
+                c = 'pu0'
+            if max(0.0, min(1.0, 0.5 + (y - (150.0 - 0.075 * x)) / 4.0)) * 16 > BAYER[y % 4][x % 4]:
+                c = 'pl0'
+            cv.set(x, y, c, wrap=False)
+    for s in STARS:
+        star(cv, *s)
+    mx, my, r = MOON   # lit rim top left, shaded side bottom right
+    for y in range(int(my - r) - 1, int(my + r) + 2):
+        for x in range(int(mx - r) - 1, int(mx + r) + 2):
+            fx, fy = x + 0.5, y + 0.5
+            if (fx - mx) ** 2 + (fy - my) ** 2 > r * r:
+                continue
+            c = 'br5'
+            if (fx - mx + 5) ** 2 + (fy - my + 5) ** 2 > r * r:
+                c = 'br4'
+            elif (fx - mx - 2.5) ** 2 + (fy - my - 2.5) ** 2 > r * r:
+                c = 'tn5'
+            cv.set(x, y, c, wrap=False)
+    mask = {(x, y) for y, runs in CLOUD_RUNS.items() for x0, x1 in runs for x in range(x0, x1 + 1)}
+    for x, y in mask:   # lit body, shaded underside
+        cv.set(x, y, 'pl0' if any((x, y + k) not in mask for k in (1, 2, 3)) else 'pl1', wrap=False)
+    for x, y in CLOUD_STARS:
+        for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2),
+                       (1, 1), (-1, 1), (1, -1), (-1, -1)):
+            cv.set(x + dx, y + dy, 'pl2', wrap=False)
+    cv.save(os.path.join(out, 'sky.png'))
+
+
+# Window grids, all windows the same: (w, h, gap x, gap y)
+NIGHT_WIN = {
+    'slit': (1, 3, 2, 3), 'dots': (1, 3, 2, 3), 'pair': (2, 3, 2, 3), 'tall': (2, 5, 2, 3),
+    'band': (2, 5, 1, 3), 'wide': (3, 5, 3, 4), 'tallbig': (3, 7, 3, 4), 'big': (4, 6, 3, 5),
+    'tower': (3, 9, 4, 5),
+}
+
+
+def night_windows(cv, L, x, w, top, bottom, style, wc):
+    ww, wh, gx, gy = NIGHT_WIN[style]
+    room = w - L['edge'] - 4                 # 2 px clear on each side
+    cols = (room + gx) // (ww + gx)
+    if cols < 1:
+        return
+    x0 = x + (w - L['edge'] - (cols * (ww + gx) - gx) + 1) // 2
+    y = top + L['cap'] + L['wtop']
+    while y + wh <= bottom:
+        for c in range(cols):
+            cv.rect(x0 + c * (ww + gx), y, ww, wh, wc)
+        y += wh + gy
+
+
+def night_building(cv, L, b, wc):
+    """One building the title's way: a dark body, the roofs (L['cap'] rows) and the right
+    edge (L['edge'] columns) lit by the moon, then a regular grid of windows all lit one
+    color, wc (None: no windows)."""
+    body, rim = L['body'], L['rim']
+    x, w, top = b['x'], b['w'], b['top']
+    tmp = Canvas(cv.w, cv.h)
+    tmp.rect(x, top, w, cv.h - top, body)
+    plain = dict(L, face=body, mast=body, facew=1)
+    nb = {k: v for k, v in b.items() if k not in ('rail', 'sign')}
+    tiers = roof(tmp, nb, plain, x, w, top) if b.get('roof') or b.get('mast') or b.get('boxes') else [(x, w, top)]
+    xs = [(xx % cv.w) for xx in range(x - 3, x + w + 3)]
+    mask = {(xx, yy) for xx in xs for yy in range(cv.h) if tmp.p[yy][xx] == body}
+    for xx, yy in mask:
+        lit = any((xx, yy - k) not in mask for k in range(1, L['cap'] + 1)) or \
+            any(((xx + k) % cv.w, yy) not in mask for k in range(1, L['edge'] + 1))
+        cv.set(xx, yy, rim if lit else body)
+    if wc is None:
+        return
+    style = b.get('win', L['style'])
+    night_windows(cv, L, x, w, top, cv.h - L['stop'], style, wc)
+    for i, (tx, tw, tt) in enumerate(tiers[1:], 1):   # the setbacks have windows too
+        if tw >= 7:
+            night_windows(cv, L, tx, tw, tt, tiers[i - 1][2] - 2, style, wc)
+
+
+def night_skyline(out, name, L, buildings, seed):
+    W, H = L['size']
+    cv = Canvas(W, H)
+    rng = random.Random(seed)
+    # Low roofs behind everything, so no gap between two buildings shows sky all the way down
+    x = 0
+    while x < W:
+        w = rng.randint(8, 24)
+        night_building(cv, L, dict(x=x, w=w, top=L['base'] + rng.randint(-5, 4)), None)
+        x += w
+    for b in buildings:   # left to right; later ones stand in front
+        if b.get('sunlit'):   # the friend's sunlit tower: at night, the tall orange one
+            b = dict(x=b['x'], w=b['w'], top=b['top'], roof='step', steps=[(3, 5), (5, 4)], mast=16,
+                     win='tower', color='br3')
+        wc = b.get('color')
+        if wc is None:
+            r = rng.random()
+            wc = None if r < L['unlit'] else rng.choice(L['lit'])
+        night_building(cv, L, b, wc)
+    cv.rect(0, H - 8, W, 8, L['body'])   # the last rows are one flat color
+    cv.save(os.path.join(out, f'{name}.png'))
+
+
+# The title's window colors: orange, cream, yellow, blue, amber, tan; 'ink1' = dark
+NIGHT_LIT = ['br3', 'tn5', 'br5', 'nv2', 'br4', 'tn3', 'ink1']
+# Each depth: walls, moonlit roofs and right edges (rim, cap rows, edge columns), windows
+# (style, colors, the share of buildings left dark, where the grid starts and stops).
+NIGHT_FAR_L = dict(size=(480, 300), base=164, body='pu0', rim='nv1', cap=1, edge=1, style='slit',
+                   lit=['nv2', 'br2', 'br3', 'dm'], unlit=0.3, wtop=3, stop=40)
+NIGHT_MID_L = dict(size=(560, 300), base=178, body='nv0', rim='nv1', cap=1, edge=1, style='tall',
+                   lit=NIGHT_LIT, unlit=0.0, wtop=3, stop=30)
+NIGHT_NEAR_L = dict(size=(640, 300), base=200, body='nv0', rim='nv1', cap=2, edge=2, style='wide',
+                    lit=NIGHT_LIT, unlit=0.0, wtop=4, stop=30)
+# The mid towers from the title: the cream spire, the tall orange one (sunlit above), the blue one
+for _b in MID:
+    _b['color'] = {124: 'tn3', 342: 'nv2'}.get(_b['x'], _b.get('color'))
+
+
+def aseprite_round_trip(out, names):
+    """Into Aseprite first (art/city/*.aseprite), then the game's PNG from it."""
+    ase = '/Applications/Aseprite.app/Contents/MacOS/aseprite'
+    if not os.path.exists(ase):
+        print('no Aseprite: left the PNGs as drawn')
+        return
+    import subprocess
+    art = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'city')
+    os.makedirs(art, exist_ok=True)
+    for n in names:
+        png, doc = os.path.join(out, n + '.png'), os.path.join(art, n + '.aseprite')
+        subprocess.run([ase, '-b', png, '--save-as', doc], check=True, capture_output=True)
+        subprocess.run([ase, '-b', doc, '--save-as', png], check=True, capture_output=True)
+
+
+def main(out, round_trip=True):
     os.makedirs(out, exist_ok=True)
-    sky(out)
-    skyline(out, 'city_far', FAR_L, FAR, 11)
-    skyline(out, 'city_mid', MID_L, MID, 23)
-    skyline(out, 'city_near', NEAR_L, NEAR, 5)
+    night_sky(out)
+    night_skyline(out, 'city_far', NIGHT_FAR_L, FAR, 11)
+    night_skyline(out, 'city_mid', NIGHT_MID_L, MID, 23)
+    night_skyline(out, 'city_near', NIGHT_NEAR_L, NEAR, 5)
+    if round_trip:
+        aseprite_round_trip(out, ['sky', 'city_far', 'city_mid', 'city_near'])
     print('ok')
 
 
