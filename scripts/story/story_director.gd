@@ -20,8 +20,8 @@ const SECONDS_PER_SWITCH := 4.0
 # A room built with a par time (metadata/par_seconds: how long a good run takes, set by its
 # designer in design-reference/src/climb_floorNN.py) gets par x PAR_FACTOR + PAR_SLACK instead.
 # (2026-12-03: the user's first timed run used 4-26 s of 30-56: far too much time.)
-const PAR_FACTOR := 1.5
-const PAR_SLACK := 5.0
+const PAR_FACTOR := 1.0   # (2026-12-04: was 1.5 and 5 s, "the timer wasnt meaning much because he was just walking thru")
+const PAR_SLACK := 4.0
 
 @export var warning_lines := PackedStringArray([
 	"oh, you thought this was gonna be a peaceful game?",
