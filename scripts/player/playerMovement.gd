@@ -108,7 +108,8 @@ func _physics_process(delta: float) -> void:
 	_apply_gravity(delta)
 	_count_down_timers(delta)
 
-	if Input.is_action_just_pressed("downward") and not is_on_floor() and not is_ground_pounding:
+	if Input.is_action_just_pressed("downward") and not is_on_floor() and not is_ground_pounding \
+			and not _carried_up():
 		_start_ground_pound()
 
 	if is_ground_pounding:
@@ -324,6 +325,14 @@ func _boost_direction() -> float:
 	if dir == 0.0:
 		dir = signf(velocity.x)
 	return dir
+
+
+# The exit lift (scripts/roomSystem/exit_lift.gd) is carrying him up through a hatch, or has just
+# let go while the hatch under him slams shut. No ground pound then: it would dive him straight
+# back down the hatch he's coming up through (2026-12-04, soft locks).
+func _carried_up() -> bool:
+	var lift := get_tree().get_first_node_in_group("exit_lift")
+	return lift != null and (lift.lifting or lift.settle > 0.0)
 
 
 func _start_ground_pound() -> void:
