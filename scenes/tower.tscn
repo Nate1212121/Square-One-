@@ -15,8 +15,8 @@
 [ext_resource type="PackedScene" path="res://scenes/climb/floor_02_c.tscn" id="13_r"]
 [ext_resource type="PackedScene" path="res://scenes/climb/floor_03_a.tscn" id="14_r"]
 [ext_resource type="PackedScene" path="res://scenes/climb/floor_03_b.tscn" id="15_r"]
-[ext_resource type="Script" path="res://scripts/roomSystem/debug_start.gd" id="16_r"]
-[ext_resource type="Script" path="res://scripts/roomSystem/city_backdrop.gd" id="17_r"]
+[ext_resource type="Script" uid="uid://nytkc3runk2h" path="res://scripts/roomSystem/debug_start.gd" id="16_r"]
+[ext_resource type="Script" uid="uid://vnjr4ftcfm7v" path="res://scripts/roomSystem/city_backdrop.gd" id="17_r"]
 [ext_resource type="PackedScene" path="res://scenes/climb/floor_03_c.tscn" id="18_r"]
 [ext_resource type="PackedScene" path="res://scenes/climb/floor_06_a.tscn" id="19_r"]
 [ext_resource type="PackedScene" path="res://scenes/climb/floor_06_b.tscn" id="20_r"]
@@ -52,7 +52,7 @@
 [ext_resource type="PackedScene" uid="uid://076ae3c3rw47" path="res://scenes/rooms/penthouse/twobyoneweird.tscn" id="50_r"]
 [ext_resource type="PackedScene" uid="uid://3h7q3g3b2q6c" path="res://scenes/rooms/penthouse/trophy_room.tscn" id="51_r"]
 [ext_resource type="PackedScene" path="res://scenes/rooms/award_hall/award_room.tscn" id="52_r"]
-[ext_resource type="Script" path="res://scripts/roomSystem/room_portal.gd" id="53_r"]
+[ext_resource type="Script" uid="uid://cl6idbmda2j17" path="res://scripts/roomSystem/room_portal.gd" id="53_r"]
 
 [node name="Tower" type="Node2D" unique_id=1862635730 node_paths=PackedStringArray("start_room")]
 script = ExtResource("1_r")
@@ -63,7 +63,7 @@ z_index = -100
 script = ExtResource("17_r")
 
 [node name="DebugStart" type="Marker2D" parent="." unique_id=1955314717]
-position = Vector2(500, -500)
+position = Vector2(-5592, -240)
 script = ExtResource("16_r")
 active = false
 
@@ -84,11 +84,11 @@ position = Vector2(16, -224)
 [node name="Tutorial6" parent="." unique_id=1255633947 instance=ExtResource("11_r")]
 position = Vector2(-784, -224)
 
-[node name="AwardRoom" parent="." instance=ExtResource("52_r")]
+[node name="AwardRoom" parent="." unique_id=2009764355 instance=ExtResource("52_r")]
 position = Vector2(-6800, 40)
 metadata/floor_title = "the award hall"
 
-[node name="AwardHallBackDoor" parent="." instance=ExtResource("46_r")]
+[node name="AwardHallBackDoor" parent="." unique_id=1519392680 instance=ExtResource("46_r")]
 position = Vector2(-6800, 176)
 vertical = true
 show_wires = false
@@ -223,13 +223,12 @@ position = Vector2(3416, -2240)
 [node name="Roof" parent="." unique_id=1733003518 instance=ExtResource("31_r")]
 position = Vector2(4088, -2464)
 
-[node name="TutorialToAwardHall" type="Area2D" parent="."]
+[node name="TutorialToAwardHall" type="Area2D" parent="." unique_id=94895017]
 position = Vector2(-736, -222)
 script = ExtResource("53_r")
 target_room = NodePath("../AwardRoom")
-size = Vector2(32, 24)
 
-[node name="TrophyRoomToFloor01A" type="Area2D" parent="."]
+[node name="TrophyRoomToFloor01A" type="Area2D" parent="." unique_id=992093134]
 position = Vector2(-4396, -1160)
 script = ExtResource("53_r")
 target_room = NodePath("../Floor01A")

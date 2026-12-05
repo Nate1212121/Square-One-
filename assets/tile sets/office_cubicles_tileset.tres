@@ -1,7 +1,7 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://byo3hhqkd8hwy"]
 
 [ext_resource type="Texture2D" uid="uid://vpitqndnnkeu" path="res://assets/tile sets/office/cubicles.png" id="1_fg"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office/cubicles_background.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://b8uboxaogti53" path="res://assets/tile sets/office/cubicles_background.png" id="2_bg"]
 [ext_resource type="Texture2D" uid="uid://dxj0s7kr582k0" path="res://assets/tile sets/MetalOfficeProps.png" id="3_props"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fg"]

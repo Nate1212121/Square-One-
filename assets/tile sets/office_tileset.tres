@@ -1,16 +1,16 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://rc0l2sy72rjc"]
 
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/lobby.png" id="tex_0"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/mail_room.png" id="tex_1"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/cubicles.png" id="tex_2"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/break_room.png" id="tex_3"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/records.png" id="tex_4"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/security.png" id="tex_5"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/servers.png" id="tex_6"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/storage.png" id="tex_7"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/boardroom.png" id="tex_8"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/penthouse.png" id="tex_9"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office_classic/special.png" id="tex_special"]
+[ext_resource type="Texture2D" uid="uid://ocrf71qqhikp" path="res://assets/tile sets/office_classic/lobby.png" id="tex_0"]
+[ext_resource type="Texture2D" uid="uid://d0bndjdk41isv" path="res://assets/tile sets/office_classic/mail_room.png" id="tex_1"]
+[ext_resource type="Texture2D" uid="uid://dcbo36akx4dc0" path="res://assets/tile sets/office_classic/cubicles.png" id="tex_2"]
+[ext_resource type="Texture2D" uid="uid://be7vqwve4y1u6" path="res://assets/tile sets/office_classic/break_room.png" id="tex_3"]
+[ext_resource type="Texture2D" uid="uid://e37etp0cm24e" path="res://assets/tile sets/office_classic/records.png" id="tex_4"]
+[ext_resource type="Texture2D" uid="uid://cwptui2yk6vvo" path="res://assets/tile sets/office_classic/security.png" id="tex_5"]
+[ext_resource type="Texture2D" uid="uid://ipkw0a7lqdld" path="res://assets/tile sets/office_classic/servers.png" id="tex_6"]
+[ext_resource type="Texture2D" uid="uid://v3mhotp0xemv" path="res://assets/tile sets/office_classic/storage.png" id="tex_7"]
+[ext_resource type="Texture2D" uid="uid://duu0t33lqp3k0" path="res://assets/tile sets/office_classic/boardroom.png" id="tex_8"]
+[ext_resource type="Texture2D" uid="uid://dcklwtaxusqoh" path="res://assets/tile sets/office_classic/penthouse.png" id="tex_9"]
+[ext_resource type="Texture2D" uid="uid://c5cwyklmvtyic" path="res://assets/tile sets/office_classic/special.png" id="tex_special"]
 
 [sub_resource type="TileSetAtlasSource" id="src_0"]
 resource_name = "lobby"
@@ -121,6 +121,39 @@ texture_region_size = Vector2i(8, 8)
 4:6/0 = 0
 5:5/0 = 0
 5:6/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="src_special"]
+resource_name = "special"
+texture = ExtResource("tex_special")
+texture_region_size = Vector2i(8, 8)
+0:0/0 = 0
+0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+0:0/0/custom_data_2 = true
+0:1/0 = 0
+0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+0:1/0/custom_data_2 = true
+1:0/0 = 0
+1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+1:0/0/custom_data_2 = true
+1:1/0 = 0
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+1:1/0/custom_data_2 = true
+2:0/0 = 0
+2:0/0/physics_layer_2/polygon_0/points = PackedVector2Array(-2, -4, 4, -4, 4, 4, -2, 4)
+2:1/0 = 0
+2:1/0/physics_layer_2/polygon_0/points = PackedVector2Array(-2, -4, 4, -4, 4, 4, -2, 4)
+3:0/0 = 0
+3:0/0/physics_layer_2/polygon_0/points = PackedVector2Array(-4, -4, 2, -4, 2, 4, -4, 4)
+3:1/0 = 0
+3:1/0/physics_layer_2/polygon_0/points = PackedVector2Array(-4, -4, 2, -4, 2, 4, -4, 4)
+4:0/0 = 0
+4:0/0/physics_layer_3/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+4:1/0 = 0
+4:1/0/physics_layer_3/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+5:0/0 = 0
+5:0/0/physics_layer_3/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+5:1/0 = 0
+5:1/0/physics_layer_3/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
 
 [sub_resource type="TileSetAtlasSource" id="src_2"]
 resource_name = "cubicles"
@@ -561,39 +594,6 @@ texture_region_size = Vector2i(8, 8)
 4:6/0 = 0
 5:5/0 = 0
 5:6/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="src_special"]
-resource_name = "special"
-texture = ExtResource("tex_special")
-texture_region_size = Vector2i(8, 8)
-0:0/0 = 0
-0:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
-0:0/0/custom_data_2 = true
-0:1/0 = 0
-0:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
-0:1/0/custom_data_2 = true
-1:0/0 = 0
-1:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
-1:0/0/custom_data_2 = true
-1:1/0 = 0
-1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
-1:1/0/custom_data_2 = true
-2:0/0 = 0
-2:0/0/physics_layer_2/polygon_0/points = PackedVector2Array(-2, -4, 4, -4, 4, 4, -2, 4)
-2:1/0 = 0
-2:1/0/physics_layer_2/polygon_0/points = PackedVector2Array(-2, -4, 4, -4, 4, 4, -2, 4)
-3:0/0 = 0
-3:0/0/physics_layer_2/polygon_0/points = PackedVector2Array(-4, -4, 2, -4, 2, 4, -4, 4)
-3:1/0 = 0
-3:1/0/physics_layer_2/polygon_0/points = PackedVector2Array(-4, -4, 2, -4, 2, 4, -4, 4)
-4:0/0 = 0
-4:0/0/physics_layer_3/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
-4:1/0 = 0
-4:1/0/physics_layer_3/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
-5:0/0 = 0
-5:0/0/physics_layer_3/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
-5:1/0 = 0
-5:1/0/physics_layer_3/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
 
 [resource]
 tile_size = Vector2i(8, 8)

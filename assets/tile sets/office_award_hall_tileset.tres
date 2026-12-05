@@ -1,9 +1,9 @@
-[gd_resource type="TileSet" format=3]
+[gd_resource type="TileSet" format=3 uid="uid://bsdmhlvsxpapm"]
 
-[ext_resource type="Texture2D" path="res://assets/tile sets/office/award_hall.png" id="1_fg"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office/award_hall_background.png" id="2_bg"]
+[ext_resource type="Texture2D" uid="uid://dqjnkmmvfuiue" path="res://assets/tile sets/office/award_hall.png" id="1_fg"]
+[ext_resource type="Texture2D" uid="uid://d0po0vsge3p8m" path="res://assets/tile sets/office/award_hall_background.png" id="2_bg"]
 [ext_resource type="Texture2D" uid="uid://dxj0s7kr582k0" path="res://assets/tile sets/MetalOfficeProps.png" id="3_props"]
-[ext_resource type="Texture2D" path="res://assets/tile sets/office/award_hall_props.png" id="4_award_props"]
+[ext_resource type="Texture2D" uid="uid://dilwlruc4cv5r" path="res://assets/tile sets/office/award_hall_props.png" id="4_award_props"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_fg"]
 resource_name = "Foreground"
