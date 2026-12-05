@@ -126,11 +126,10 @@ func _add_checkpoints_box() -> void:
 const CREDITS_TEXT := """made by the Square One team for Hack Club Harvest
 
 music
-"Running Out of Time" by Eric Matyas,
+"The Italian Heist" by Eric Matyas,
   www.soundimage.org (CC BY 3.0)
-"Great Boss" by Spring Spring, "Slay The Evil"
-  by HydroGene, "Drum and bass" by bertsz
-city rain by Diim_1 (all CC0)
+"Great Boss" by Spring Spring, "Drum and bass"
+  by bertsz, city rain by Diim_1 (all CC0)
 
 sounds (CC0)
 Kenney, mmvpm, Luckius, EZduzziteh and the
