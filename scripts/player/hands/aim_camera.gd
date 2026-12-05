@@ -55,7 +55,8 @@ func follow(aim_time: float, target: Vector2, mid_air: bool, real_delta: float) 
 func stop() -> void:
 	active = false
 	slide = Vector2.ZERO
-	ease_back = create_tween().set_parallel()
+	# (bound to us, under Dad: a cutscene that freezes Dad would freeze it with the vignette dark)
+	ease_back = create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	ease_back.tween_property(vignette, "modulate:a", 0.0, ease_back_time)
 	if camera:
 		ease_back.tween_property(camera, "zoom", base_zoom, ease_back_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)

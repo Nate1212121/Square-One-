@@ -7,6 +7,7 @@ extends Node2D
 # the room, WireRouter spreads them side by side so you can tell them apart.
 
 const WireRouter := preload("res://scripts/puzzle/wire_router.gd")
+const Conduit := preload("res://scripts/puzzle/conduit.gd")
 
 const LIVE_COLOR := Color(0.72, 0.24, 0.22)   # the printer has power (the lever's red light)
 const DEAD_COLOR := Color(0.3, 0.33, 0.38)    # the lever cut the power
@@ -23,15 +24,18 @@ var _submitted := false
 func _ready() -> void:
 	top_level = true   # draw in world space, ignoring the turret's rotation
 	global_position = Vector2.ZERO
-	# Over the walls and floors (so you can follow it through them to its lever), under the
-	# printer itself and everything that comes after it in the room
+	# A conduit behind the walls and floors (scripts/puzzle/conduit.gd), under the printer
 	z_as_relative = false
-	z_index = 0
+	z_index = Conduit.Z
 	if Engine.is_editor_hint():
 		return
 	var lever := _lever() as Lever
 	if lever:
 		lever.flipped.connect(_on_lever_flipped)
+
+
+var _drawn := Vector2(-1, -1)   # (lever on, flash) when we last drew
+var _drawn_paths: Array = []      # the routed paths we last drew (the router can move them)
 
 
 func _on_lever_flipped() -> void:
@@ -48,7 +52,14 @@ func _process(delta: float) -> void:
 	if flash > 0.0:
 		flash = maxf(flash - delta * 2.0, 0.0)
 	_submit()
-	queue_redraw()   # cheap, and keeps up with things moved in the editor
+	# Redraw when what it shows changes (the lever, its flash), and always in the editor (things move)
+	var lever := _lever()
+	var now := Vector2(1.0 if (lever and lever.has_method("is_on") and lever.is_on()) else 0.0, flash)
+	var paths := WireRouter.routed(self)
+	if Engine.is_editor_hint() or now != _drawn or paths != _drawn_paths:
+		_drawn = now
+		_drawn_paths = paths
+		queue_redraw()
 
 
 func _lever() -> Node2D:
@@ -88,15 +99,4 @@ func _draw() -> void:
 		return
 	var dead: bool = not Engine.is_editor_hint() and lever.has_method("is_on") and lever.is_on()
 	var color := (DEAD_COLOR if dead else LIVE_COLOR).lerp(FLASH_COLOR, flash)
-	var points: PackedVector2Array = paths[0]
-	for k in points.size() - 1:
-		_line(points[k], points[k + 1], color)
-
-
-# A crisp 2-pixel horizontal or vertical cable: one row in `color`, the row beside it darker.
-func _line(from: Vector2, to: Vector2, color: Color) -> void:
-	var rect := Rect2(from, Vector2.ZERO).expand(to)
-	rect.size += Vector2.ONE
-	var side := Vector2(1, 0) if rect.size.y > rect.size.x else Vector2(0, 1)
-	draw_rect(Rect2(rect.position + side, rect.size), color.darkened(SHADE_DARKEN))
-	draw_rect(rect, color)
+	Conduit.wire(self, paths[0], color, false, false, 0.0)

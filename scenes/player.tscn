@@ -2,14 +2,15 @@
 
 [ext_resource type="Script" uid="uid://dm5akdm1d41sc" path="res://scripts/player/playerMovement.gd" id="1_3vyb7"]
 [ext_resource type="Script" uid="uid://31ju2eyn7klw" path="res://scripts/player/hands/hand_thrower.gd" id="2_g2els"]
-[ext_resource type="Texture2D" uid="uid://dvweqk8y6pv3u" path="res://assets/TEMP/sprites/slime_body.png" id="3_slimebody"]
-[ext_resource type="Texture2D" uid="uid://d2rbwu4dm0ymj" path="res://assets/TEMP/sprites/slime_baby.png" id="4_slimebaby"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/dad.png" id="3_slimebody"]
+[ext_resource type="Texture2D" path="res://assets/sprites/characters/kid.png" id="4_slimebaby"]
 [ext_resource type="Script" uid="uid://dhhh0p88kpnv3" path="res://scripts/player/hands/hand_aim.gd" id="5_aim"]
 [ext_resource type="Script" uid="uid://dn7oqb5wvce0w" path="res://scripts/player/hands/aim_camera.gd" id="6_aimcam"]
 [ext_resource type="Script" uid="uid://gqpedurnv64t" path="res://scripts/player/squash_stretch.gd" id="7_squash"]
 [ext_resource type="Script" uid="uid://1afgwrfpwsjj" path="res://scripts/player/fist_poses.gd" id="8_fists"]
 [ext_resource type="Script" uid="uid://t6p1orhrb18v" path="res://scripts/player/afterimages.gd" id="9_afterimages"]
 [ext_resource type="Script" uid="uid://cmmcwjoij650u" path="res://scripts/tutorial/ghost_recorder.gd" id="10_ghostrec"]
+[ext_resource type="Script" path="res://scripts/player/dad_face.gd" id="11_face"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_n63st"]
 size = Vector2(12, 12)
@@ -22,7 +23,6 @@ script = ExtResource("1_3vyb7")
 metadata/_yhde_id = "8f00a8aa-479e-558b-823d-6cf400549c9c"
 
 [node name="MainBody" type="Polygon2D" parent="." unique_id=1603645436]
-color = Color(0.45, 0.86, 0.33, 1)
 texture = ExtResource("3_slimebody")
 texture_offset = Vector2(6, 6)
 polygon = PackedVector2Array(6, 6, 6, -6, -6, -6, -6, 6)
@@ -33,7 +33,6 @@ shape = SubResource("RectangleShape2D_n63st")
 metadata/_yhde_id = "21fcb0c3-c505-4a2d-861e-f0b85fcda1f5"
 
 [node name="RightFist" type="Polygon2D" parent="." unique_id=399765649]
-color = Color(0.45, 0.86, 0.33, 1)
 offset = Vector2(9, 2)
 texture = ExtResource("4_slimebaby")
 texture_offset = Vector2(2.5, 2.5)
@@ -41,7 +40,6 @@ polygon = PackedVector2Array(2.5, 2.5, -2.5, 2.5, -2.5, -2.5, 2.5, -2.5)
 metadata/_yhde_id = "26924630-d563-417d-bb8f-0321242ab5ee"
 
 [node name="LeftFist" type="Polygon2D" parent="." unique_id=1918935683]
-color = Color(0.45, 0.86, 0.33, 1)
 offset = Vector2(-9, 2)
 texture = ExtResource("4_slimebaby")
 texture_offset = Vector2(2.5, 2.5)
@@ -51,6 +49,9 @@ metadata/_yhde_id = "dbf5558c-62d8-4938-835a-e5d6abb67dcf"
 [node name="Squash" type="Node" parent="." unique_id=1387613907]
 script = ExtResource("7_squash")
 metadata/_yhde_id = "9695b992-fdd5-5ade-91ec-29e19db00607"
+
+[node name="Face" type="Node" parent="."]
+script = ExtResource("11_face")
 
 [node name="Fists" type="Node" parent="." unique_id=1311691604]
 script = ExtResource("8_fists")

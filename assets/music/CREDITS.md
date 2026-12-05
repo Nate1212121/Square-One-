@@ -2,7 +2,8 @@
 
 | File | What | By | Licence | Where |
 |---|---|---|---|---|
-| chase_theme.mp3 | the layered chase music | (came with the game) | | |
+| the_italian_heist.ogg | the tutorial floors (calm, before the alarm): "The Italian Heist" (looping) | Eric Matyas (www.soundimage.org) | CC-BY 3.0 | https://opengameart.org/content/the-italian-heist-looping |
+| the_pixeltown_grand_prix.ogg | the climb after the trophy steal (the countdown): "The Pixeltown Grand Prix" (looping) | Eric Matyas (soundimage.org) | CC-BY 3.0 | https://opengameart.org/content/the-pixeltown-grand-prix-looping |
 | menu_rain.mp3 | title screen: "Soundscape Raindrops and City at Night" | Diim_1 | CC0 | https://freesound.org/people/Diim_1/sounds/849187/ |
 | one_sly_move.mp3 | title screen tune: "One Sly Move" | Kevin MacLeod (incompetech.com) | CC-BY 4.0 | https://incompetech.com |
 
@@ -14,3 +15,12 @@ in-game credits). Kevin MacLeod's own wording for the credit:
     http://creativecommons.org/licenses/by/4.0/
 
 The rain is CC0 (no credit needed); credited anyway.
+
+Eric Matyas's tracks are CC-BY 3.0 (taken from OpenGameArt, where that licence is stated; his own
+site has different terms, so always use the OpenGameArt files). They MUST be credited where players
+can see them (the in-game credits and the itch.io page), as he asks:
+
+    "The Italian Heist" by Eric Matyas www.soundimage.org
+    "The Pixeltown Grand Prix" by Eric Matyas soundimage.org
+    Licensed under Creative Commons: By Attribution 3.0
+    https://creativecommons.org/licenses/by/3.0/

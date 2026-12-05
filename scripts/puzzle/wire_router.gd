@@ -11,8 +11,8 @@ extends RefCounted
 # off it), so a wire never looks like it runs into a door it isn't wired to.
 # Use it through a preload: const WireRouter := preload("res://scripts/puzzle/wire_router.gd")
 
-const LANE := 3        # from one wire to the next in a bundle: a 2-pixel cable and a 1-pixel gap
-const CLEARANCE := 2   # a wire going round a door keeps this many pixels off it
+const LANE := 5        # from one wire to the next in a bundle: a 4-pixel conduit (conduit.gd) and a 1-pixel gap
+const CLEARANCE := 4   # a wire going round a door keeps this many pixels off it
 
 static var _wires := {}    # owner's instance id -> {"room": room's instance id, "paths": its paths, "door": its door's gap}
 static var _routed := {}   # owner's instance id -> its paths, moved into their lanes

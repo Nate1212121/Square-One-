@@ -30,7 +30,7 @@ const SOUNDS := {
 	"boost": {"files": ["platformer/swipe_long_3.wav"], "volume": -11.0, "tune": 1.2},  # super jump / speed boost
 	"death": {"files": ["junkala/hurt_hit_deep_02.wav"], "volume": -3.0, "pitch": 0.03},
 	"death_crash": {"files": ["crash.wav"], "volume": -8.0, "pitch": 0.0},        # under the hit (the old death sound)
-	"slime_bounce": {"files": ["spring.wav"], "volume": 0.0},                       # placeholder until a boing
+	"slime_bounce": {"files": ["spring.wav"], "volume": 0.0},                       # a jaw-harp boing (CC0, Freesound)
 
 	# --- The kids --------------------------------------------------------------
 	"throw": {"files": ["platformer/swipe_1.wav", "platformer/swipe_2.wav", "platformer/swipe_3.wav"],
@@ -91,6 +91,10 @@ const SOUNDS := {
 	"pile_thud": {"files": ["kenney/impactSoft_heavy_000.ogg", "kenney/impactSoft_heavy_001.ogg",
 			"kenney/impactSoft_heavy_002.ogg", "kenney/impactSoft_heavy_003.ogg",
 			"kenney/impactSoft_heavy_004.ogg"], "volume": -3.0, "pitch": 0.1, "gap": 0.0},    # guards piling onto Dad
+	# --- Menus (2026-12-04): a soft tick on hover/focus, a click on press. gap 0: the game is
+	# paused under the pause menu, and the gap counts game ticks.
+	"ui_hover": {"files": ["kenney/tick_001.ogg", "kenney/tick_002.ogg"], "volume": -16.0, "pitch": 0.04, "gap": 0.0},
+	"ui_click": {"files": ["kenney/click1.ogg", "kenney/click2.ogg"], "volume": -8.0, "pitch": 0.03, "gap": 0.0},
 	"glint": {"files": ["kenney/glass_001.ogg", "kenney/glass_002.ogg", "kenney/glass_003.ogg"],
 			"volume": -18.0, "tune": 1.3},                                          # the trophy sparkling
 }

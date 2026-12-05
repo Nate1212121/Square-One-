@@ -10,6 +10,8 @@ var closed_position: Vector2
 var open_position: Vector2
 var _size: Vector2
 var _gap: Rect2   # the door's gap, in the parent's coordinates: the hitbox never leaves it
+var _lip := 0.0   # the strip left in the gap when open: drawn, but not solid (2026-12-03, the user:
+                  # "they shouldnt stick out, maybe visually like it is but not hitbox")
 var _shape: CollisionShape2D
 var _box: RectangleShape2D
 var _look: Sprite2D
@@ -28,6 +30,7 @@ func setup(size: Vector2, index: int, vertical: bool, gap: Rect2, lip: float, sh
 	collision_mask = 0
 	_size = size
 	_gap = gap
+	_lip = lip
 	_row = row
 	_place(size, index, vertical, lip)
 	_add_collision(size)
@@ -40,10 +43,12 @@ func slide_to(pos: Vector2) -> void:
 	clip_collision()
 
 
-# Shrinks the hitbox to the part of this half still inside the gap.
+# Shrinks the hitbox to the part of this half still inside the gap. Once only the lip is left
+# (open), there's no hitbox at all: the lip is just the picture of the door's edge.
 func clip_collision() -> void:
 	var inside := Rect2(position - _size / 2.0, _size).intersection(_gap)
-	if inside.size.x < 0.5 or inside.size.y < 0.5:
+	var along := inside.size.x if _away.x != 0.0 else inside.size.y   # how much of it is in the gap
+	if inside.size.x < 0.5 or inside.size.y < 0.5 or along <= _lip + 0.5:
 		_shape.set_deferred("disabled", true)
 		return
 	_box.size = inside.size

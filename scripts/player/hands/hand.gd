@@ -274,11 +274,7 @@ func pop() -> void:
 
 func pop_burst() -> void:
 	var world := get_parent()
-	var color := Color.WHITE
-	for child in get_children():
-		if child is Polygon2D:
-			color = child.color
-			break
+	var color := Color("8dcf7f")   # the kids' jelly green (art/characters/kid.aseprite)
 	var dot_shape := PackedVector2Array()
 	for i in 6:
 		dot_shape.append(Vector2.from_angle(TAU * i / 6.0) * 1.5)

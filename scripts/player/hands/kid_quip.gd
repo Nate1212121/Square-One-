@@ -15,6 +15,7 @@ static var _last_said_tick := -1000000   # the physics tick the last line was sa
 
 var kid: Node2D
 var text := ""
+var lean := 0.0   # 0: the text is centred over the kid; -1: it ends at the kid (out to its left); 1: starts at it
 
 
 # Maybe say a line for this kind of hit (see KidLines.LINES and KidLines.CHANCE).
@@ -36,11 +37,12 @@ static func maybe_say(the_kid: Node2D, kind: String) -> void:
 	the_kid.get_parent().add_child(quip)
 
 
-# Always says this line (for cutscenes: no chance, no cooldown).
-static func say(the_kid: Node2D, line: String) -> KidQuip:
+# Always says this line (for cutscenes: no chance, no cooldown). lean: see `lean`.
+static func say(the_kid: Node2D, line: String, lean := 0.0) -> KidQuip:
 	var quip := KidQuip.new()
 	quip.kid = the_kid
 	quip.text = line
+	quip.lean = lean
 	the_kid.get_parent().add_child(quip)
 	return quip
 
@@ -59,7 +61,7 @@ func _ready() -> void:
 	label.add_theme_constant_override("outline_size", 0)
 	var size := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).ceil()
 	label.size = size
-	label.position = Vector2(-size.x / 2.0, -RAISE - size.y).round()
+	label.position = Vector2(-size.x / 2.0 + lean * size.x / 2.0, -RAISE - size.y).round()
 	add_child(label)
 	# Rise a little, hold, fade out
 	modulate.a = 0.0

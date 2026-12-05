@@ -80,6 +80,11 @@ func _physics_process(_delta: float) -> void:
 	play()
 
 
+# It won't play now (its trigger was set from code, like "skip to room" taking the trophy).
+func mark_played() -> void:
+	_played = true
+
+
 # The cutscene that `node` starts (its trigger), or null.
 static func for_trigger(tree: SceneTree, node: Node) -> RoomCutscene:
 	for cutscene in tree.get_nodes_in_group("room_cutscenes"):

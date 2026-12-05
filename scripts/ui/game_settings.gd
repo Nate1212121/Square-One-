@@ -24,6 +24,8 @@ static func load_settings() -> void:
 	music = cfg.get_value("audio", "music", music)
 	sounds = cfg.get_value("audio", "sounds", sounds)
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
+	if not fullscreen and not OS.has_feature("web"):
+		apply_fullscreen()   # (the project starts fullscreen: put back a saved "windowed")
 
 
 static func save_settings() -> void:

@@ -1,8 +1,9 @@
 class_name StoryDirector
 extends Node
 # Runs the story of the climb (StoryDirector node in game.tscn): calm tutorial rooms, the
-# trophy cutscene when the trophy is stolen, and the chase music from the first room after
-# the tutorials on. There's no time limit.
+# trophy cutscene when the trophy is stolen, and the music from the first room after the
+# tutorials on (the calm track while climbing, the chase track once the trophy is taken).
+# There's no time limit. It also adds the pause menu, whose room select calls skip_to().
 
 const HUD_SCENE := preload("res://scenes/story/story_hud.tscn")
 
@@ -17,6 +18,7 @@ var room: Node2D         # the room the player is in
 var rooms_seen := 0
 var _visited := {}       # rooms already counted (dropping back into one doesn't count again)
 var woken := false       # the building is after Dad (no trophy cutscene after this)
+var stolen := false      # Dad has the trophy: the chase music plays
 var busy := false        # a cutscene is playing
 var climb_over := false  # the roof's ending has started: nothing here starts again
 
@@ -82,11 +84,13 @@ func trophy_stolen(trophy: Node2D = null) -> void:
 		await cutscene.finished
 		warned = true
 		woken = true   # the chase is on
+		stolen = true
 		return
 	if woken or busy:
 		return
 	if trophy == null:
 		woken = true
+		stolen = true
 		return
 	_play_trophy_moment(trophy)
 
@@ -109,6 +113,7 @@ func _play_trophy_moment(trophy: Node2D) -> void:
 	_freeze_player(true)
 	await _trophy_moment.play(trophy, player, _big_caption, _flash)
 	warned = true
+	stolen = true
 	if climb_over:          # the ending has the player now
 		busy = false
 		return
@@ -122,7 +127,9 @@ func _play_trophy_moment(trophy: Node2D) -> void:
 func _update_music(delta: float) -> void:
 	if not _music.is_started() and _music_may_start():
 		_music.start()
-	_music.update(delta, false, 0.0)   # no countdown: it stays on its first layer
+	# The calm track until the trophy's taken, then the chase track. (No countdown: the
+	# seconds-left is never low enough for the chase track to go sharp.)
+	_music.update(delta, stolen, INF)
 
 
 # No music in the tutorials. It starts in the first room after them, once the
@@ -136,6 +143,24 @@ func _music_may_start() -> bool:
 	if hatch == null or hatch.get("_passed") == null:
 		return true
 	return hatch.get("_passed") and not hatch.get("is_open")
+
+
+# --- Skipping (the pause menu's room select) -------------------------------------
+
+## Testing: Dad goes straight to `target`'s PlayerStart (or its middle). The Tower sees him
+## in the new room on its next physics frame.
+func skip_to(target: Node2D) -> void:
+	if busy or climb_over or player == null:
+		return
+	var start := target.get_node_or_null("PlayerStart") as Node2D
+	if start:
+		player.global_position = start.global_position
+	elif target.has_method("get_world_rect"):
+		player.global_position = target.get_world_rect().get_center()
+	player.velocity = Vector2.ZERO
+	var cam := get_viewport().get_camera_2d()
+	if cam and "has_room" in cam:
+		cam.has_room = false   # (the room camera snaps to the new room, like after a death)
 
 
 # --- Helpers --------------------------------------------------------------------

@@ -360,7 +360,6 @@ func _stomped() -> void:
 	_defeat(Vector2(away, 0.2).normalized())
 
 func hit_with_shockwave(dir: float) -> void:
-	print_debug("hit")
 	if state == State.DEAD:
 		return
 	# The shockwave tells us from inside a physics callback (body_entered), where

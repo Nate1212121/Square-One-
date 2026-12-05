@@ -31,6 +31,9 @@ func carry_up_to(line_y: float) -> void:
 func _physics_process(delta: float) -> void:
 	if player == null or not player is CharacterBody2D:
 		return
+	if DeathEffect.is_dying(player):
+		lifting = false   # dead or frozen: no lift now, and none carried over to the respawn
+		return
 	if not lifting and is_instance_valid(room):
 		var line = _exit_overhead()
 		if line != null:
