@@ -1,6 +1,7 @@
 class_name TitleScreen
 extends Control
-# Home screen: the title, the square slime bouncing, guards peeking up from the bottom,
+# Home screen: the title over the night city (title_city.png), the square slime bouncing
+# small on a roof, guards peeking up from the bottom,
 # and Play / Settings / Quit. Settings (volume, music, sounds, fullscreen) are saved by
 # GameSettings; the pause menu in the game (pause_menu.gd) changes the same ones.
 
@@ -208,14 +209,16 @@ func _close_settings() -> void:
 	settings_button.grab_focus()
 
 
-# The square slime hops on the spot forever.
+# The square slime hops on the spot forever: small (1x), on the roof of the big cream-windowed
+# building (title_city.png, roof line y 147), his feet on the roof (the sprite's offset puts its
+# bottom edge on position.y, so the squash keeps his feet there too).
 func _bounce_slime() -> void:
 	var y := slime.position.y
 	var tween := slime.create_tween().set_loops()
-	tween.tween_property(slime, "position:y", y - 10.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(slime, "position:y", y - 6.0, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(slime, "position:y", y, 0.3).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_property(slime, "scale", Vector2(2.4, 1.6), 0.06)
-	tween.tween_property(slime, "scale", Vector2(2, 2), 0.14)
+	tween.tween_property(slime, "scale", Vector2(1.25, 0.75), 0.06)
+	tween.tween_property(slime, "scale", Vector2(1, 1), 0.14)
 
 
 # Guard number i peeks up from the bottom edge, bobbing out of step with the others.
