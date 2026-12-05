@@ -32,7 +32,12 @@ static func maybe_say(the_kid: Node2D, kind: String) -> void:
 	var now := Engine.get_physics_frames()   # game time, so slow motion and pauses count right
 	if now - _last_said_tick < KidLines.COOLDOWN * Engine.physics_ticks_per_second:
 		return
-	if randf() >= KidLines.CHANCE.get(kind, 0.0):
+	if "quip_left" in the_kid:
+		# a thrown kid: its throw already rolled whether it speaks (HandThrower.throw_at), once at most
+		if the_kid.quip_left <= 0:
+			return
+		the_kid.quip_left = 0
+	elif randf() >= KidLines.CHANCE.get(kind, 0.0):
 		return
 	_last_said_tick = now
 	var quip := KidQuip.new()

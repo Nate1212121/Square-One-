@@ -35,6 +35,13 @@ const CHANCE := {
 	"curtain": 0.29,
 }
 
+# One roll per throw (2026-12-04, the user: "i want the total amount to be 1/4 throws total for a
+# specific throw"): a throw says something with THROW_CHANCE, and then exactly once: just after
+# Dad lets go for RELEASE_SHARE of those throws, otherwise on the first thing the kid hits.
+# (CHANCE above is only for a kid that wasn't thrown.)
+const THROW_CHANCE := 0.25
+const RELEASE_SHARE := 0.5
+
 const THROWN_DELAY := 0.2 # seconds after Dad lets go before the "thrown" line (only if the kid hasn't hit anything yet)
 const COOLDOWN := 1.5     # seconds: after a kid says something, nobody says anything for this long
 const SHOW_TIME := 1.6    # seconds a line stays up

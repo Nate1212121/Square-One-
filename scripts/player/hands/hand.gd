@@ -49,6 +49,7 @@ var return_speed := 0.0
 var return_time := 0.0
 var stuck_time := 0.0
 var pop_time_left := 0.0
+var quip_left := 0           # lines this throw may still say (HandThrower.throw_at rolls it: kid_lines.gd THROW_CHANCE)
 var thrown_line_in := -1.0   # game time left until its "thrown" line (HandThrower.throw_at sets it); < 0 = none coming
 
 var gravity: Vector2 = ProjectSettings.get_setting("physics/2d/default_gravity") \
