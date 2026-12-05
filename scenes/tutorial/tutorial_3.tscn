@@ -63,6 +63,11 @@ text = "hold [LMB], pull back, let go"
 max_width = 96
 
 [node name="Sign3" parent="." instance=ExtResource("8_r")]
-position = Vector2(248, 104)
+position = Vector2(248, 80)
 text = "[RMB] recall"
 max_width = 80
+
+[node name="Sign4" parent="." instance=ExtResource("8_r")]
+position = Vector2(248, 128)
+text = "bars: kids, not fat dad"
+max_width = 64
