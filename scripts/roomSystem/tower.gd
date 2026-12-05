@@ -53,6 +53,7 @@ enum { ASLEEP, NEARBY, HERE }
 var current: Room                     # the room the player is in
 var entry_spot = null                 # Vector2: where the player first stood after coming into `current` (null = not landed yet)
 var first_spots := {}                 # Room -> Vector2: where the player first stood in each room, the first time in
+var entered_at := {}                  # Room -> Vector2: where the player first came into it (for rooms without a PlayerStart)
 var player: Node2D
 var exit_lift: ExitLift
 var tutorial_rooms: Array[Room] = []  # rooms from a /tutorial/ folder: calm, no music (StoryDirector)
@@ -143,12 +144,20 @@ func snap_step() -> Vector2:
 ## they stood on the first time they came into it, or null (then the room's PlayerStart
 ## is used).
 func respawn_point(room: Node2D):
-	return first_spots.get(room)
+	if first_spots.has(room):
+		return first_spots[room]
+	if room.get_node_or_null("PlayerStart") == null:
+		# (most of the friend's rooms have no PlayerStart: back to where he came in, not a
+		# restart of the whole game, 2026-12-04)
+		return entered_at.get(room)
+	return null
 
 
 func _enter(room: Room) -> void:
 	current = room
 	entry_spot = null
+	if player and not entered_at.has(room):
+		entered_at[room] = player.global_position
 	exit_lift.room = room
 	var area := room.get_world_rect().grow(1.0)
 	for other in get_rooms():
