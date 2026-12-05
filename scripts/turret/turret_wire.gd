@@ -1,29 +1,24 @@
 @tool
 class_name TurretWire
 extends Node2D
-# The power cable from a printer (its parent) up, across and down to its lever: a 2-pixel
-# red cable while the printer is on, dark grey once the lever has cut it off (with a green
-# flash as it flips). Also drawn in the editor. Where it shares a line with other wires in
-# the room, WireRouter spreads them side by side so you can tell them apart.
 
 const WireRouter := preload("res://scripts/puzzle/wire_router.gd")
 const Conduit := preload("res://scripts/puzzle/conduit.gd")
 
-const LIVE_COLOR := Color(0.72, 0.24, 0.22)   # the printer has power (the lever's red light)
-const DEAD_COLOR := Color(0.3, 0.33, 0.38)    # the lever cut the power
+const LIVE_COLOR := Color(0.72, 0.24, 0.22)
+const DEAD_COLOR := Color(0.3, 0.33, 0.38)
 const FLASH_COLOR := Color(0.3, 0.95, 0.4)
-const RISE := 10.0                    # how far above the higher end the wire runs
-const TURRET_END := Vector2(0, -5)    # where the wire leaves the turret
-const LEVER_END := Vector2(0, -2)     # where it enters the lever's base
+const RISE := 10.0
+const TURRET_END := Vector2(0, -5)
+const LEVER_END := Vector2(0, -2)
 
-var flash := 0.0   # 1 right after the lever flips, fades to 0
+var flash := 0.0
 var _submitted := false
 
 
 func _ready() -> void:
-	top_level = true   # draw in world space, ignoring the turret's rotation
+	top_level = true
 	global_position = Vector2.ZERO
-	# A conduit behind the walls and floors (scripts/puzzle/conduit.gd), under the printer
 	z_as_relative = false
 	z_index = Conduit.Z
 	if Engine.is_editor_hint():
@@ -33,8 +28,8 @@ func _ready() -> void:
 		lever.flipped.connect(_on_lever_flipped)
 
 
-var _drawn := Vector2(-1, -1)   # (lever on, flash) when we last drew
-var _drawn_paths: Array = []      # the routed paths we last drew (the router can move them)
+var _drawn := Vector2(-1, -1)
+var _drawn_paths: Array = []
 
 
 func _on_lever_flipped() -> void:
@@ -51,7 +46,6 @@ func _process(delta: float) -> void:
 	if flash > 0.0:
 		flash = maxf(flash - delta * 2.0, 0.0)
 	_submit()
-	# Redraw when what it shows changes (the lever, its flash), and always in the editor (things move)
 	var lever := _lever()
 	var now := Vector2(1.0 if (lever and lever.has_method("is_on") and lever.is_on()) else 0.0, flash)
 	var paths := WireRouter.routed(self)
@@ -65,15 +59,12 @@ func _lever() -> Node2D:
 	var turret := get_parent()
 	if turret == null:
 		return null
-	# get() works in the editor too, where turret.gd isn't running.
 	var path = turret.get("lever")
 	if not (path is NodePath) or path.is_empty():
 		return null
 	return turret.get_node_or_null(path) as Node2D
 
 
-# Hands the router the way the wire would run on its own: up from the printer, across
-# above both ends, and down into the lever.
 func _submit() -> void:
 	_submitted = true
 	var paths: Array[PackedVector2Array] = []
@@ -92,7 +83,7 @@ func _draw() -> void:
 	if lever == null:
 		return
 	if not _submitted:
-		_submit()   # drawn before our first _process
+		_submit()
 	var paths := WireRouter.routed(self)
 	if paths.is_empty():
 		return

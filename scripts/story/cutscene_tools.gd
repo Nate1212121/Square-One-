@@ -1,15 +1,12 @@
 class_name CutsceneTools
 extends RefCounted
-# Small helpers the story scenes share: one-shot sounds, camera shake, guard puppets,
-# hatch debris and finding rooms and hatches. Use them as CutsceneTools.play_sound(self, ...).
 
 const GUARD_SCENE := preload("res://scenes/guard.tscn")
-const DAD_BODY := preload("res://assets/sprites/characters/dad.png")   # 4 frames: right, blink, left, blink
+const DAD_BODY := preload("res://assets/sprites/characters/dad.png")
 const KID_BODY := preload("res://assets/sprites/characters/kid.png")
-const SLAB := preload("res://assets/sprites/pieces/hatch.png")   # a broken hatch's bits fly off it
+const SLAB := preload("res://assets/sprites/pieces/hatch.png")
 
 
-# Plays a sound once (as a child of `parent`) and frees the player when it's done.
 static func play_sound(parent: Node, stream: AudioStream, pitch: float, volume_db := 0.0) -> void:
 	if stream == null:
 		return
@@ -23,7 +20,6 @@ static func play_sound(parent: Node, stream: AudioStream, pitch: float, volume_d
 	player.finished.connect(player.queue_free)
 
 
-# Shakes the current camera a little (bigger amount = harder shake).
 static func shake_camera(any_node: Node, amount: float) -> void:
 	var cam := any_node.get_viewport().get_camera_2d()
 	if cam == null:
@@ -35,8 +31,6 @@ static func shake_camera(any_node: Node, amount: float) -> void:
 	tween.tween_property(cam, "offset", Vector2.ZERO, 0.04)
 
 
-# A copy of a guard's look (the "Visual" child of scenes/guard.tscn) with no brain:
-# a puppet for cutscenes.
 static func guard_puppet() -> Node2D:
 	var guard := GUARD_SCENE.instantiate()
 	var look: Node2D = guard.get_node("Visual").duplicate()
@@ -44,14 +38,12 @@ static func guard_puppet() -> Node2D:
 	return look
 
 
-# Dad for cutscenes, with no brain: his body (12 x 12, its middle at 0, 0) and a kid on
-# each side where his fists are ("LeftKid" and "RightKid", 5 x 5).
 static func dad_puppet() -> Node2D:
 	var dad := Node2D.new()
 	var body := Sprite2D.new()
 	body.name = "Body"
 	body.texture = DAD_BODY
-	body.hframes = 4   # (frame 0: looking right; flip him with scale.x)
+	body.hframes = 4
 	dad.add_child(body)
 	for side in [-1, 1]:
 		var kid := kid_puppet()
@@ -61,14 +53,12 @@ static func dad_puppet() -> Node2D:
 	return dad
 
 
-# One of Dad's kids (his fists) for cutscenes.
 static func kid_puppet() -> Sprite2D:
 	var kid := Sprite2D.new()
 	kid.texture = KID_BODY
 	return kid
 
 
-# Throws 14 bits of a broken hatch up from `at` (in `parent`'s coordinates).
 static func throw_debris(parent: Node2D, at: Vector2, spread: float, z: int) -> void:
 	for i in 14:
 		var piece := Sprite2D.new()
@@ -85,13 +75,11 @@ static func throw_debris(parent: Node2D, at: Vector2, spread: float, z: int) -> 
 		tween.tween_callback(piece.queue_free)
 
 
-# One debris piece at time t: flying out and falling under gravity, spinning.
 static func _move_debris(t: float, piece: Sprite2D, start: Vector2, velocity: Vector2, spin: float) -> void:
 	piece.position = start + velocity * t + Vector2(0, 450) * t * t
 	piece.rotation = spin * t
 
 
-# The room (from the "rooms" group) that has this point in it, or null.
 static func room_at(tree: SceneTree, point: Vector2) -> Node2D:
 	for room in tree.get_nodes_in_group("rooms"):
 		if room.get_world_rect().has_point(point):
@@ -99,7 +87,6 @@ static func room_at(tree: SceneTree, point: Vector2) -> Node2D:
 	return null
 
 
-# The x of the middle of a room's floor opening (its EntranceHatch or Entrance marker).
 static func hatch_x(room: Node2D) -> float:
 	var hatch := room.get_node_or_null("EntranceHatch") as Node2D
 	if hatch:
@@ -112,8 +99,6 @@ static func hatch_x(room: Node2D) -> float:
 	return room.get_world_rect().get_center().x
 
 
-# The hatches between a room and the room below it: this room's EntranceHatch and
-# the lower room's ExitHatch.
 static func hatches_under(room: Node2D) -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	var hatch := room.get_node_or_null("EntranceHatch") as Node2D

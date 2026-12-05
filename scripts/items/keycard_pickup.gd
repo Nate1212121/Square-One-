@@ -1,26 +1,24 @@
 class_name KeycardPickup
 extends RigidBody2D
-# The blue keycard lying loose in the level (knocked out of a KeycardGuard).
-# It falls and bounces on the level; touch it to pick it up.
 
 signal picked_up
 
-const SIZE := Vector2(6, 4)          # the card's box (also its hitbox)
-const PICKUP_DELAY := 0.3            # can't be grabbed until it has flown a moment
-const PICKUP_REACH := 2.0            # the player can be this far off and still grab it
+const SIZE := Vector2(6, 4)
+const PICKUP_DELAY := 0.3
+const PICKUP_REACH := 2.0
 const PICKUP_SOUND := preload("res://assets/sound effects/button.wav")
 const Keycards := preload("res://scripts/items/keycards.gd")
 
-var source: Node   # the guard it fell out of (gets it back if the player dies carrying it)
+var source: Node
 var age := 0.0
 var player: CharacterBody2D
 var look: Node2D
 
 
 func _ready() -> void:
-	collision_layer = 0   # nothing bumps into it...
-	collision_mask = 1    # ...but it lands on the level
-	lock_rotation = true  # always lands flat
+	collision_layer = 0
+	collision_mask = 1
+	lock_rotation = true
 	continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE
 	var material := PhysicsMaterial.new()
 	material.bounce = 0.3
@@ -50,7 +48,6 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 
 
-# A little hop every second so it catches the eye while it lies there.
 func _process(_delta: float) -> void:
 	look.position.y = -1.0 if fmod(age, 1.0) < 0.12 else 0.0
 

@@ -6,18 +6,17 @@ const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 @export var speed := 220.0
 @export var max_distance := 64.0
 
-# 1 = right, -1 = left (set by whoever spawns it)
-var direction := 1.0 
+var direction := 1.0
 var amtTraveled := 0.0
 
 func _ready() -> void:
 	body_entered.connect(_on_body_entered);
 	scale.x = direction
-	
+
 func _physics_process(delta: float) -> void:
 	var step := speed * delta
 	if _blocked(step):
-		queue_free()   # it runs along the floor: a wall stops it, and so does the floor's edge
+		queue_free()
 		return
 	position.x += step * direction
 	amtTraveled += step
@@ -27,11 +26,9 @@ func _physics_process(delta: float) -> void:
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is Guard:
-		# deferred: the guard breaks into physics pieces, which can't be added mid-query
 		body.call_deferred("hit_with_shockwave", direction)
 
 
-# A wall in the way of this step, or no floor under where it would be.
 func _blocked(step: float) -> bool:
 	var space := get_world_2d().direct_space_state
 	var front := global_position + Vector2(step * direction, 0)

@@ -1,24 +1,13 @@
 @tool
 class_name TutorialSign
 extends Node2D
-# A tutorial sign on the back wall (2026-12-03, the user: the old signs "shouldnt have hitboxes
-# and also they should be better liek a real tutorial"). A dark wall panel with a short line of
-# text, the keys drawn as key caps: write [W] [A] [S] [D] [E] [SPACE] [LMB] [RMB] in the text.
-# Nothing solid. It's drawn over everything IN the room (2026-12-04, the user: "the text is
-# covered"): the walls, props and ghost demos never hide it. But Dad and his kids are drawn
-# over it (2026-12-04, the user: "the tutorial signs shouldnt be covering the player as they
-# move"), and build_climb.py's place_signs hangs it off the ghost demos' paths. It fades in as
-# Dad comes close and out as he leaves, so only the sign that matters now shows.
-# Position = the middle of the panel's BOTTOM edge. Art: design-reference/src/build_tutorial_art.py.
 
 const THEME := preload("res://assets/ui/pixel_theme.tres")
 const PANEL := preload("res://assets/sprites/tutorial/sign_panel.png")
 const KEYS_DIR := "res://assets/sprites/tutorial/key_%s.png"
-const FONT_SIZE := 10             # the PIXY font is crisp at 10, 20, 30, 40
-const PAD := Vector2(6, 4)        # space between the panel's edge and the text
-const DIM := 0.0                  # hidden while Dad is far away: one sign at a time (the user: "too much info at once")
-# The terrain, props and ghosts are 0 too, but come before the sign (it moves itself to the
-# end of its room); Dad, his kids and their effects come after the Tower, so they're on top.
+const FONT_SIZE := 10
+const PAD := Vector2(6, 4)
+const DIM := 0.0
 const Z := 0
 const FADE_SPEED := 4.0
 
@@ -26,11 +15,11 @@ const FADE_SPEED := 4.0
 	set(value):
 		text = value
 		_build()
-@export var max_width := 120.0:     # lines longer than this (pixels) wrap
+@export var max_width := 120.0:
 	set(value):
 		max_width = value
 		_build()
-@export var show_distance := 150.0  # it shows when Dad is this close (pixels)
+@export var show_distance := 150.0
 
 var _panel: NinePatchRect
 var _label: RichTextLabel
@@ -43,7 +32,7 @@ func _ready() -> void:
 	_build()
 	if not Engine.is_editor_hint():
 		modulate.a = DIM
-		move_to_front.call_deferred()   # last in its room: over the ghosts and props
+		move_to_front.call_deferred()
 
 
 func _process(delta: float) -> void:
@@ -71,7 +60,7 @@ func _build() -> void:
 	_panel.patch_margin_bottom = 4
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.set_meta("sign_part", true)
-	add_child(_panel, false, Node.INTERNAL_MODE_FRONT)   # internal: not saved in the scene
+	add_child(_panel, false, Node.INTERNAL_MODE_FRONT)
 
 	_label = RichTextLabel.new()
 	_label.theme = THEME
@@ -89,7 +78,6 @@ func _build() -> void:
 	_fit.call_deferred()
 
 
-# The text, with each [KEY] as its key cap picture, centred on the line.
 func _fill(label: RichTextLabel) -> void:
 	label.clear()
 	label.push_paragraph(HORIZONTAL_ALIGNMENT_CENTER)
@@ -110,9 +98,6 @@ func _fill(label: RichTextLabel) -> void:
 	label.pop()
 
 
-# Size the panel to the wrapped text. The label wraps on the frame after it gets its width, so
-# wait for that before measuring (2026-12-04: measured too soon, the last line hung out below
-# the panel).
 func _fit() -> void:
 	if _label == null or not is_instance_valid(_label):
 		return
@@ -121,14 +106,13 @@ func _fit() -> void:
 	_label.size = Vector2(max_width, 0)
 	for i in 2:
 		if not is_inside_tree():
-			return   # (taken out of the game while it waited: F6 on a room scene swaps it for the game)
+			return
 		await get_tree().process_frame
 		if not is_instance_valid(_label):
 			return
 	var width := minf(max_width, float(_label.get_content_width()))
 	if width <= 0.0:
 		width = max_width
-	# narrower to the widest line, then measure again at that width
 	_label.custom_minimum_size = Vector2(width, 0)
 	_label.size = Vector2(width, 0)
 	if not is_inside_tree():

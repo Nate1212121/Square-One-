@@ -1,20 +1,13 @@
 class_name GameSettings
 extends RefCounted
-# The player's settings (volume, music, sounds, fullscreen), saved in user://settings.cfg
-# so they're remembered next time. The title screen's settings and the pause menu
-# (pause_menu.gd) both change these. Everything here is static.
 
 const PATH := "user://settings.cfg"
 
-static var volume := 1.0           # 0 = silent, 1 = full (the Master bus: everything)
-static var music := 1.0            # the "Music" bus (the chase music)
-static var sounds := 1.0           # the "SFX" bus (the sound effects)
-static var fullscreen := true      # the project starts fullscreen
-# Off (the default): when the countdown runs out, it's back to the very start of the game.
-# On: back to the first room of the floor Dad was caught on (2026-12-04, the user: "start of the
-# game by default but there will be a setting" for checkpoints).
-static var checkpoints := true   # (on by default since 2026-12-04, the user: a checkpoint at the start of each timed floor)
-# The fastest finished run (seconds, 0 = none yet): shown with the run's own time after "the end."
+static var volume := 1.0
+static var music := 1.0
+static var sounds := 1.0
+static var fullscreen := true
+static var checkpoints := true
 static var best_time := 0.0
 static var _loaded := false
 
@@ -33,7 +26,7 @@ static func load_settings() -> void:
 	checkpoints = cfg.get_value("game", "checkpoints", checkpoints)
 	best_time = cfg.get_value("game", "best_time", best_time)
 	if not fullscreen and not OS.has_feature("web"):
-		apply_fullscreen()   # (the project starts fullscreen: put back a saved "windowed")
+		apply_fullscreen()
 
 
 static func save_settings() -> void:
@@ -47,7 +40,6 @@ static func save_settings() -> void:
 	cfg.save(PATH)
 
 
-# Sets all three buses (they're in res://default_bus_layout.tres). A missing bus is skipped.
 static func apply_volume() -> void:
 	_set_bus_volume("Master", volume)
 	_set_bus_volume("Music", music)
@@ -68,7 +60,6 @@ static func apply_fullscreen() -> void:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 
 
-# Is the window fullscreen right now?
 static func is_fullscreen() -> bool:
 	var mode := DisplayServer.window_get_mode()
 	return mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN

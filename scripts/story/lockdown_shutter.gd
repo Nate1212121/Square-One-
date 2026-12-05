@@ -1,12 +1,9 @@
 class_name LockdownShutter
 extends Node2D
-# A steel shutter rolled up above a window in the trophy hall (scenes/story/lobby.tscn).
-# When Dad takes the trophy the building locks down: it slams down over the window.
-# The node's position is the window's top-left corner.
 
 const SHUTTER := preload("res://assets/sprites/pieces/shutter.png")
 const SLAM_SOUND := preload("res://assets/sound effects/trapdoor.wav")
-const EDGE := 2   # the art's edges (2 px) stay as they are; the middle repeats to fit
+const EDGE := 2
 
 @export var size := Vector2(32, 32)
 
@@ -28,7 +25,6 @@ func _ready() -> void:
 	add_child(_look)
 
 
-# Down it comes, after `delay` seconds.
 func slam(delay: float) -> void:
 	var tween := create_tween()
 	tween.tween_interval(delay)

@@ -13,7 +13,6 @@ var part_scales := PackedVector2Array()
 @onready var player: Node2D = get_parent()
 
 func _ready() -> void:
-	# res:// can't be written to in an exported game, so the recorder only exists when run from the editor
 	if not OS.has_feature("editor"):
 		queue_free()
 
@@ -26,8 +25,6 @@ func _start():
 	recording = true
 	rec = GhostRecording.new()
 	rec.start_position = player.global_position
-	# Remember the room too, so a TrickGhost dropped into that room's scene can put itself
-	# in the right spot (the room scene doesn't know where the room sits in the tower).
 	for room in get_tree().get_nodes_in_group("rooms"):
 		if room.get_world_rect().has_point(player.global_position):
 			rec.room_scene = room.scene_file_path
@@ -41,13 +38,11 @@ func _start():
 
 func _physics_process(delta: float) -> void:
 	if not recording: return
-	
-	# relative position of the PLAYER node to the start
+
 	positions.append(player.global_position - rec.start_position)
-	
+
 	for part_name in GhostRecording.PARTS:
 		var part = player.get_node(part_name)
-		# relative to the player
 		part_positions.append(part.position)
 		part_rotations.append(part.rotation)
 		part_scales.append(part.scale)
@@ -58,13 +53,12 @@ func _save() -> void:
 	rec.part_positions = part_positions
 	rec.part_scales = part_scales
 	rec.part_rotations = part_rotations
-	
+
 	DirAccess.make_dir_recursive_absolute(save_path.get_base_dir())
 	var path := _unused_path()
 	ResourceSaver.save(rec, path)
 	print("END RECORDING: SAVED %d FRAMES TO %s" % [rec.frame_count(), path])
 
-# new_trick.tres, then new_trick_2.tres, new_trick_3.tres... so a new recording never overwrites an old one
 func _unused_path() -> String:
 	var path := save_path
 	var n := 2

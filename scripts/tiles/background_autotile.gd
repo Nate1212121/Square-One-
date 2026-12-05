@@ -1,38 +1,9 @@
 @tool
 class_name BackgroundAutotileLayer
 extends TileMapLayer
-## Auto-tiles the office background tiles (the "Background" atlas of every
-## office_*_tileset.tres, laid out the same in every theme; see
-## art/generators/office_backgrounds.py). Put it on a room's Background layer.
-##
-## Wall: paint with any of the four wall tiles (top-left of the atlas) or the
-## crown, and every cell is re-picked: a crown molding right under a ceiling of
-## the room's Foreground layer, plain wall everywhere else (mostly the first
-## tile, now and then one of the other three). Move the foreground around later
-## and the crowns follow it.
-##
-## Windows: paint a rectangle, at least 2x2, with the clear glass tile (or any
-## window piece) and its outside ring becomes the frame. For bars, paint a
-## line of the | mullion or - transom tile inside the window: bars join each
-## other (+ where they cross) and the frame (T joints). Paint glass over a bar
-## to take it out.
-##
-## Blinds: paint the blinds tiles over the top rows of a window. Their ends
-## become the frame and the window's top row gets the head rail. Each row keeps
-## the kind you painted: open slats, the bottom bar (with the pull cord), or
-## shut slats. The window's bottom row is always the sill.
-##
-## Everything else (ceiling shadow, chair rail, baseboard, vent, outlet,
-## switch, sconce, pillar, props) is left as painted, and windows treat it as wall.
-##
-## It only re-tiles in the editor; the game shows the tiles as saved.
 
-# --- Atlas coordinates (8x8 tiles) -------------------------------------------
-# Wall
 const WALLS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0), Vector2i(3, 0)]
 const CROWN := Vector2i(0, 1)
-# Window pieces. Where the atlas has two of a piece (the 5x5 window repeats
-# some), either one counts and stays put; new cells get the first.
 const TL := Vector2i(4, 0)
 const TR := Vector2i(8, 0)
 const BL := Vector2i(4, 4)
@@ -41,25 +12,19 @@ const TOP: Array[Vector2i] = [Vector2i(7, 0), Vector2i(5, 0)]
 const BOTTOM: Array[Vector2i] = [Vector2i(5, 4), Vector2i(7, 4)]
 const LEFT: Array[Vector2i] = [Vector2i(4, 3), Vector2i(4, 1)]
 const RIGHT: Array[Vector2i] = [Vector2i(8, 1), Vector2i(8, 3)]
-const TOP_T := Vector2i(6, 0)      # a mullion meets the top of the frame
+const TOP_T := Vector2i(6, 0)
 const BOTTOM_T := Vector2i(6, 4)
-const LEFT_T := Vector2i(4, 2)     # a transom meets a side of the frame
+const LEFT_T := Vector2i(4, 2)
 const RIGHT_T := Vector2i(8, 2)
-const MULLION: Array[Vector2i] = [Vector2i(6, 1), Vector2i(6, 3)]   # | bar
-const TRANSOM: Array[Vector2i] = [Vector2i(5, 2), Vector2i(7, 2)]   # - bar
+const MULLION: Array[Vector2i] = [Vector2i(6, 1), Vector2i(6, 3)]
+const TRANSOM: Array[Vector2i] = [Vector2i(5, 2), Vector2i(7, 2)]
 const CROSS := Vector2i(6, 2)
-# The glass tile, then the 5x5 window's panes (the same glass)
 const GLASS: Array[Vector2i] = [Vector2i(2, 3), Vector2i(5, 1), Vector2i(7, 1), Vector2i(5, 3), Vector2i(7, 3)]
-# Blinds: columns 9, 10, 11 are the left end, middle and right end; rows are
 const BLINDS_LEFT := 9
-const BLINDS_TOP := 0     # head rail, with the frame above it
+const BLINDS_TOP := 0
 const BLINDS_SLATS := 1
 const BLINDS_SHUT := 3
 
-# In the game this layer sits on the back wall's z (our rooms' BackWall is at -10 too), under
-# the wires (z -3, scripts/puzzle/conduit.gd), the props and the doors. The friend's rooms save
-# it at z -2, which drew the wall over every wire in them. Game only: in the editor the saved
-# value stays as it is, so the scenes don't change when saved.
 const BACK_WALL_Z := -10
 
 const N := Vector2i(0, -1)
@@ -68,17 +33,16 @@ const E := Vector2i(1, 0)
 const W := Vector2i(-1, 0)
 
 enum { OTHER, WALL, WINDOW, BLINDS }
-const V := 1   # a bar running up and down
-const H := 2   # a bar running across
+const V := 1
+const H := 2
 
 @export_tool_button("Retile everything", "Reload") var retile_button := retile_all
 
-var _kinds := {}          # atlas coords -> WALL / WINDOW / BLINDS
-var _bar_tiles := {}      # atlas coords -> the bars painted in it (V, H)
-var _source := -1         # the "Background" atlas's id in the tile set
+var _kinds := {}
+var _bar_tiles := {}
+var _source := -1
 var _pending := {}
 var _flush_queued := false
-# Editor: the Foreground, last we looked (Godot doesn't say when its cells change)
 var _fg_data := PackedByteArray()
 var _solid := {}
 var _watching := false
@@ -109,7 +73,6 @@ func _ready() -> void:
 		z_index = mini(z_index, BACK_WALL_Z)
 
 
-# Editor: a few times a second, see if the Foreground changed.
 func _process(delta: float) -> void:
 	_look_in -= delta
 	if _look_in <= 0.0:
@@ -117,7 +80,6 @@ func _process(delta: float) -> void:
 		_check_foreground()
 
 
-## Called by Godot whenever cells change (painting, erasing, undo, loading).
 func _update_cells(coords: Array[Vector2i], forced_cleanup: bool) -> void:
 	if forced_cleanup or not Engine.is_editor_hint():
 		return
@@ -132,11 +94,9 @@ func _flush() -> void:
 	_flush_queued = false
 	var changed := _pending
 	_pending = {}
-	if changed.size() > 400:   # loading, or a new tile set: just do all of it
+	if changed.size() > 400:
 		retile_all()
 		return
-	# A window piece depends on cells up to 2 away (the bar next to it, and
-	# whether that bar joins up), so re-pick that far around each change.
 	var targets := {}
 	for c: Vector2i in changed:
 		for dy in range(-2, 3):
@@ -161,7 +121,6 @@ func _retile(cells: Array) -> void:
 			set_cell(p, _source, tile)
 
 
-## The id of the tile set's "Background" atlas, or -1 if it has none.
 func source_id() -> int:
 	if tile_set == null:
 		return -1
@@ -172,12 +131,7 @@ func source_id() -> int:
 	return -1
 
 
-# --- Wall --------------------------------------------------------------------
-
-## The wall tile for a cell: crown under a ceiling, or one of the plain ones
-## (the same one every time for the same cell).
 func wall_tile_for(p: Vector2i) -> Vector2i:
-	# behind a block nobody sees it, so keep it plain
 	if not _is_solid(p) and _is_solid(p + N):
 		return CROWN
 	var roll := posmod(hash(Vector3i(p.x, p.y, 7)), 10)
@@ -189,7 +143,6 @@ func _foreground() -> TileMapLayer:
 	return room.get_node_or_null(^"Foreground") as TileMapLayer if room else null
 
 
-## A Foreground block you can stand on from every side (not a thin platform).
 func _is_solid(p: Vector2i) -> bool:
 	var fg := _foreground()
 	if fg == null or fg.tile_set == null or fg.tile_set.get_physics_layers_count() == 0:
@@ -198,8 +151,6 @@ func _is_solid(p: Vector2i) -> bool:
 	return data != null and data.get_collision_polygons_count(0) > 0 and not data.is_collision_polygon_one_way(0, 0)
 
 
-# Editor: when blocks are added to or taken off the Foreground, the crowns
-# under them get re-picked.
 func _check_foreground() -> void:
 	var fg := _foreground()
 	if fg == null:
@@ -212,7 +163,7 @@ func _check_foreground() -> void:
 	if _watching:
 		var targets := {}
 		for c: Vector2i in now.keys() + _solid.keys():
-			if now.has(c) != _solid.has(c):   # a block added or taken away
+			if now.has(c) != _solid.has(c):
 				for d in [Vector2i.ZERO, S]:
 					targets[c + d] = true
 		if not targets.is_empty():
@@ -228,8 +179,6 @@ func _solid_cells(fg: TileMapLayer) -> Dictionary:
 			out[c] = true
 	return out
 
-
-# --- Windows -----------------------------------------------------------------
 
 func _pick(p: Vector2i) -> Vector2i:
 	match _kinds[get_cell_atlas_coords(p)]:
@@ -274,7 +223,7 @@ func _window_tile(p: Vector2i) -> Vector2i:
 
 
 func _blinds_tile(p: Vector2i) -> Vector2i:
-	if not _is_window(p + S):   # the window's bottom row is the sill
+	if not _is_window(p + S):
 		return _window_tile(p)
 	var x := BLINDS_LEFT + 1
 	if not _is_window(p + W):
@@ -298,15 +247,11 @@ func _is_window(p: Vector2i) -> bool:
 	return k == WINDOW or k == BLINDS
 
 
-## A bar inside a window (not on its frame): the cell was painted with a tile
-## that has one, and there's window on all four sides.
 func _is_bar(p: Vector2i) -> bool:
 	return _kind(p) == WINDOW and _bar_tiles.has(get_cell_atlas_coords(p)) \
 			and _is_window(p + N) and _is_window(p + S) and _is_window(p + E) and _is_window(p + W)
 
 
-## Which way the bar in cell p runs once it joins the bars next to it
-## (V, H, both, or 0 if there's no bar). A lone bar keeps the way it was painted.
 func _bars(p: Vector2i) -> int:
 	if not _is_bar(p):
 		return 0
@@ -317,7 +262,6 @@ func _bars(p: Vector2i) -> int:
 	return (V if v else 0) | (H if h else 0)
 
 
-## The cell's current tile if it's one of `looks`, otherwise the first.
 func _keep(looks: Array[Vector2i], p: Vector2i) -> Vector2i:
 	var now := get_cell_atlas_coords(p)
 	return now if now in looks else looks[0]

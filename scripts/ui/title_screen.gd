@@ -1,9 +1,5 @@
 class_name TitleScreen
 extends Control
-# Home screen: the title over the night city (title_city.png), the square slime bouncing
-# small on a roof, guards peeking up from the bottom,
-# and Play / Settings / Quit. Settings (volume, music, sounds, fullscreen) are saved by
-# GameSettings; the pause menu in the game (pause_menu.gd) changes the same ones.
 
 const FIRST_SCENE := "res://scenes/story/intro.tscn"
 
@@ -20,7 +16,7 @@ const FIRST_SCENE := "res://scenes/story/intro.tscn"
 @onready var fullscreen_box: CheckBox = $SettingsPanel/Rows/Fullscreen
 @onready var back_button: Button = $SettingsPanel/Rows/Back
 
-var ambience: MenuAmbience   # the rain and the quiet tune (menu_ambience.gd)
+var ambience: MenuAmbience
 
 
 func _ready() -> void:
@@ -39,7 +35,7 @@ func _ready() -> void:
 	sounds_slider.drag_ended.connect(_play_sound_sample)
 	fullscreen_box.toggled.connect(_on_fullscreen_toggled)
 	if OS.has_feature("web"):
-		quit_button.hide()   # nothing to quit to in a browser
+		quit_button.hide()
 
 	_add_checkpoints_box()
 	_add_credits()
@@ -47,18 +43,17 @@ func _ready() -> void:
 	UiSounds.wire(self)
 
 	ambience = MenuAmbience.new()
-	get_tree().root.add_child.call_deferred(ambience)   # on the root, so it can fade out after we're gone
+	get_tree().root.add_child.call_deferred(ambience)
 
-	_bounce_slime()   # (no guards peeking up from the bottom any more: the user, 2026-12-04)
+	_bounce_slime()
 
 
 func _on_play_pressed() -> void:
-	Sfx.play(self, "ui_click")   # (now: the scene change takes the button out of the tree before UiSounds' click)
-	StoryDirector.checkpoint = ""   # (a new game starts at the start, checkpoints or not)
-	get_tree().change_scene_to_file(FIRST_SCENE)   # (the rain fades out over the start of the intro)
+	Sfx.play(self, "ui_click")
+	StoryDirector.checkpoint = ""
+	get_tree().change_scene_to_file(FIRST_SCENE)
 
 
-# Leaving the title screen (Play, or quitting): the rain and tune fade out.
 func _exit_tree() -> void:
 	if is_instance_valid(ambience):
 		ambience.leave()
@@ -82,10 +77,9 @@ func _on_sounds_changed(value: float) -> void:
 	GameSettings.sounds = value
 	GameSettings.apply_volume()
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		_play_sound_sample()   # moved with the keys or the wheel (a mouse drag plays it on letting go)
+		_play_sound_sample()
 
 
-# A click on the sounds slider, so you can hear how loud the sound effects are.
 func _play_sound_sample(_changed := true) -> void:
 	Sfx.play(self, "button_down")
 
@@ -95,9 +89,6 @@ func _on_fullscreen_toggled(on: bool) -> void:
 	GameSettings.apply_fullscreen()
 
 
-# Four buttons (play, settings, credits, quit) and the settings' seven rows fit the 225 px
-# screen only with slimmer buttons and rows (2026-12-04: "quit" and the settings' "back" ran
-# off the bottom). Each button's box gets less padding top and bottom.
 func _compact() -> void:
 	buttons.add_theme_constant_override("separation", 3)
 	for b in buttons.find_children("*", "BaseButton", true, false):
@@ -120,7 +111,6 @@ func _slim(b: Control) -> void:
 		b.add_theme_stylebox_override(state, box)
 
 
-# The checkpoints setting (GameSettings.checkpoints), in the settings panel above "back".
 func _add_checkpoints_box() -> void:
 	var box := CheckBox.new()
 	box.name = "Checkpoints"
@@ -133,8 +123,6 @@ func _add_checkpoints_box() -> void:
 	rows.move_child(box, back_button.get_index())
 
 
-# A "credits" button under the others, and the panel it opens: who made the music and the
-# sounds (the CC-BY music must be credited where players can see it: assets/music/CREDITS.md).
 const CREDITS_TEXT := """made by the Square One team for Hack Club Harvest
 
 music
@@ -165,7 +153,7 @@ func _add_credits() -> void:
 	var text := Label.new()
 	text.text = CREDITS_TEXT
 	text.add_theme_font_size_override("font_size", 10)
-	text.add_theme_constant_override("line_spacing", 1)   # (the theme's -5 is for size 20: at 10 the lines touched)
+	text.add_theme_constant_override("line_spacing", 1)
 	rows.add_child(text)
 	var back := Button.new()
 	back.text = "back"
@@ -207,9 +195,6 @@ func _close_settings() -> void:
 	settings_button.grab_focus()
 
 
-# The square slime hops on the spot forever: small (1x), on the roof of the big cream-windowed
-# building (title_city.png, roof line y 147), his feet on the roof (the sprite's offset puts its
-# bottom edge on position.y, so the squash keeps his feet there too).
 func _bounce_slime() -> void:
 	var y := slime.position.y
 	var tween := slime.create_tween().set_loops()

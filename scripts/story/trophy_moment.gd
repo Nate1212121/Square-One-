@@ -1,14 +1,5 @@
 class_name TrophyMoment
 extends Node
-# The old, all-code version of the trophy cutscene: the story director plays it for a trophy
-# with no RoomCutscene watching it. The keyframed one is in scenes/rooms/penthouse/trophy_room.tscn.
-#
-# Dad takes his trophy back. The camera closes in, the
-# trophy rises off its pedestal and Dad holds it up over his head in a burst of light:
-# "world's best dad." Then the building wakes up: a cut outside to the tower, where the alarm
-# light on the roof flares and the guards march in (AlarmCutaway). Back inside, the room
-# flashes red, shutters slam down over the windows, the camera pulls back out, and Dad tucks
-# the trophy away.
 
 const ZOOM := Vector2(2.4, 2.4)
 const CAPTION := "world's best dad."
@@ -25,7 +16,6 @@ func _ready() -> void:
 	add_child(cutaway)
 
 
-# Plays the whole moment; await it. caption: a big label on the HUD; flash: a full-screen rect.
 func play(trophy: Node2D, player: CharacterBody2D, caption: Label, flash: ColorRect) -> void:
 	var sprite := trophy.get_node_or_null("Sprite") as Node2D
 	var shine := trophy.get_node_or_null("Shine") as Node2D
@@ -41,13 +31,11 @@ func play(trophy: Node2D, player: CharacterBody2D, caption: Label, flash: ColorR
 			old_target = cam.target
 			cam.target = look
 
-	# 1. Everything goes quiet and the camera closes in on Dad and the trophy
 	if cam:
 		create_tween().tween_property(cam, "zoom", ZOOM, 0.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await _wait(1.0)
 
-	# 2. The trophy rises off its pedestal and Dad holds it up over his head
-	var held := player.global_position + Vector2(0, -8)   # the trophy's base, just above Dad's head
+	var held := player.global_position + Vector2(0, -8)
 	if sprite:
 		CutsceneTools.play_sound(self, LIFT_SOUND, 1.4, -6.0)
 		var lift := create_tween()
@@ -64,7 +52,7 @@ func play(trophy: Node2D, player: CharacterBody2D, caption: Label, flash: ColorR
 		burst.tween_property(shine, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		var spin := shine.create_tween().set_loops()
 		spin.tween_property(shine, "rotation", TAU / 8.0, 1.2).as_relative()
-	Sfx.play(self, "trophy_chime")   # a two-note ding (sound_bank.gd)
+	Sfx.play(self, "trophy_chime")
 	await _wait(0.12)
 	caption.text = CAPTION
 	caption.visible_ratio = 0.0
@@ -72,13 +60,11 @@ func play(trophy: Node2D, player: CharacterBody2D, caption: Label, flash: ColorR
 	create_tween().tween_property(caption, "visible_ratio", 1.0, CAPTION.length() * 0.06)
 	await _wait(2.2)
 
-	# 3. Outside: the alarm on the roof, the guards marching in (short after the first time)
 	caption.hide()
 	if shine:
 		shine.hide()
 	await cutaway.play(StoryDirector.warned)
 
-	# 4. Back inside: red light, shutters down, the camera pulls back out
 	CutsceneTools.play_sound(self, CRASH_SOUND, 0.8)
 	CutsceneTools.play_sound(self, BANG_SOUND, 0.7)
 	CutsceneTools.shake_camera(self, 6.0)
@@ -91,7 +77,7 @@ func play(trophy: Node2D, player: CharacterBody2D, caption: Label, flash: ColorR
 	if cam:
 		var back := create_tween()
 		back.tween_property(cam, "zoom", old_zoom, 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	if sprite:   # Dad tucks the trophy away
+	if sprite:
 		var tuck := create_tween().set_parallel()
 		tuck.tween_property(sprite, "global_position", player.global_position, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tuck.tween_property(sprite, "scale", Vector2(0.2, 0.2), 0.35)
@@ -111,13 +97,11 @@ func play(trophy: Node2D, player: CharacterBody2D, caption: Label, flash: ColorR
 	await _wait(0.3)
 
 
-# (The tween is ours: Dad is frozen for the cutscene, so his own tweens wouldn't run.)
 func _squash(player: Node2D) -> void:
 	var squash := create_tween()
 	squash.tween_property(player, "scale", Vector2(1.25, 0.8), 0.08)
 	squash.tween_property(player, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-# Waits in real time, even if the game is slowed down.
 func _wait(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout

@@ -1,39 +1,28 @@
 class_name Binoculars
 extends Node2D
-# Binoculars on a tripod. Stand next to them and press E to look through them: the camera
-# pulls back until the whole room fits on the screen (anything outside the room is blacked
-# out), so you can plan a big room before going in. Press E again (or jump, walk, throw or
-# Esc) to put them down. Dad is frozen while he looks and can't be hurt, like in the other
-# cutscenes; the room keeps going, so you can watch the guards walk their rounds.
-#
-# Only does something in a room bigger than one screen (in a one-screen room you already
-# see all of it).
-#
-# Position = the middle of the tripod's feet (put it on the floor).
-# Art: assets/sprites/pieces/binoculars.png (source: art/pieces/binoculars.aseprite), 16x16.
 
-const SIZE := Vector2(16, 16)        # the drawn binoculars, standing on the origin
-const PLAYER_REACH := 6.0            # Dad's middle can be this far outside them and still press E
-const ZOOM_TIME := 0.6               # seconds to pull back to the whole room (and to come back)
-const PROMPT_FADE := 6.0             # the E above them fades in/out this fast (alpha per second)
-const HINT_DELAY := 0.4              # looking: the "E" in the corner shows after this long
-const BARS := Color(0.09, 0.082, 0.12)   # what's outside the room (ink, from the palette)
+const SIZE := Vector2(16, 16)
+const PLAYER_REACH := 6.0
+const ZOOM_TIME := 0.6
+const PROMPT_FADE := 6.0
+const HINT_DELAY := 0.4
+const BARS := Color(0.09, 0.082, 0.12)
 const KEY_E := preload("res://assets/sprites/tutorial/key_E.png")
 
 enum { IDLE, LOOKING }
 
 var _state := IDLE
-var _t := 0.0                        # 0 = normal view, 1 = the whole room (eased on the way)
-var _wanted := 0.0                   # where _t is heading
-var _looked_for := 0.0               # seconds since he raised them
+var _t := 0.0
+var _wanted := 0.0
+var _looked_for := 0.0
 var _room: Room
 var _player: CharacterBody2D
 var _cam: RoomCamera
-var _look: Node2D                    # the camera's target while he looks
+var _look: Node2D
 var _old_target: Node2D
 var _base_zoom := Vector2.ONE
-var _room_zoom := Vector2.ONE        # the zoom that fits the whole room on the screen
-var _bars: Node2D                    # blacks out everything outside the room
+var _room_zoom := Vector2.ONE
+var _bars: Node2D
 var _hint_layer: CanvasLayer
 var _hint: Sprite2D
 
@@ -41,7 +30,7 @@ var _hint: Sprite2D
 
 
 func _ready() -> void:
-	process_physics_priority = -1   # move the camera's target before RoomCamera follows it
+	process_physics_priority = -1
 	_prompt.modulate.a = 0.0
 	var node := get_parent()
 	while node != null and not node is Room:
@@ -51,7 +40,7 @@ func _ready() -> void:
 		push_warning("%s: Binoculars have to be inside a room." % name)
 		set_physics_process(false)
 	if not Engine.is_editor_hint():
-		add_to_group("interactable")   # InteractPrompt shows an E over them (scripts/ui/interact_prompt.gd)
+		add_to_group("interactable")
 
 
 func _physics_process(delta: float) -> void:
@@ -61,7 +50,6 @@ func _physics_process(delta: float) -> void:
 			return
 	if _state == IDLE:
 		var usable := can_interact(_player)
-		# Their own E, only when there's no InteractPrompt (which shows one here itself)
 		var own_prompt := usable and get_tree().get_first_node_in_group("interact_prompt") == null
 		_prompt.modulate.a = move_toward(_prompt.modulate.a, 1.0 if own_prompt else 0.0, delta * PROMPT_FADE)
 		if usable and Input.is_action_just_pressed("interact"):
@@ -69,7 +57,7 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_looked_for += delta
-	if _wanted > 0.0 and _wants_to_stop():   # (the E that raised them was last physics frame)
+	if _wanted > 0.0 and _wants_to_stop():
 		_lower()
 	_t = move_toward(_t, _wanted, delta / ZOOM_TIME)
 	_frame(smoothstep(0.0, 1.0, _t))
@@ -78,7 +66,6 @@ func _physics_process(delta: float) -> void:
 		_finish()
 
 
-# Esc would open the pause menu, but it can't while Dad's frozen: here it puts them down.
 func _unhandled_input(event: InputEvent) -> void:
 	if _state != LOOKING or _wanted == 0.0:
 		return
@@ -87,8 +74,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_lower()
 
 
-## Would E raise them right now? `by` (Dad) is standing next to them, with nothing else going
-## on. InteractPrompt asks this too.
 func can_interact(by: Node2D) -> bool:
 	var body := by as CharacterBody2D
 	if _state != IDLE or _room == null or body == null:
@@ -96,9 +81,9 @@ func can_interact(by: Node2D) -> bool:
 	if DeathEffect.is_dying(body) or not body.is_on_floor():
 		return false
 	if body.process_mode == Node.PROCESS_MODE_DISABLED:
-		return false   # frozen for a cutscene
+		return false
 	if Engine.time_scale != 1.0:
-		return false   # aiming (slow-mo) or a hit-stop
+		return false
 	if not _reach_box().has_point(body.global_position):
 		return false
 	var director := get_tree().get_first_node_in_group("story_director")
@@ -106,11 +91,10 @@ func can_interact(by: Node2D) -> bool:
 		return false
 	var cam := get_viewport().get_camera_2d() as RoomCamera
 	if cam == null or not cam.has_room or cam.slide_t < 1.0:
-		return false   # still sliding over from the last room
+		return false
 	return cam.current_room.is_equal_approx(_room.get_world_rect())
 
 
-## Where InteractPrompt's E goes (the key cap's bottom middle): where their own E sits.
 func prompt_position() -> Vector2:
 	return global_position + Vector2(0, -SIZE.y - 4.0)
 
@@ -125,8 +109,6 @@ func _wants_to_stop() -> bool:
 			return true
 	return false
 
-
-# --- Looking ------------------------------------------------------------------------
 
 func _raise() -> void:
 	_cam = get_viewport().get_camera_2d() as RoomCamera
@@ -144,7 +126,7 @@ func _raise() -> void:
 	_freeze_player(true)
 	var director := get_tree().get_first_node_in_group("story_director")
 	if director:
-		director.busy = true   # no other cutscene while he looks
+		director.busy = true
 	_old_target = _cam.target
 	_look = Node2D.new()
 	_look.name = "BinocularsLook"
@@ -162,8 +144,6 @@ func _lower() -> void:
 	Sfx.play(self, "binoculars_down")
 
 
-# `e` (0..1, eased) of the way out: the camera's zoom and where it's looking (from Dad to
-# the middle of the room; RoomCamera keeps it inside the room).
 func _frame(e: float) -> void:
 	_cam.zoom = _base_zoom.lerp(_room_zoom, e)
 	var from := _old_target.global_position if is_instance_valid(_old_target) else _player.global_position
@@ -184,8 +164,6 @@ func _finish() -> void:
 		director.busy = false
 
 
-# Black over everything outside the room, in front of the whole world (the pulled-back
-# camera can see past the room's edges when the room isn't the screen's shape).
 func _add_bars(rect: Rect2) -> void:
 	_bars = Node2D.new()
 	_bars.name = "BinocularsBars"
@@ -200,16 +178,15 @@ func _add_bars(rect: Rect2) -> void:
 func _draw_bars(rect: Rect2) -> void:
 	var far := 4096.0
 	var outer := rect.grow(far)
-	_bars.draw_rect(Rect2(outer.position.x, outer.position.y, outer.size.x, far), BARS)   # above
-	_bars.draw_rect(Rect2(outer.position.x, rect.end.y, outer.size.x, far), BARS)         # below
-	_bars.draw_rect(Rect2(outer.position.x, rect.position.y, far, rect.size.y), BARS)     # left
-	_bars.draw_rect(Rect2(rect.end.x, rect.position.y, far, rect.size.y), BARS)           # right
+	_bars.draw_rect(Rect2(outer.position.x, outer.position.y, outer.size.x, far), BARS)
+	_bars.draw_rect(Rect2(outer.position.x, rect.end.y, outer.size.x, far), BARS)
+	_bars.draw_rect(Rect2(outer.position.x, rect.position.y, far, rect.size.y), BARS)
+	_bars.draw_rect(Rect2(rect.end.x, rect.position.y, far, rect.size.y), BARS)
 
 
-# The E key in the screen's corner: press it again to put them down.
 func _add_hint() -> void:
 	_hint_layer = CanvasLayer.new()
-	_hint_layer.layer = 15   # over the world and the aim vignette, under the story HUD
+	_hint_layer.layer = 15
 	_hint = Sprite2D.new()
 	_hint.texture = KEY_E
 	_hint.centered = false
@@ -220,8 +197,6 @@ func _add_hint() -> void:
 	add_child(_hint_layer)
 
 
-# Frozen while he looks: Dad can't move, and can't die either (DeathEffect.kill skips a
-# player marked "dying"; guards and turrets ignore one). Same as StoryDirector's.
 func _freeze_player(frozen: bool) -> void:
 	if frozen:
 		_player.velocity = Vector2.ZERO

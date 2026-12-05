@@ -1,11 +1,7 @@
 class_name KeycardGuard
 extends Guard
-# A special red guard with a dark red outline, carrying the blue keycard on his chest.
-# Beat him and the card flies loose; touch it to pick it up. While the player
-# carries it he stays without it, but if they die (anywhere) the card comes back
-# to him, and he comes back too if he was beaten.
 
-const CARD_POP := Vector2(45, -170)   # how the card flies out when he's beaten
+const CARD_POP := Vector2(45, -170)
 const PICKUP := preload("res://scripts/items/keycard_pickup.gd")
 
 var card_taken := false
@@ -18,8 +14,6 @@ func reset() -> void:
 	card.visible = not card_taken
 
 
-# The player died carrying our card: it's ours again. If we're lying in pieces,
-# get back up with it (it may have been in another room, which won't reset).
 func take_card_back() -> void:
 	card_taken = false
 	if state == State.DEAD:
@@ -47,4 +41,4 @@ func _drop_card(at: Vector2, knock: Vector2) -> void:
 	pickup.source = self
 	pickup.picked_up.connect(func() -> void: card_taken = true)
 	get_parent().add_child(pickup)
-	debris.append(pickup)   # a room reset clears it (he gets the card back) unless it was picked up
+	debris.append(pickup)

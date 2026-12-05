@@ -1,17 +1,12 @@
 class_name Execution
 extends Node2D
-# Caught (time ran out): Dad stands in the Council's security office, his trophy inside him (he
-# gulped it down in the steal), guards on both sides. They pile on him one after another, the
-# trophy is squeezed out of him and pops out of the heap, and the guard on top catches it. "back to square one." and the game restarts.
-# Holding Space skips it (after the first moment): HoldToSkip, in the bottom-right corner.
 
 const GAME_SCENE := "res://scenes/game.tscn"
 const CAPTION := "back to square one."
 
-const LEFT_XS := [-84.0, -68.0, -52.0]      # the guards standing round Dad
+const LEFT_XS := [-84.0, -68.0, -52.0]
 const RIGHT_XS := [52.0, 68.0, 84.0]
-const GUARD_Y := -7.0                        # a standing guard's middle
-# The heap on Dad, in the order the guards land: three across, two on them, one on top
+const GUARD_Y := -7.0
 const HEAP := [Vector2(-13, -12), Vector2(13, -12), Vector2(0, -13),
 	Vector2(-7, -25), Vector2(7, -25), Vector2(0, -37)]
 const HEAP_TILT := [-0.2, 0.25, 0.0, -0.12, 0.15, 0.0]
@@ -29,7 +24,7 @@ const HOLD_TO_SKIP := preload("res://scripts/ui/hold_to_skip.gd")
 @onready var trophy: Sprite2D = $Trophy
 @onready var screen: CaptionScreen = $CaptionScreen
 
-var guards: Array[Node2D] = []   # in the order they jump
+var guards: Array[Node2D] = []
 var _landed := 0
 var _done := false
 var _skip_prompt: HOLD_TO_SKIP
@@ -37,8 +32,7 @@ var _skip_prompt: HOLD_TO_SKIP
 
 func _ready() -> void:
 	Engine.time_scale = 1.0
-	# His trophy is inside him (he gulped it down in the steal): the first guard to land squeezes it out.
-	trophy.position = Vector2(0, -6)   # (his middle)
+	trophy.position = Vector2(0, -6)
 	trophy.scale = Vector2.ZERO
 	_add_guards()
 	_skip_prompt = HOLD_TO_SKIP.new()
@@ -47,7 +41,6 @@ func _ready() -> void:
 	_play_story()
 
 
-# Left and right in turn, so the heap builds from both sides.
 func _add_guards() -> void:
 	for i in 3:
 		guards.append(_add_guard(LEFT_XS[2 - i], 1))
@@ -65,7 +58,7 @@ func _add_guard(x: float, facing: int) -> Node2D:
 func _play_story() -> void:
 	screen.fade_in(0.5)
 	await _wait(0.7)
-	_skip_prompt.open()   # (skippable from here)
+	_skip_prompt.open()
 	await _dad_trembles()
 	if _done:
 		return
@@ -101,11 +94,10 @@ func _guards_close_in() -> void:
 	await _wait(0.25)
 
 
-# One after another they dive onto Dad.
 func _pile_on() -> void:
 	for i in guards.size():
 		if _done:
-			return   # (skipped: no more leaps under the caption)
+			return
 		_leap(guards[i], i)
 		await _wait(LEAP_GAP)
 	while _landed < guards.size() and not _done:
@@ -129,10 +121,9 @@ func _move_on_arc(t: float, guard: Node2D, from: Vector2, peak: Vector2, to: Vec
 	guard.position = from.lerp(peak, t).lerp(peak.lerp(to, t), t)
 
 
-# Each one that lands squashes Dad flatter. The first squeezes the trophy out of him.
 func _guard_lands(i: int) -> void:
 	if _done:
-		return   # (skipped: no thuds under the caption)
+		return
 	_landed += 1
 	Sfx.play(self, "pile_thud")
 	CutsceneTools.shake_camera(self, 2.0 + i * 0.5)
@@ -150,14 +141,13 @@ func _guard_lands(i: int) -> void:
 
 
 func _trophy_flies() -> void:
-	Sfx.play(self, "trophy_gulp", 1.6)   # (squeezed back up out of him)
+	Sfx.play(self, "trophy_gulp", 1.6)
 	var up := create_tween().set_parallel()
 	up.tween_property(trophy, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	up.tween_property(trophy, "position", TROPHY_APEX, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	up.tween_property(trophy, "rotation", TAU * 1.5, 1.1)
 
 
-# It comes down on the heap and the guard on top grabs it and holds it up.
 func _catch_the_trophy() -> void:
 	var top: Node2D = guards[guards.size() - 1]
 	var hands := top.position + Vector2(0, -11)
@@ -170,7 +160,7 @@ func _catch_the_trophy() -> void:
 	trophy.rotation = 0.0
 	CutsceneTools.play_sound(self, CATCH_SOUND, 1.6, -6.0)
 	trophy.reparent(top)
-	trophy.scale.x = top.scale.x       # don't mirror it
+	trophy.scale.x = top.scale.x
 	for hop in 3:
 		var tween := top.create_tween()
 		tween.tween_property(top, "position:y", top.position.y - 7.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
@@ -178,7 +168,6 @@ func _catch_the_trophy() -> void:
 		await tween.finished
 
 
-# Under the heap, the kids wave about.
 func _kids_flail() -> void:
 	for kid in kids:
 		var y := kid.position.y

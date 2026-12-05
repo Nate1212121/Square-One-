@@ -1,44 +1,29 @@
 @tool
 class_name Room
 extends Node2D
-# Put this on the root of every room scene. The room starts at this node (its top-left
-# corner) and is size_in_screens screens big; the editor draws its outline in orange.
-#
-# Testing a room: open its scene and press F6 (Run Current Scene). The game starts with Dad
-# in the Tower's copy of the room, the story set up as if he got there (StoryDirector
-# _start_in_test_room). A room scene that isn't in the Tower yet gets added beside it.
-# Put an active DebugStart in the room to start at a spot of your own.
 
-signal reset   # the player died in this room: guards, turrets and levers go back to how they started
+signal reset
 
-const SCREEN := Vector2(400, 224)   # 50 x 28 tiles (8 px)
+const SCREEN := Vector2(400, 224)
 const GAME_SCENE := "res://scenes/game.tscn"
-const TEST_META := &"test_room"     # (on the root Window: the room scene F6 was pressed on)
+const TEST_META := &"test_room"
 
 @export var size_in_screens := Vector2i(1, 1):
 	set(value):
 		size_in_screens = value.max(Vector2i.ONE)
 		queue_redraw()
 
-## Dying in this room puts back every "breakable" tile Dad smashed here (otherwise
-## smashed tiles stay gone for good).
 @export var respawn_breakables := false
 
-## Editor: paints office wall into every empty cell of this room's Background
-## layer (anything already painted there, like windows, stays), auto-tiled the
-## same way as painting it by hand (see BackgroundAutotileLayer): a crown
-## molding right under each ceiling, plain wall everywhere else. The city
-## (CityBackdrop) only shows through what's left see-through, so paint windows
-## over the wall afterwards. Ctrl+Z undoes it.
 @export_tool_button("Fill Background With Wall", "Paint") var fill_background_button := fill_background_with_wall
 
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
-		set_notify_local_transform(true)   # so we can snap when moved inside a Tower
+		set_notify_local_transform(true)
 	else:
 		if get_tree().current_scene == self:
-			_play_in_game()   # (F6 on this room's scene)
+			_play_in_game()
 			return
 		add_to_group("rooms")
 		if respawn_breakables:
@@ -46,8 +31,6 @@ func _ready() -> void:
 			reset.connect(_respawn_breakables)
 
 
-# Run Current Scene (F6) on a room scene: play it in the game instead (a room alone has no
-# Dad, camera or story). The StoryDirector reads the meta and starts Dad in this room.
 func _play_in_game() -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
 	hide()
@@ -56,12 +39,9 @@ func _play_in_game() -> void:
 	get_tree().change_scene_to_file.call_deferred(GAME_SCENE)
 
 
-# --- Respawning breakable tiles ----------------------------------------------
-
-var _breakables := {}   # TileMapLayer -> {cell: [source id, atlas coords, alternative]}
+var _breakables := {}
 
 
-# Notes down every "breakable" tile on this room's tile layers as the room starts.
 func _remember_breakables() -> void:
 	for layer in find_children("*", "TileMapLayer", true, false):
 		if layer.tile_set == null or layer.tile_set.get_custom_data_layer_by_name("breakable") < 0:
@@ -75,7 +55,6 @@ func _remember_breakables() -> void:
 			_breakables[layer] = cells
 
 
-# Dad died here: every smashed one comes back, just as it was.
 func _respawn_breakables() -> void:
 	for layer: TileMapLayer in _breakables:
 		var cells: Dictionary = _breakables[layer]
@@ -85,12 +64,11 @@ func _respawn_breakables() -> void:
 				layer.set_cell(cell, tile[0], tile[1], tile[2])
 
 
-# Editor: moving a room inside a Tower snaps it to the Tower's grid.
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_LOCAL_TRANSFORM_CHANGED or not Engine.is_editor_hint():
 		return
 	var tower := get_parent()
-	if tower == null or not tower.has_method("snap_step"):   # not inside a Tower
+	if tower == null or not tower.has_method("snap_step"):
 		return
 	var step: Vector2 = tower.snap_step()
 	if step == Vector2.ZERO:
@@ -100,12 +78,9 @@ func _notification(what: int) -> void:
 		position = on_grid
 
 
-# The room's area in world coordinates.
 func get_world_rect() -> Rect2:
 	return Rect2(global_position, SCREEN * Vector2(size_in_screens))
 
-
-# --- Editor: Fill Background With Wall --------------------------------------
 
 func fill_background_with_wall() -> void:
 	var background := get_node_or_null("Background") as BackgroundAutotileLayer
@@ -153,7 +128,6 @@ func _erase_background_cells(layer: TileMapLayer, cells: Array) -> void:
 		layer.erase_cell(cell)
 
 
-# Cells that a bigger-than-one-cell tile (a prop) on `layer` is drawn over.
 func _covered_by_big_tiles(layer: TileMapLayer) -> Dictionary:
 	var covered := {}
 	var tile := Vector2(layer.tile_set.tile_size)
@@ -174,7 +148,6 @@ func _covered_by_big_tiles(layer: TileMapLayer) -> Dictionary:
 	return covered
 
 
-# Editor only: the outline, with dashed lines where each screen ends.
 func _draw() -> void:
 	if not Engine.is_editor_hint():
 		return

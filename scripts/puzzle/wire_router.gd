@@ -1,46 +1,32 @@
 @tool
 extends RefCounted
-# Keeps wires that run along the same line apart, so you can tell which goes where.
-# Every wire (DoorWire, TurretWire) hands its paths in here each frame: points joined by
-# straight horizontal / vertical runs. Runs in the same room that lie on top of each other
-# (or within a pixel or two) are spread into side-by-side lanes LANE pixels apart. The
-# lanes are ordered so that each wire leaves the bundle on the side it turns toward, and
-# wires running together round corners keep the same order all the way, so they don't
-# cross each other.
-# Wires also go round any door in the room that isn't their own (keeping CLEARANCE pixels
-# off it), so a wire never looks like it runs into a door it isn't wired to.
-# Use it through a preload: const WireRouter := preload("res://scripts/puzzle/wire_router.gd")
 
-const LANE := 5        # from one wire to the next in a bundle: a 4-pixel conduit (conduit.gd) and a 1-pixel gap
-const CLEARANCE := 4   # a wire going round a door keeps this many pixels off it
+const LANE := 5
+const CLEARANCE := 4
 
-static var _wires := {}    # owner's instance id -> {"room": room's instance id, "paths": its paths, "door": its door's gap}
-static var _routed := {}   # owner's instance id -> its paths, moved into their lanes
+static var _wires := {}
+static var _routed := {}
 static var _dirty := false
 
 
-# One straight run of a wire.
 class Run:
-	var wire: int        # which wire of the room (index into its list)
-	var k: int           # which run of that wire
-	var id := -1         # index in the room's list of runs (-1: not in it)
-	var dir := 1         # 1: the wire runs from lo to hi, -1: from hi to lo
-	var axis: int        # 0: horizontal (runs along x), 1: vertical (along y), -1: neither (left alone)
-	var at: float        # where it is across: y for a horizontal run, x for a vertical one
-	var lo: float        # where it starts and ends along (lo < hi)
+	var wire: int
+	var k: int
+	var id := -1
+	var dir := 1
+	var axis: int
+	var at: float
+	var lo: float
 	var hi: float
-	var turn_lo := 0     # which way the wire carries on at each end, across: -1 / 1, or 0 where it ends
+	var turn_lo := 0
 	var turn_hi := 0
-	var shift := 0.0     # how far it's moved across, into its lane
-	var keep: Array[Rect2] = []   # the doors its wire goes round (see _keep_outs)
+	var shift := 0.0
+	var keep: Array[Rect2] = []
 
 	func overlap(other: Run) -> float:
 		return minf(hi, other.hi) - maxf(lo, other.lo)
 
 
-## Hands in `owner`'s wire paths for this frame (cheap when nothing has moved). `door` is
-## the gap (in world coordinates) of the door they run to: every other wire in the room
-## goes round it. A door with no wires of its own still hands in its gap.
 static func submit(owner: Node, paths: Array[PackedVector2Array], door := Rect2()) -> void:
 	var id := owner.get_instance_id()
 	var room := _room_of(owner)
@@ -51,14 +37,11 @@ static func submit(owner: Node, paths: Array[PackedVector2Array], door := Rect2(
 	_dirty = true
 
 
-## Forgets `owner`'s wires (call it when the owner leaves the tree).
 static func remove(owner: Node) -> void:
 	if _wires.erase(owner.get_instance_id()):
 		_dirty = true
 
 
-## `owner`'s paths moved apart from the other wires they share a line with, in the order
-## they were handed in.
 static func routed(owner: Node) -> Array:
 	if _dirty:
 		_route_all()
@@ -74,8 +57,7 @@ static func _room_of(node: Node) -> int:
 static func _route_all() -> void:
 	_dirty = false
 	_routed.clear()
-	# Each room on its own: wires never run between rooms.
-	var rooms := {}   # room's id -> {"wires": [[owner id, path index, path], ...], "doors": [[owner id, gap], ...]}
+	var rooms := {}
 	for id in _wires:
 		var entry: Dictionary = _wires[id]
 		var paths: Array = entry["paths"]
@@ -92,15 +74,14 @@ static func _route_all() -> void:
 
 
 static func _route_room(wires: Array, doors: Array) -> void:
-	# The same order every time, so lanes don't swap from one frame to the next.
 	wires.sort_custom(func(a, b): return a[0] < b[0] if a[0] != b[0] else a[1] < b[1])
 	var points: Array[PackedVector2Array] = []
-	var runs_of: Array = []   # each wire's runs, in order
-	var runs: Array[Run] = [] # every run in the room
+	var runs_of: Array = []
+	var runs: Array[Run] = []
 	for w in wires.size():
 		var keep := _keep_outs(doors, wires[w][0])
 		var pts := _simplify(wires[w][2])
-		for attempt in 4:   # going round one door can take a wire into another
+		for attempt in 4:
 			var before := pts
 			for area in keep:
 				pts = _simplify(_around(pts, area))
@@ -123,7 +104,6 @@ static func _route_room(wires: Array, doors: Array) -> void:
 		_routed[wires[w][0]][wires[w][1]] = _moved(points[w], runs_of[w])
 
 
-# The path without repeated points or corners that carry straight on.
 static func _simplify(path: PackedVector2Array) -> PackedVector2Array:
 	var out := PackedVector2Array()
 	for p in path:
@@ -137,9 +117,6 @@ static func _simplify(path: PackedVector2Array) -> PackedVector2Array:
 	return out
 
 
-# Where the wires of `owner` mustn't go: every other door's gap, with CLEARANCE round it.
-# (For a wire's first pixel row / column: its second row, just below / right of it, has to
-# stay clear too.) Doors whose areas touch are taken as one, so wires don't squeeze between.
 static func _keep_outs(doors: Array, owner: int) -> Array[Rect2]:
 	var out: Array[Rect2] = []
 	for door in doors:
@@ -160,10 +137,6 @@ static func _keep_outs(doors: Array, owner: int) -> Array[Rect2]:
 	return out
 
 
-# `path` going round `area` wherever it would cut through it, along the ring of pixels just
-# outside it, the shorter way round. If the path starts or ends in the clearance round the
-# door (a trigger right beside another door), it goes round with no clearance; if it starts
-# or ends on the door itself, it's left as it is.
 static func _around(path: PackedVector2Array, area: Rect2) -> PackedVector2Array:
 	if path.size() < 2:
 		return path
@@ -175,7 +148,7 @@ static func _around(path: PackedVector2Array, area: Rect2) -> PackedVector2Array
 			return path
 	var out := PackedVector2Array([first])
 	var inside := false
-	var entry := Vector2.ZERO   # where it went in, while it's inside
+	var entry := Vector2.ZERO
 	for k in path.size() - 1:
 		var p := path[k]
 		var q := path[k + 1]
@@ -185,12 +158,12 @@ static func _around(path: PackedVector2Array, area: Rect2) -> PackedVector2Array
 			continue
 		var step := (q - p).sign()
 		if not inside:
-			entry = cut[0] - step   # the last pixel before going in
+			entry = cut[0] - step
 			out.append(entry)
 			inside = true
 		if area.has_point(q):
-			continue   # still inside: this corner goes
-		var exit: Vector2 = cut[1] + step   # the first pixel after coming out
+			continue
+		var exit: Vector2 = cut[1] + step
 		out.append_array(_ring(entry, exit, area))
 		out.append(exit)
 		out.append(q)
@@ -198,8 +171,6 @@ static func _around(path: PackedVector2Array, area: Rect2) -> PackedVector2Array
 	return out
 
 
-# The part of the straight run p→q inside `area`: [first point in, last point in], or []
-# if it misses.
 static func _cut(p: Vector2, q: Vector2, area: Rect2) -> Array:
 	var lo := p.min(q).max(area.position)
 	var hi := p.max(q).min(area.end - Vector2.ONE)
@@ -210,8 +181,6 @@ static func _cut(p: Vector2, q: Vector2, area: Rect2) -> Array:
 	return [lo, hi]
 
 
-# The corners to go through from `a` to `b` (both on the ring of pixels just outside
-# `area`), going round the shorter way.
 static func _ring(a: Vector2, b: Vector2, area: Rect2) -> PackedVector2Array:
 	var left := area.position.x - 1.0
 	var top := area.position.y - 1.0
@@ -221,7 +190,7 @@ static func _ring(a: Vector2, b: Vector2, area: Rect2) -> PackedVector2Array:
 	var h := bottom - top
 	var total := 2.0 * (w + h)
 	var corners := [Vector2(left, top), Vector2(right, top), Vector2(right, bottom), Vector2(left, bottom)]
-	var corner_at := [0.0, w, w + h, 2.0 * w + h]   # how far clockwise round the ring each corner is
+	var corner_at := [0.0, w, w + h, 2.0 * w + h]
 	var from := _ring_at(a, left, top, right, bottom)
 	var clockwise := fposmod(_ring_at(b, left, top, right, bottom) - from, total)
 	var go_clockwise := clockwise <= total - clockwise
@@ -238,7 +207,6 @@ static func _ring(a: Vector2, b: Vector2, area: Rect2) -> PackedVector2Array:
 	return out
 
 
-# How far clockwise round the ring `p` is, from its top left corner.
 static func _ring_at(p: Vector2, left: float, top: float, right: float, bottom: float) -> float:
 	var w := right - left
 	var h := bottom - top
@@ -251,7 +219,6 @@ static func _ring_at(p: Vector2, left: float, top: float, right: float, bottom: 
 	return 2.0 * w + h + bottom - p.y
 
 
-# The run from pts[k] to pts[k + 1], and which way the wire turns at each end of it.
 static func _make_run(pts: PackedVector2Array, k: int) -> Run:
 	var run := Run.new()
 	var p := pts[k]
@@ -279,22 +246,14 @@ static func _make_run(pts: PackedVector2Array, k: int) -> Run:
 	return run
 
 
-# Which side of each other runs that lie together go: > 0 to put a after b across (below /
-# right of it), keyed Vector2i(a.id, b.id) with a.id < b.id.
-# Two wires running together for a while, round corners and all, keep the same order all
-# the way along: one stays on the same side of the other (its left or right, as the first
-# one travels). That side comes from where they part: each should leave on the side it
-# turns off to. When nothing says, it's the left.
 static func _orders(runs: Array[Run], runs_of: Array) -> Dictionary:
-	var pairs := {}   # Vector2i(a.id, b.id) -> [a, b], for runs lying on top of each other
+	var pairs := {}
 	for i in runs.size():
 		for j in range(i + 1, runs.size()):
 			var a := runs[i]
 			var b := runs[j]
 			if a.axis == b.axis and a.overlap(b) >= 1.0 and absf(a.at - b.at) < LANE:
 				pairs[Vector2i(i, j)] = [a, b]
-	# Pairs that carry on into each other round a corner (both wires turning there) are
-	# one stretch the two wires share.
 	var stretch := {}
 	for key in pairs:
 		stretch[key] = key
@@ -312,7 +271,6 @@ static func _orders(runs: Array[Run], runs_of: Array) -> Dictionary:
 				var other := Vector2i(next_a.id, next_b.id)
 				if pairs.has(other):
 					stretch[find.call(other)] = find.call(key)
-	# Add up which side each stretch's partings want the second wire on
 	var lean := {}
 	for key in pairs:
 		var a: Run = pairs[key][0]
@@ -324,14 +282,13 @@ static func _orders(runs: Array[Run], runs_of: Array) -> Dictionary:
 		var a: Run = pairs[key][0]
 		var b: Run = pairs[key][1]
 		if a.wire == b.wire:
-			out[key] = _side(a, b)   # a wire doubling back on itself
+			out[key] = _side(a, b)
 			continue
 		var left: int = signi(lean[find.call(key)])
 		out[key] = -(left if left != 0 else 1) * _left(a)
 	return out
 
 
-# The runs just before and after `run` in its wire.
 static func _beside(run: Run, runs_of: Array) -> Array[Run]:
 	var mine: Array = runs_of[run.wire]
 	var out: Array[Run] = []
@@ -341,14 +298,10 @@ static func _beside(run: Run, runs_of: Array) -> Array[Run]:
 	return out
 
 
-# Which way across is to the left of a wire going along `run`.
 static func _left(run: Run) -> int:
 	return -run.dir if run.axis == 0 else run.dir
 
 
-# Groups runs that lie along the same line into bundles and gives each run in a bundle its
-# own lane. A bundle that spreads out into another run (or bundle) beside it takes that in
-# too, until no two runs are left too close.
 static func _lay_lanes(runs: Array[Run], orders: Dictionary) -> void:
 	var n := runs.size()
 	var parent: Array[int] = []
@@ -388,8 +341,6 @@ static func _lay_lanes(runs: Array[Run], orders: Dictionary) -> void:
 				_spread(bundles[root], orders)
 
 
-# Puts the runs of one bundle side by side, centred on where they were (or as near as it
-# can without pushing one of them closer to a door it goes round).
 static func _spread(bundle: Array, orders: Dictionary) -> void:
 	var score := {}
 	for run in bundle:
@@ -406,7 +357,7 @@ static func _spread(bundle: Array, orders: Dictionary) -> void:
 			elif orders.has(Vector2i(b.id, a.id)):
 				side = -orders[Vector2i(b.id, a.id)]
 			else:
-				side = _side(a, b)   # only came together once spread out
+				side = _side(a, b)
 			score[a] += side
 			score[b] -= side
 	var sum := 0.0
@@ -423,8 +374,6 @@ static func _spread(bundle: Array, orders: Dictionary) -> void:
 	for i in order.size():
 		var run: Run = order[i]
 		run.shift = middle + floorf((i - (order.size() - 1) / 2.0) * LANE) - run.at
-	# Slide the whole bundle across, as little as it takes, so that no run in it ends up
-	# inside a door's keep-out area it was clear of.
 	var low := -INF
 	var high := INF
 	for run: Run in bundle:
@@ -432,7 +381,7 @@ static func _spread(bundle: Array, orders: Dictionary) -> void:
 		var across := 1 - run.axis
 		for area in run.keep:
 			if run.hi < area.position[run.axis] or run.lo >= area.end[run.axis]:
-				continue   # not alongside it
+				continue
 			if run.at < area.position[across]:
 				high = minf(high, area.position[across] - 1.0 - pos)
 			elif run.at >= area.end[across]:
@@ -442,10 +391,6 @@ static func _spread(bundle: Array, orders: Dictionary) -> void:
 		run.shift += slide
 
 
-# Which side of run b run a should be on, judging only by where they part: 1 further along
-# across (below / right of b), -1 before it (above / left), 0 can't tell. Where one wire
-# leaves the other's run it should be on the side it turns to, so it doesn't cross the
-# other one on its way out.
 static func _side(a: Run, b: Run) -> int:
 	var v := 0
 	if a.lo > b.lo:
@@ -463,8 +408,6 @@ static func _side(a: Run, b: Run) -> int:
 	return signi(v)
 
 
-# The path with every run moved into its lane: each corner moves with both runs that meet
-# there, and each end moves with its run.
 static func _moved(pts: PackedVector2Array, runs: Array[Run]) -> PackedVector2Array:
 	if runs.is_empty():
 		return pts
@@ -475,7 +418,6 @@ static func _moved(pts: PackedVector2Array, runs: Array[Run]) -> PackedVector2Ar
 		if a.axis != b.axis:
 			out.append(pts[k] + _offset(a) + _offset(b))
 		else:
-			# Doubles back along the same line: a short step across between the two lanes
 			out.append(pts[k] + _offset(a))
 			if b.shift != a.shift:
 				out.append(pts[k] + _offset(b))

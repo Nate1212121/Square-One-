@@ -1,23 +1,21 @@
 class_name AimCamera
 extends Node
-# The cinematic look while aiming: dark screen edges fade in, the camera slowly zooms
-# in, and it slides just enough to keep both Dad and the aim point on screen.
 
-@export var zoom_amount := 1.25       # zoom reached after holding for zoom_time
+@export var zoom_amount := 1.25
 @export var zoom_time := 2.0
-@export var vignette_strength := 0.95 # how dark the screen edges get (0 = off)
-@export var vignette_fade := 0.15     # seconds for the dark edges to fade in
-@export var ease_back_time := 0.3     # seconds to go back to normal after the throw
-@export var screen_margin := 16.0     # keep Dad and the aim point this far inside the screen
+@export var vignette_strength := 0.95
+@export var vignette_fade := 0.15
+@export var ease_back_time := 0.3
+@export var screen_margin := 16.0
 @export var slide_speed := 6.0
-@export var air_shake := 0.2          # aiming mid-air: screen shake is this strong (0.2 = 80% less)
+@export var air_shake := 0.2
 
 var camera: Camera2D
 var base_zoom := Vector2.ONE
 var vignette: TextureRect
 var ease_back: Tween
-var slide := Vector2.ZERO             # how far we've slid the camera
-var applied_offset := Vector2.ZERO    # the camera offset we set last frame
+var slide := Vector2.ZERO
+var applied_offset := Vector2.ZERO
 var active := false
 var in_air := false
 
@@ -25,14 +23,14 @@ var in_air := false
 
 
 func _ready() -> void:
-	process_priority = 100   # run after the camera so our shake damping wins
+	process_priority = 100
 	vignette = make_vignette()
 
 
 func start() -> void:
 	active = true
 	if ease_back and ease_back.is_running():
-		ease_back.kill()   # still easing back from the last throw: keep the old base zoom
+		ease_back.kill()
 	else:
 		camera = get_viewport().get_camera_2d()
 		if camera:
@@ -55,7 +53,6 @@ func follow(aim_time: float, target: Vector2, mid_air: bool, real_delta: float) 
 func stop() -> void:
 	active = false
 	slide = Vector2.ZERO
-	# (bound to us, under Dad: a cutscene that freezes Dad would freeze it with the vignette dark)
 	ease_back = create_tween().set_parallel().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	ease_back.tween_property(vignette, "modulate:a", 0.0, ease_back_time)
 	if camera:
@@ -63,8 +60,6 @@ func stop() -> void:
 		ease_back.tween_property(camera, "offset", Vector2.ZERO, ease_back_time).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 
-# While aiming, the camera offset = our slide + any screen shake from elsewhere.
-# In mid-air the shake is turned way down so aiming stays steady.
 func _process(_delta: float) -> void:
 	if not active or camera == null:
 		return
@@ -75,8 +70,6 @@ func _process(_delta: float) -> void:
 	applied_offset = camera.offset
 
 
-# The smallest slide that keeps both Dad and the target on screen, without ever
-# showing outside the room.
 func wanted_slide(target: Vector2) -> Vector2:
 	var half_screen := get_viewport().get_visible_rect().size / camera.zoom / 2.0
 	var center := camera.global_position
@@ -88,9 +81,9 @@ func wanted_slide(target: Vector2) -> Vector2:
 		var low := maxf(dad_low, target[axis] - half_screen[axis] + screen_margin)
 		var high := minf(dad_high, target[axis] + half_screen[axis] - screen_margin)
 		if low <= high:
-			want[axis] = clampf(center[axis], low, high)   # both fit
+			want[axis] = clampf(center[axis], low, high)
 		else:
-			want[axis] = clampf((dad[axis] + target[axis]) / 2.0, dad_low, dad_high)   # too far apart: lean toward the aim
+			want[axis] = clampf((dad[axis] + target[axis]) / 2.0, dad_low, dad_high)
 
 	if camera is RoomCamera and camera.has_room:
 		var room: Rect2 = camera.current_room
@@ -104,7 +97,6 @@ func wanted_slide(target: Vector2) -> Vector2:
 	return want - center
 
 
-# Dark screen edges with a clear middle, drawn above the game.
 func make_vignette() -> TextureRect:
 	var gradient := Gradient.new()
 	gradient.offsets = PackedFloat32Array([0.0, 0.4, 1.0])

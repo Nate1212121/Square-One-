@@ -1,39 +1,35 @@
 class_name Guard
 extends CharacterBody2D
-# Security guard: types at a desk (or patrols), spots the player, chases and punches them.
-# A ground pound or a fast thrown hand breaks it into pieces.
-# Guards are solid to each other (the Enemy layer is in their collision mask): a
-# patrolling guard that bumps into another one turns around, like at a wall.
 
 enum State { DESK, HOP, PATROL, ALERT, CHASE, WINDUP, PUNCH, RECOVER, DEAD }
 
-const HAND_KILL_SPEED := 60.0               # thrown hands slower than this are harmless
-const HAND_HIT_SIZE := Vector2(14, 18)      # thrown hands hit anywhere in this box (body + cap)
-const HAND_HIT_OFFSET := Vector2(0, -3)     # center of that box, from the guard's center
-const TOUCH_SIZE := Vector2(10, 10)         # touching this box kills the player
-const PUNCH_OFFSET := Vector2(13, 0)        # where the punch hits, in front of the guard
-const PUNCH_SIZE := Vector2(10, 8)          # size of the punch's hit box
-const HIT_STOP_TIME := 0.06                 # freeze-frame when defeated (seconds)
-const DEBRIS_LIFETIME := 1.4                # seconds the flying pieces stay before fading
+const HAND_KILL_SPEED := 60.0
+const HAND_HIT_SIZE := Vector2(14, 18)
+const HAND_HIT_OFFSET := Vector2(0, -3)
+const TOUCH_SIZE := Vector2(10, 10)
+const PUNCH_OFFSET := Vector2(13, 0)
+const PUNCH_SIZE := Vector2(10, 8)
+const HIT_STOP_TIME := 0.06
+const DEBRIS_LIFETIME := 1.4
 const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 const HitStop := preload("res://scripts/player/hit_stop.gd")
 
-@export var start_facing := 1         # 1 = right, -1 = left
-@export var starts_at_desk := true    # sits typing until it spots the player
-@export var desk_hop_speed := -130.0  # little hop up out of the chair when it spots the player
-@export var type_speed := 9.0         # key presses per second while typing
+@export var start_facing := 1
+@export var starts_at_desk := true
+@export var desk_hop_speed := -130.0
+@export var type_speed := 9.0
 @export var patrol_speed := 35.0
 @export var chase_speed := 80.0
-@export var sight_range := 110.0      # notices the player this far away in front of it...
-@export var sight_behind := 20.0      # ...or this close behind it (it hears you)...
-@export var sight_height := 24.0      # ...if they're at most this far above or below, and no wall is in the way
-@export var give_up_range := 180.0    # stops chasing when the player gets this far away
-@export var punch_range := 20.0       # starts a punch when this close
-@export var alert_time := 0.3         # pause after noticing the player
-@export var windup_time := 0.35       # warning before the punch
-@export var punch_time := 0.15        # how long the punch can hit
-@export var recover_time := 0.5       # pause after punching
-@export var step_height := 4.0        # walks up ledges this tall instead of turning around
+@export var sight_range := 110.0
+@export var sight_behind := 20.0
+@export var sight_height := 24.0
+@export var give_up_range := 180.0
+@export var punch_range := 20.0
+@export var alert_time := 0.3
+@export var windup_time := 0.35
+@export var punch_time := 0.15
+@export var recover_time := 0.5
+@export var step_height := 4.0
 
 var state := State.PATROL
 var state_time := 0.0
@@ -42,9 +38,9 @@ var start_position := Vector2.ZERO
 var player: CharacterBody2D
 var bob_time := 0.0
 var type_time := 0.0
-var player_was_pounding := false   # a pound that lands one frame late still counts
-var hand_last_position := {}       # thrown hand -> where it was last frame
-var debris: Array[Node] = []       # pieces from our last defeat (cleared on reset)
+var player_was_pounding := false
+var hand_last_position := {}
+var debris: Array[Node] = []
 
 @onready var visual: Node2D = $Visual
 @onready var body_poly: Polygon2D = $Visual/Body
@@ -58,7 +54,6 @@ var debris: Array[Node] = []       # pieces from our last defeat (cleared on res
 
 
 func _ready() -> void:
-	# Local position, so it stays right wherever the room sits in the tower.
 	start_position = position
 	facing = _start_direction()
 	_set_state(_start_state())
@@ -112,15 +107,12 @@ func _start_direction() -> int:
 	return -1
 
 
-# The Room we were placed in (null if we're not inside one).
 func _my_room() -> Room:
 	var node := get_parent()
 	while node != null and not (node is Room):
 		node = node.get_parent()
 	return node as Room
 
-
-# Brain -----------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
 	if state == State.DEAD:
@@ -144,7 +136,6 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.HOP)
 		State.HOP:
 			velocity.x = 0.0
-			# Back on the floor after the hop: get up and start patrolling.
 			if state_time > 0.1 and is_on_floor():
 				_set_state(State.PATROL)
 		State.PATROL:
@@ -167,7 +158,7 @@ func _physics_process(delta: float) -> void:
 
 	var snap := floor_snap_length
 	if _try_step_up(delta):
-		floor_snap_length = step_height + snap   # settle onto the step's top this move
+		floor_snap_length = step_height + snap
 	move_and_slide()
 	floor_snap_length = snap
 	_check_contact()
@@ -178,7 +169,6 @@ func _physics_process(delta: float) -> void:
 func _find_player() -> void:
 	player = get_tree().root.find_child("Player", true, false) as CharacterBody2D
 	if player:
-		# Don't let our bodies push each other (touching is handled by _check_contact).
 		add_collision_exception_with(player)
 
 
@@ -191,7 +181,6 @@ func _set_state(new_state: State) -> void:
 		Sfx.play(self, "guard_punch")
 
 
-# Stand still, then move on to the next state after `wait` seconds.
 func _wait_then(wait: float, next_state: State) -> void:
 	velocity.x = 0.0
 	if state_time >= wait:
@@ -207,8 +196,6 @@ func _patrol(to_player: Vector2) -> void:
 		_set_state(State.ALERT)
 
 
-# What the guard can see: the way its cap faces (and a little behind), at about its own
-# height, and never through walls, floors or closed doors (one-way platforms don't block it).
 func _sees_player(to_player: Vector2) -> bool:
 	if player == null or DeathEffect.is_dying(player):
 		return false
@@ -219,7 +206,7 @@ func _sees_player(to_player: Vector2) -> bool:
 		return false
 	var eye := global_position + Vector2(0, -3)
 	var exclude: Array[RID] = [get_rid(), player.get_rid()]
-	return LevelRay.cast(get_world_2d(), eye, player.global_position, exclude).is_empty()   # (sees through one-way platforms)
+	return LevelRay.cast(get_world_2d(), eye, player.global_position, exclude).is_empty()
 
 
 func _chase(to_player: Vector2) -> void:
@@ -232,7 +219,7 @@ func _chase(to_player: Vector2) -> void:
 	elif _can_walk(facing):
 		velocity.x = facing * chase_speed
 	else:
-		velocity.x = 0.0   # don't follow the player off a ledge
+		velocity.x = 0.0
 
 
 func _punch_lands() -> bool:
@@ -249,12 +236,9 @@ func _face(dx: float) -> void:
 		facing = -1
 
 
-# Can we keep walking this way? No wall (or other guard) right in front, and floor ahead.
 func _can_walk(dir: int) -> bool:
 	if test_move(global_transform, Vector2(dir * 2, 0)):
-		return _is_step(Vector2(dir * 2, 0))   # a low step is fine, a wall isn't
-	# Test a copy of our body one body-width ahead: it only finds floor below it
-	# while our front edge is still over the floor.
+		return _is_step(Vector2(dir * 2, 0))
 	var width := 12.0
 	if shape.shape is RectangleShape2D:
 		width = shape.shape.size.x
@@ -262,17 +246,13 @@ func _can_walk(dir: int) -> bool:
 	return test_move(ahead, Vector2(0, 6))
 
 
-# Is what's blocking a move by `ahead` low enough to step up onto?
 func _is_step(ahead: Vector2) -> bool:
 	var up := Vector2(0.0, -step_height)
 	if test_move(global_transform, up):
-		return false   # no headroom above us
+		return false
 	return not test_move(global_transform.translated(up), ahead)
 
 
-# Walking into a low step: lift the body up by step_height so this frame's move
-# carries us over it (move_and_slide then snaps us down onto the step).
-# Returns true if we lifted.
 func _try_step_up(delta: float) -> bool:
 	if not is_on_floor() or velocity.x == 0.0 or velocity.y < 0.0:
 		return false
@@ -283,7 +263,6 @@ func _try_step_up(delta: float) -> bool:
 	return true
 
 
-# Does the player's collision box overlap a box of this size centered here?
 func _player_touches(center: Vector2, size: Vector2) -> bool:
 	if player == null:
 		return false
@@ -298,8 +277,6 @@ func _player_touches(center: Vector2, size: Vector2) -> bool:
 	return player_box.intersects(Rect2(center - size / 2, size))
 
 
-# Touching the player: a ground pound defeats us (pounds only go straight down,
-# so they always come from above). Any other touch kills the player.
 func _check_contact() -> void:
 	if DeathEffect.is_dying(player):
 		return
@@ -312,13 +289,10 @@ func _check_contact() -> void:
 	player_was_pounding = pounding
 
 
-# A thrown hand flying at us fast enough defeats us. Resting hands and hands
-# flying home are harmless.
 func _check_thrown_hands() -> void:
 	var seen := {}
 	for hand: Hand in get_tree().get_nodes_in_group("thrown_hands"):
 		seen[hand] = true
-		# Check the whole path since last frame, so fast hands can't skip past us.
 		var from: Vector2 = hand_last_position.get(hand, hand.global_position)
 		var to: Vector2 = hand.global_position
 		hand_last_position[hand] = to
@@ -328,30 +302,25 @@ func _check_thrown_hands() -> void:
 		if hand_velocity.length() < HAND_KILL_SPEED:
 			continue
 		if _path_hits_us(from, to, Hand.RADIUS):
-			# The hand bounces back off us.
 			hand.linear_velocity = Vector2(-hand_velocity.x * 0.4, -absf(hand_velocity.y) * 0.3 - 60.0)
 			_defeat(hand_velocity.normalized())
 			KidQuip.maybe_say(hand, "guard")
 			return
-	# Forget hands that were recalled or freed.
 	for hand in hand_last_position.keys():
 		if not seen.has(hand):
 			hand_last_position.erase(hand)
 
 
-# Did a circle of this radius, moving from `from` to `to`, touch our hit box?
 func _path_hits_us(from: Vector2, to: Vector2, radius: float) -> bool:
 	var box := Rect2(global_position + HAND_HIT_OFFSET - HAND_HIT_SIZE / 2, HAND_HIT_SIZE).grow(radius)
-	var steps := maxi(1, ceili(from.distance_to(to) / 2.0))   # a check every 2 pixels
+	var steps := maxi(1, ceili(from.distance_to(to) / 2.0))
 	for i in steps + 1:
 		if box.has_point(from.lerp(to, float(i) / steps)):
 			return true
 	return false
 
 
-# The pound smashes straight through us and keeps going (no bounce back up).
 func _stomped() -> void:
-	# The pieces burst out sideways, away from the player.
 	var away := signf(global_position.x - player.global_position.x)
 	if away == 0.0:
 		away = -facing
@@ -360,17 +329,10 @@ func _stomped() -> void:
 func hit_with_shockwave(dir: float) -> void:
 	if state == State.DEAD:
 		return
-	# The shockwave tells us from inside a physics callback (body_entered), where
-	# new physics bodies can't be set up, so break apart right after it. Dead now,
-	# though, so we can't still kill the player or get hit twice meanwhile.
 	_set_state(State.DEAD)
 	_defeat.call_deferred(Vector2(dir, -0.3).normalized())
-	
 
 
-# Defeat ----------------------------------------------------------------------
-
-# Break into physics pieces knocked toward `knock`, after a tiny freeze-frame.
 func _defeat(knock: Vector2) -> void:
 	_set_state(State.DEAD)
 	velocity = Vector2.ZERO
@@ -378,7 +340,6 @@ func _defeat(knock: Vector2) -> void:
 	var side := signf(knock.x)
 	if knock.x == 0.0:
 		side = -facing
-	#             part        size             launch speed                                spin
 	_launch_piece(body_poly,  Vector2(12, 12), knock * 200.0 + Vector2(0, -150),           side * 14.0)
 	_launch_piece(hat,        Vector2(12, 5),  knock * 140.0 + Vector2(side * 30.0, -280), side * 22.0)
 	_launch_piece(front_fist, Vector2(3, 3),   knock * 260.0 + Vector2(side * 40.0, -220), side * 30.0)
@@ -389,11 +350,10 @@ func _defeat(knock: Vector2) -> void:
 	HitStop.start(get_tree(), HIT_STOP_TIME)
 
 
-# Copy one body part into its own RigidBody2D out in the level and throw it.
 func _launch_piece(part: Polygon2D, size: Vector2, launch: Vector2, spin: float) -> void:
 	var piece := RigidBody2D.new()
-	piece.collision_layer = 0   # nothing bumps into the pieces...
-	piece.collision_mask = 1    # ...but they bounce off the level
+	piece.collision_layer = 0
+	piece.collision_mask = 1
 	piece.continuous_cd = RigidBody2D.CCD_MODE_CAST_SHAPE
 	var material := PhysicsMaterial.new()
 	material.bounce = 0.35
@@ -409,7 +369,7 @@ func _launch_piece(part: Polygon2D, size: Vector2, launch: Vector2, spin: float)
 	var look := part.duplicate() as Polygon2D
 	look.position = Vector2.ZERO
 	look.rotation = 0.0
-	look.scale = Vector2(facing, 1)   # keep facing the way the guard was
+	look.scale = Vector2(facing, 1)
 	piece.add_child(look)
 
 	get_parent().add_child(piece)
@@ -420,7 +380,6 @@ func _launch_piece(part: Polygon2D, size: Vector2, launch: Vector2, spin: float)
 	_flash_then_fade(piece, look)
 
 
-# Flash white on the hit, then fade the piece out after a while.
 func _flash_then_fade(piece: Node2D, look: Polygon2D) -> void:
 	var color := look.color
 	look.color = Color.WHITE
@@ -431,13 +390,11 @@ func _flash_then_fade(piece: Node2D, look: Polygon2D) -> void:
 	tween.tween_callback(piece.queue_free)
 
 
-# Look ------------------------------------------------------------------------
-
 func _process(delta: float) -> void:
 	if state == State.DEAD:
 		return
 	bob_time += delta * 5.0
-	visual.scale = Vector2(facing, 1)   # the poses below are drawn facing right
+	visual.scale = Vector2(facing, 1)
 	if state == State.DESK:
 		_type_at_desk(delta)
 		return
@@ -449,13 +406,13 @@ func _process(delta: float) -> void:
 	var hat_pos := hat_home
 	match state:
 		State.ALERT, State.HOP:
-			hat_tilt = -0.35   # cap tilts up: "huh?"
+			hat_tilt = -0.35
 			hat_pos += Vector2(0, -2)
 		State.CHASE:
-			front += Vector2(-2, 0)   # fists swing back while running
+			front += Vector2(-2, 0)
 			back += Vector2(-2, 0)
 		State.WINDUP:
-			hat_tilt = 0.3   # cap dips forward: "here it comes"
+			hat_tilt = 0.3
 			front = front_home + Vector2(-5, -1)
 		State.PUNCH:
 			front = front_home + Vector2(8, -1)
@@ -463,19 +420,16 @@ func _process(delta: float) -> void:
 			front = front_home + Vector2(2, 0)
 	hat.rotation = hat_tilt
 	hat.position = hat_pos
-	# Fists slide smoothly toward their pose, snapped to whole pixels.
 	front_fist.position = front_fist.position.lerp(front, 1.0 - exp(-30.0 * delta)).round()
 	back_fist.position = back_fist.position.lerp(back, 1.0 - exp(-20.0 * delta)).round()
 
 
-# One hand on each side of the body, tapping keys in turn, with a short pause
-# every so often like someone reading what they typed.
 func _type_at_desk(delta: float) -> void:
 	type_time += delta
 	hat.rotation = 0.0
 	hat.position = hat_home
-	var front := Vector2(7, 1)    # right of the body (when facing right)
-	var back := Vector2(-8, 1)    # left of the body
+	var front := Vector2(7, 1)
+	var back := Vector2(-8, 1)
 	if fmod(type_time, 2.5) < 2.0:
 		if int(type_time * type_speed) % 2 == 0:
 			front.y -= 2

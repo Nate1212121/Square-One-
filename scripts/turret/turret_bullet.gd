@@ -1,18 +1,16 @@
 class_name TurretBullet
 extends Node2D
-# A printer's shot, a crumpled paper ball: flies straight, tumbling, bursts on the level,
-# kills the player on touch. Made by turret.gd; not placed by hand.
 
-const GROUP := "printer_shots"      # every paper ball in flight (a thrown fist's shockwave bursts them)
-const RADIUS := 2.5                 # the ball is 6 px across (assets/sprites/pieces/paper_ball.png)
+const GROUP := "printer_shots"
+const RADIUS := 2.5
 const BALL := preload("res://assets/sprites/pieces/paper_ball.png")
-const TUMBLE_TIME := 0.08           # seconds per frame of the tumble
+const TUMBLE_TIME := 0.08
 const LevelRay := preload("res://scripts/roomSystem/level_ray.gd")
 
 var velocity := Vector2.ZERO
 var player: CharacterBody2D
-var ignore: Array[RID] = []   # the turret's own body
-var life := 4.0               # seconds left before it disappears on its own
+var ignore: Array[RID] = []
+var life := 4.0
 var _look: Sprite2D
 var _tumble := 0.0
 
@@ -53,8 +51,6 @@ func _physics_process(delta: float) -> void:
 	global_position = to
 
 
-# Raycast against the level (not the turret or the player). One-way platforms
-# don't count: the ball flies straight through them, the same way the printer sees.
 func _level_in_the_way(from: Vector2, to: Vector2) -> Dictionary:
 	var exclude: Array[RID] = ignore.duplicate()
 	if player:
@@ -62,28 +58,25 @@ func _level_in_the_way(from: Vector2, to: Vector2) -> Dictionary:
 	return LevelRay.cast(get_world_2d(), from, to, exclude)
 
 
-# Checked along the whole step, so a fast shot can't skip past the player.
 func _path_touches_player(from: Vector2, to: Vector2) -> bool:
 	var size := Vector2(12, 12)
 	var shape := player.get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if shape and shape.shape is RectangleShape2D:
 		size = shape.shape.size
 	var box := Rect2(player.global_position - size / 2, size).grow(RADIUS)
-	var steps := maxi(1, ceili(from.distance_to(to) / 2.0))   # a check every 2 pixels
+	var steps := maxi(1, ceili(from.distance_to(to) / 2.0))
 	for i in steps + 1:
 		if box.has_point(from.lerp(to, float(i) / steps)):
 			return true
 	return false
 
 
-# Knocked out of the air (by a thrown fist's shockwave): bursts right where it is.
 func burst() -> void:
 	_pop(global_position)
 
 
-# It bursts open where it hit, then it's gone.
 func _pop(at: Vector2) -> void:
-	remove_from_group(GROUP)   # can't be burst twice
+	remove_from_group(GROUP)
 	set_physics_process(false)
 	global_position = at
 	Sfx.play(self, "paper_hit")

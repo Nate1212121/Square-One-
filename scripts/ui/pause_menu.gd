@@ -1,27 +1,14 @@
 class_name PauseMenu
 extends CanvasLayer
-# The pause menu: P or Escape (or Start on a gamepad) during the climb stops the game and
-# shows resume, restart room, the volume sliders, fullscreen, skip to a room, and quit.
-# Restart room (2026-12-04: the user got shut in a room by a forgotten switch) puts the room
-# back as it was and Dad at its start, like dying does (the countdown runs on: 2026-12-04).
-# Skip to room (the user: "for now add a button in the settings that lets me skip to any
-# room") is for testing. R (or Back on a gamepad) restarts the room without opening the menu.
-# StoryDirector adds it. The
-# settings are GameSettings' (the same ones as the title screen's settings), saved when
-# the menu closes.
-#
-# It won't open during a cutscene, while Dad is dying, or in a hit-stop: those run on
-# real-time timers that keep going while the game is paused, so pausing in the middle of
-# one would knock it out of step.
 
 const TITLE_SCENE := "res://scenes/ui/title.tscn"
 const THEME := preload("res://assets/ui/pixel_theme.tres")
 const HitStop := preload("res://scripts/player/hit_stop.gd")
-const LAYER := 60                  # above the story HUD (20) and the aim vignette (10)
-const DIM := Color(0, 0, 0, 0.55)  # the game shows through behind the menu
+const LAYER := 60
+const DIM := Color(0, 0, 0, 0.55)
 const LABEL_WIDTH := 64.0
 const SLIDER_WIDTH := 84.0
-const SAMPLE_SOUND := "button_down"   # played by the sounds slider so you can hear the level
+const SAMPLE_SOUND := "button_down"
 
 enum Leave { NONE, RESUME, TITLE, RESTART }
 
@@ -32,40 +19,39 @@ var _music_slider: HSlider
 var _sounds_slider: HSlider
 var _fullscreen_box: CheckBox
 var _checkpoints_box: CheckBox
-var _leave := Leave.NONE   # closed, and waiting a moment to leave (see _physics_process)
-var _leave_at := 0         # the physics tick it may leave on
+var _leave := Leave.NONE
+var _leave_at := 0
 var _main_panel: Control
 var _controls_panel: Control
-var _had_focus := false   # the window had the keyboard at some point (so losing it means something)
-var _sound_note: Label    # "sound off" / "sound on", for a moment, after M
+var _had_focus := false
+var _sound_note: Label
 
 
 func _ready() -> void:
 	layer = LAYER
-	process_mode = Node.PROCESS_MODE_ALWAYS   # works while the game is paused
-	GameSettings.load_settings()   # (the game can be started without the title screen)
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	GameSettings.load_settings()
 	GameSettings.apply_volume()
 	_build()
 	_screen.hide()
-	_had_focus = get_window().has_focus()   # (made after the window got focus: no focus-in comes for that)
+	_had_focus = get_window().has_focus()
 
 
 func is_open() -> bool:
 	return _screen.visible
 
 
-# Can the game be paused right now? Not in a cutscene, a death, or a hit-stop.
 func can_pause() -> bool:
 	if get_tree().paused or _leave != Leave.NONE:
 		return false
 	if HitStop.is_active():
-		return false   # a hit-stop (a guard hit, a ground-pound smash)
+		return false
 	var director := get_tree().get_first_node_in_group("story_director")
 	if director and (director.busy or director.climb_over):
-		return false   # a cutscene, or the ending on the roof
+		return false
 	var player := _player()
 	if player and (DeathEffect.is_dying(player) or player.process_mode == Node.PROCESS_MODE_DISABLED):
-		return false   # dying, or frozen for a cutscene
+		return false
 	return true
 
 
@@ -86,8 +72,6 @@ func resume() -> void:
 	_close(Leave.RESUME)
 
 
-# Clicking away from the game (another tab, the itch page around it, another app) pauses it,
-# so the countdown doesn't run on while you're not looking.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_WM_WINDOW_FOCUS_IN:
 		_had_focus = true
@@ -106,7 +90,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cancel_aim()
 		var player := _player() as CharacterBody2D
 		if player:
-			DeathEffect.kill(player)   # the room resets and Dad goes back to its start
+			DeathEffect.kill(player)
 		return
 	if not _is_pause_key(event):
 		return
@@ -118,7 +102,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		open()
 
 
-# P or Escape (the physical keys, like the game's WASD), or Start on a gamepad.
 func _is_pause_key(event: InputEvent) -> bool:
 	if event is InputEventKey:
 		return event.pressed and not event.echo and (event.physical_keycode == KEY_P or event.physical_keycode == KEY_ESCAPE)
@@ -136,8 +119,6 @@ func _close(how: Leave) -> void:
 	_leave_at = Engine.get_physics_frames() + 2
 
 
-# R, or Back (Select) on a gamepad: restart the room.
-# M: all sound off, or back on.
 func _toggle_mute() -> void:
 	var master := AudioServer.get_bus_index("Master")
 	var muted := not AudioServer.is_bus_mute(master)
@@ -163,14 +144,11 @@ func _is_restart_key(event: InputEvent) -> bool:
 	return false
 
 
-# The game comes back two physics ticks after the menu closes. A mouse click on the menu
-# also counts as the game's "throw" button, and Godot counts a click as "just pressed" on
-# the tick after it, so if the game came back that soon, Dad would throw a kid.
 func _physics_process(_delta: float) -> void:
 	if _leave == Leave.NONE or Engine.get_physics_frames() < _leave_at:
 		return
 	if Input.is_action_just_pressed("throw") or Input.is_action_just_pressed("recall"):
-		return   # (a click on the game while it was waiting: let that tick go by too)
+		return
 	var how := _leave
 	_leave = Leave.NONE
 	get_tree().paused = false
@@ -180,17 +158,14 @@ func _physics_process(_delta: float) -> void:
 	elif how == Leave.RESTART:
 		var player := _player() as CharacterBody2D
 		if player:
-			DeathEffect.kill(player)   # the room resets and Dad goes back to its start
+			DeathEffect.kill(player)
 
 
-# If the scene goes while the menu is up, don't leave the next one paused.
 func _exit_tree() -> void:
 	if is_open() or _leave != Leave.NONE:
 		get_tree().paused = false
 
 
-# Pausing mid-aim drops the aim (no throw), so the slow motion ends and letting go of
-# the mouse while paused doesn't throw a kid when the game comes back.
 func _cancel_aim() -> void:
 	var player := _player()
 	if player == null:
@@ -198,7 +173,7 @@ func _cancel_aim() -> void:
 	for aim in player.find_children("*", "HandAim", true, false):
 		if aim.aiming:
 			aim.stop_aiming()
-			aim.queue_redraw()   # (clears the aim dots)
+			aim.queue_redraw()
 
 
 func _player() -> Node:
@@ -207,8 +182,6 @@ func _player() -> Node:
 		return director.player
 	return get_tree().current_scene.find_child("Player", true, false) if get_tree().current_scene else null
 
-
-# --- Buttons and sliders --------------------------------------------------------
 
 func _on_volume_changed(value: float) -> void:
 	GameSettings.volume = value
@@ -224,7 +197,7 @@ func _on_sounds_changed(value: float) -> void:
 	GameSettings.sounds = value
 	GameSettings.apply_volume()
 	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		_play_sample()   # moved with the keys or the wheel (a mouse drag plays it on letting go)
+		_play_sample()
 
 
 func _play_sample(_changed := true) -> void:
@@ -245,10 +218,6 @@ func _on_quit_game() -> void:
 	get_tree().quit()
 
 
-# --- Building the menu ----------------------------------------------------------
-
-# A dark see-through screen with a box in the middle:
-#   paused / resume / volume / music / sounds / fullscreen / quit to title, quit game
 func _build() -> void:
 	_screen = Control.new()
 	_screen.theme = THEME
@@ -277,8 +246,6 @@ func _build() -> void:
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	rows.add_child(heading)
 
-	# Two columns (2026-12-04: one column of ten rows ran off the 225 px screen): what to do on
-	# the left, the settings on the right.
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 10)
 	rows.add_child(columns)
@@ -297,7 +264,7 @@ func _build() -> void:
 	var quit_game := _button("quit game", _on_quit_game)
 	left.add_child(quit_game)
 	if OS.has_feature("web"):
-		quit_game.hide()   # nothing to quit to in a browser
+		quit_game.hide()
 
 	_volume_slider = _slider_row(right, "volume", _on_volume_changed)
 	_music_slider = _slider_row(right, "music", _on_music_changed)
@@ -322,7 +289,6 @@ func _build() -> void:
 	UiSounds.wire(_screen)
 
 
-# Less padding above and below each button's text, so the menu fits the screen.
 func _slim(b: Control) -> void:
 	for state in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
 		var box := b.get_theme_stylebox(state)
@@ -341,7 +307,6 @@ func _button(text: String, on_pressed: Callable) -> Button:
 	return button
 
 
-# One "name [-----o---]" row. Returns the slider.
 func _slider_row(rows: Container, text: String, on_changed: Callable) -> HSlider:
 	var row := HBoxContainer.new()
 	rows.add_child(row)
@@ -360,7 +325,6 @@ func _slider_row(rows: Container, text: String, on_changed: Callable) -> HSlider
 	return slider
 
 
-# How to play (2026-12-04: jam players kept asking for the controls; they're here any time).
 const CONTROLS := [
 	["A D  or  arrows", "move"],
 	["W  space  or  up", "jump (hold: higher)"],
@@ -398,7 +362,7 @@ func _build_controls(center: Control) -> void:
 			label.add_theme_font_size_override("font_size", 10)
 			label.add_theme_constant_override("line_spacing", 0)
 			if i == 0:
-				label.add_theme_color_override("font_color", Color(0.91, 0.76, 0.44))   # the keys, in gold
+				label.add_theme_color_override("font_color", Color(0.91, 0.76, 0.44))
 			grid.add_child(label)
 	var back := _button("back", _show_controls.bind(false))
 	rows.add_child(back)

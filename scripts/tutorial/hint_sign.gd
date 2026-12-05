@@ -1,33 +1,24 @@
 @tool
 class_name HintSign
 extends TutorialSign
-# A puzzle hint on a tutorial sign's panel (2026-12-04, the user: "a sign that fades in like the
-# ghost mechanic that gives a prescribed hint to the player if they can't [solve] a puzzle").
-# It works like TrickGhost: hidden until Dad has spent Appear After seconds in this sign's room
-# (he looks stuck), then it fades in. Once it has shown, it fades out when he leaves the room and
-# straight back in when he returns.
-# Drop scenes/tutorial/hint_sign.tscn into a room and type the hint into Text. [E], [SPACE],
-# [LMB]... become key caps, same as TutorialSign. Position = the middle of the panel's BOTTOM edge.
-# Show Distance (under Tutorial Sign): 0 = anywhere in the room. Set it higher and Dad also has to
-# be that close to the sign, both for the clock to run and for the sign to show.
 
-@export var text_color := Color(1.0, 0.86, 0.45):   # yellow, so hints read apart from the tutorial signs
+@export var text_color := Color(1.0, 0.86, 0.45):
 	set(value):
 		text_color = value
 		_build()
 
 @export_group("When It Shows")
-@export var appear_after := 30.0  # seconds Dad has to spend in this room before the hint fades in (0 = right away)
-@export var fade_time := 0.6      # seconds to fade fully in or out
+@export var appear_after := 30.0
+@export var fade_time := 0.6
 
 var _room: Room
 var _room_looked_up := false
-var _stuck_time := 0.0   # seconds Dad has spent here so far
-var _revealed := false   # appear_after has passed: from now on it only depends on where Dad is
+var _stuck_time := 0.0
+var _revealed := false
 
 
 func _init() -> void:
-	show_distance = 0.0   # a hint covers the whole room unless you say otherwise
+	show_distance = 0.0
 
 
 func _process(delta: float) -> void:
@@ -47,7 +38,6 @@ func _build() -> void:
 		_label.add_theme_color_override("default_color", text_color)
 
 
-# Is Dad in this sign's room (and within show_distance, if that's set)?
 func _player_is_here() -> bool:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().root.find_child("Player", true, false) as Node2D

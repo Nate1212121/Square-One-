@@ -1,8 +1,5 @@
 class_name UiSounds
 extends RefCounted
-# Menu sounds (2026-12-04): every button under a menu ticks softly when the mouse or the keys
-# move onto it and clicks when it's pressed (sound_bank.gd: "ui_hover", "ui_click").
-# UiSounds.wire(menu_root) once the menu's buttons exist.
 
 static func wire(root: Node) -> void:
 	for b in root.find_children("*", "BaseButton", true, false):

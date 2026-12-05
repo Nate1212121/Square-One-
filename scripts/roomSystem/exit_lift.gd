@@ -1,32 +1,25 @@
 extends Node
-# Carries the player up through an open hatch in the ceiling onto the floor of the
-# room above, so they don't drop straight back down. The Tower creates it and keeps
-# `room` set to the room the player is in.
-#
-# A hatch in the ceiling is either an open PistonDoor on the room's top edge (not an
-# entrance hatch), or a Marker2D whose name starts with "Exit" at the middle of a gap.
 
-const LIFT_TIME := 0.8          # give up after this long
-const EXIT_DEPTH := 22.0        # how far below the ceiling line the lift kicks in
-const MARKER_HALF_WIDTH := 18.0 # an Exit marker's reach to each side
-const RISE := 38.0              # carry the player this far above the line between the rooms
-const TOP_EDGE := 8.0           # an opening this close to the room's top counts as in the ceiling
-const SETTLE_TIME := 0.15       # after a carry, the hatch under him needs this long to slam shut
+const LIFT_TIME := 0.8
+const EXIT_DEPTH := 22.0
+const MARKER_HALF_WIDTH := 18.0
+const RISE := 38.0
+const TOP_EDGE := 8.0
+const SETTLE_TIME := 0.15
 
 var player: Node2D
-var tower: Node                 # the Tower that made us (for finding the room above)
-var room: Node2D                # the room the player is in
-var target_y := 0.0             # carrying the player up to this y
+var tower: Node
+var room: Node2D
+var target_y := 0.0
 var lifting := false
 var time_left := 0.0
-var settle := 0.0               # just after a carry: a hatch below is still slamming (no pound yet)
+var settle := 0.0
 
 
 func _ready() -> void:
-	add_to_group("exit_lift")   # (the player won't start a ground pound while we carry him)
+	add_to_group("exit_lift")
 
 
-# Start carrying the player up past this line (the y between two rooms).
 func carry_up_to(line_y: float) -> void:
 	if not lifting:
 		lifting = true
@@ -39,7 +32,7 @@ func _physics_process(delta: float) -> void:
 	if player == null or not player is CharacterBody2D:
 		return
 	if DeathEffect.is_dying(player):
-		lifting = false   # dead or frozen: no lift now, and none carried over to the respawn
+		lifting = false
 		return
 	if not lifting and is_instance_valid(room):
 		var line = _exit_overhead()
@@ -49,8 +42,6 @@ func _physics_process(delta: float) -> void:
 		_carry(delta)
 
 
-# The y of the ceiling line if the player's head is in an open hatch with a room
-# above it, else null.
 func _exit_overhead():
 	var top: float = room.get_world_rect().position.y
 	var pos := player.global_position
@@ -65,8 +56,6 @@ func _exit_overhead():
 	return null
 
 
-# A RoomPortal over the hatch counts as a room above it (2026-12-04: the tutorial's last hatch
-# leads up into the award hall through one): carry him up into it like any other hatch.
 func _portal_at(point: Vector2) -> bool:
 	for portal in get_tree().get_nodes_in_group("room_portals"):
 		if portal.covers(point):
@@ -74,7 +63,6 @@ func _portal_at(point: Vector2) -> bool:
 	return false
 
 
-# Every way up out of this room: Vector2(middle x in world, reach to each side).
 static func ceiling_openings(in_room: Node2D) -> Array[Vector2]:
 	var found: Array[Vector2] = []
 	for child in in_room.get_children():
@@ -92,10 +80,9 @@ func _carry(delta: float) -> void:
 	var body := player as CharacterBody2D
 	time_left -= delta
 	if time_left <= 0.0 or body.global_position.y <= target_y + 1.0 or body.is_on_ceiling():
-		lifting = false   # (a low ceiling: stop pushing him into it)
+		lifting = false
 		settle = SETTLE_TIME
 		return
-	# Just enough upward speed to reach the target against gravity
 	var rise: float = body.global_position.y - target_y
 	var speed := sqrt(2.0 * body.get_gravity().y * rise) + 20.0
 	body.velocity.y = minf(body.velocity.y, -speed)
