@@ -13,7 +13,7 @@ static var fullscreen := true      # the project starts fullscreen
 # Off (the default): when the countdown runs out, it's back to the very start of the game.
 # On: back to the first room of the floor Dad was caught on (2026-12-04, the user: "start of the
 # game by default but there will be a setting" for checkpoints).
-static var checkpoints := false
+static var checkpoints := true   # (on by default since 2026-12-04, the user: a checkpoint at the start of each timed floor)
 # The fastest finished run (seconds, 0 = none yet): shown with the run's own time after "the end."
 static var best_time := 0.0
 static var _loaded := false

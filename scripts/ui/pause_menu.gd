@@ -245,7 +245,9 @@ func _on_fullscreen_toggled(on: bool) -> void:
 	GameSettings.apply_fullscreen()
 
 
-# The Tower's rooms, bottom to top, for the skip list.
+# Every room in the Tower, in play order, for the skip list (2026-12-04, the user: "make the
+# teleport ... work for all the puzzle rooms too"): a room with a title (floor_title, the trophy
+# room, the roof) by its title, and the rooms after it by that title and their scene's name.
 func _fill_skip_list() -> void:
 	_skip_list.clear()
 	_skip_rooms.clear()
@@ -253,17 +255,25 @@ func _fill_skip_list() -> void:
 	if tower == null or not tower.has_method("get_rooms"):
 		return
 	var current = tower.get("current")
+	var group := ""
 	for room in tower.get_rooms():
 		var title := String(room.get_meta("floor_title", ""))
 		if title == "" and String(room.name) == "TrophyRoom":
 			title = "the trophy room"
 		elif title == "" and String(room.name) == "Roof":
 			title = "the roof"
+		var label := title
 		if title != "":
-			_skip_rooms.append(room)
-			_skip_list.add_item(title)
-		if room == current and _skip_list.item_count > 0:
-			_skip_list.select(_skip_list.item_count - 1)   # (the floor Dad is on)
+			group = title
+		else:
+			var scene_name := String(room.name)
+			if room.scene_file_path != "":
+				scene_name = room.scene_file_path.get_file().get_basename()
+			label = ("  " + group + ": " + scene_name) if group != "" else scene_name
+		_skip_rooms.append(room)
+		_skip_list.add_item(label)
+		if room == current:
+			_skip_list.select(_skip_list.item_count - 1)   # (the room Dad is in)
 
 
 func _on_skip() -> void:

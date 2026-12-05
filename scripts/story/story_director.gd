@@ -22,6 +22,9 @@ const SECONDS_PER_SWITCH := 4.0
 # (2026-12-03: the user's first timed run used 4-26 s of 30-56: far too much time.)
 const PAR_FACTOR := 1.0   # (2026-12-04: was 1.5 and 5 s, "the timer wasnt meaning much because he was just walking thru")
 const PAR_SLACK := 4.0
+const RETRY_FACTOR := 1.6       # the first room after being caught (checkpoints) gets par x this + RETRY_SLACK
+const RETRY_SLACK := 10.0
+var _retry_bonus := false
 
 @export var warning_lines := PackedStringArray([
 	"oh, you thought this was gonna be a peaceful game?",
@@ -161,7 +164,7 @@ func _check_for_new_room() -> void:
 	elif title == "" and String(here.name) == "Roof":
 		title = "the roof"
 	if title != "":
-		_show_floor_card(title)
+		pass   # (no floor title cards any more: the user, 2026-12-04; _show_floor_card is kept)
 	if here.has_signal("reset") and not here.reset.is_connected(_on_room_reset):
 		here.reset.connect(_on_room_reset.bind(here))
 	if running:
@@ -306,6 +309,7 @@ func _start_at_checkpoint() -> void:
 		return
 	for r in tower.get_rooms():
 		if String(r.name) == checkpoint:
+			_retry_bonus = true   # (the first room's countdown is generous after being caught)
 			skip_to(r)
 			return
 
@@ -361,6 +365,8 @@ func skip_to(target: Node2D) -> void:
 	elif tower and tower.has_method("respawn_point"):
 		spot = tower.respawn_point(target)
 	if spot == null:
+		spot = _standing_spot(target)
+	if spot == null:
 		spot = target.get_world_rect().get_center()
 	var tutorial := _before_trophy(target)
 	if tower and "tutorial_rooms" in tower:
@@ -389,6 +395,50 @@ func skip_to(target: Node2D) -> void:
 		cam.has_room = false   # (the room camera snaps to the new room, like after a death)
 
 
+# Somewhere to stand in a room with no PlayerStart that Dad hasn't been in yet (the floor
+# select): the open spot with solid floor under it nearest the room's middle. Read from the room's
+# own tiles (it may be asleep, so not from physics); any tile with collision of any kind (walls,
+# spikes, bars, curtains) is no place to stand in, and only solid tiles count as floor.
+func _standing_spot(target: Node2D):
+	var blocked := {}
+	var floor_cells := {}
+	for node in target.find_children("*", "TileMapLayer", true, false):
+		var layer := node as TileMapLayer
+		if layer.tile_set == null or not layer.collision_enabled:
+			continue
+		var physics_layers := layer.tile_set.get_physics_layers_count()
+		if physics_layers == 0:
+			continue
+		for cell in layer.get_used_cells():
+			var data := layer.get_cell_tile_data(cell)
+			if data == null:
+				continue
+			var at := layer.to_global(layer.map_to_local(cell))
+			var key := Vector2i(floori(at.x / 8.0), floori(at.y / 8.0))
+			for i in physics_layers:
+				if data.get_collision_polygons_count(i) > 0:
+					blocked[key] = true
+			if data.get_collision_polygons_count(0) > 0:
+				floor_cells[key] = true
+	var rect: Rect2 = target.get_world_rect()
+	var middle := rect.get_center()
+	var best = null
+	var best_distance := INF
+	for cy in range(floori(rect.position.y / 8.0) + 2, floori(rect.end.y / 8.0) - 1):
+		for cx in range(floori(rect.position.x / 8.0) + 1, floori(rect.end.x / 8.0) - 2):
+			if blocked.has(Vector2i(cx, cy)) or blocked.has(Vector2i(cx + 1, cy)) \
+					or blocked.has(Vector2i(cx, cy - 1)) or blocked.has(Vector2i(cx + 1, cy - 1)):
+				continue
+			if not (floor_cells.has(Vector2i(cx, cy + 1)) and floor_cells.has(Vector2i(cx + 1, cy + 1))):
+				continue
+			var spot := Vector2((cx + 1) * 8.0, (cy + 1) * 8.0 - 6.0)
+			var distance := spot.distance_squared_to(middle)
+			if distance < best_distance:
+				best_distance = distance
+				best = spot
+	return best
+
+
 func _count_down(delta: float) -> void:
 	var secs_before := ceili(time_left)
 	time_left = maxf(time_left - delta, 0.0)
@@ -408,6 +458,11 @@ func _start_countdown() -> void:
 	var switches := 0
 	if room and room.has_meta("par_seconds"):
 		time_left = float(room.get_meta("par_seconds")) * PAR_FACTOR + PAR_SLACK
+		if _retry_bonus:
+			# Caught and back at the floor's start: a decent amount of time for this room, so a
+			# player doesn't run straight out again (the user, 2026-12-04: "so they dont crash out")
+			time_left = float(room.get_meta("par_seconds")) * RETRY_FACTOR + RETRY_SLACK
+			_retry_bonus = false
 		_allowed = time_left
 		timed_rooms += 1
 		return
