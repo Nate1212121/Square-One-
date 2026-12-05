@@ -21,9 +21,11 @@ script = ExtResource("1_intro")
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(200, 64)
 
-[node name="Sky" type="Sprite2D" parent="Camera2D"]
+[node name="Sky" type="Sprite2D" parent="."]
 z_index = -20
+position = Vector2(-8, -56)
 texture = ExtResource("3_sky")
+centered = false
 
 [node name="SkylineFar" type="Sprite2D" parent="."]
 z_index = -15
