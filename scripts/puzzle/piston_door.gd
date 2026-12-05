@@ -70,12 +70,14 @@ const ENTRANCE_SHUT_COLOR := Color(0.95, 0.2, 0.2)
 const LAMP := preload("res://assets/sprites/pieces/door_lamp.png")   # its middle is tinted to the lamp's colour
 const DOORWAY_MARGIN := 1.0     # the doorway check is this much smaller all round, so standing on or beside a shut door doesn't count
 const DOORWAY_BODIES := 2 | 8   # who a door never shuts on: the Player and Enemy (guard) physics layers
+const SEAL_MARGIN := 8.0        # ExitDoor: Dad's middle this far past it (out of its room) shuts it behind him
 
 var is_open := false
 ## A cutscene can hold the door as it is for a while (DoorReveal: so it shuts or opens while
 ## the camera is on it). It ignores its buttons and levers until let go.
 var held := false
 var _passed := false   # entrance: the player has come up through it, so it stays shut
+var _sealed := false   # ExitDoor: Dad has gone through it into the next room, so it stays shut behind him
 var _triggers: Array[Node] = []
 var _close_triggers: Array[Node] = []
 var _halves: Array[DoorHalf] = []
@@ -116,7 +118,7 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what != NOTIFICATION_ENABLED or Engine.is_editor_hint() or entrance or _lamp == null or held:
 		return
-	if _wants_open() != is_open:
+	if _wants_open_now() != is_open:
 		_set_open(not is_open, true)
 
 
@@ -127,7 +129,7 @@ func _physics_process(_delta: float) -> void:
 	if entrance:
 		want_open = _entrance_wants_open()
 	else:
-		want_open = _wants_open()
+		want_open = _wants_open_now()
 	# Never shut on Dad or a guard: stay open (or slide back open) until the doorway is clear.
 	var closing_or_open := is_open or (_tween != null and _tween.is_running())
 	if not want_open and closing_or_open and _someone_in_doorway():
@@ -167,7 +169,7 @@ func _add_channel_triggers() -> void:
 	_wired_open = get_wired_triggers(false)
 	_wired_close = get_wired_triggers(true)
 	_wired_found = true
-	_set_open(_wants_open(), true)
+	_set_open(_wants_open_now(), true)
 
 
 ## The buttons / levers the wires run to: the trigger paths, plus channel triggers
@@ -208,7 +210,13 @@ func _find_nodes(paths: Array[NodePath]) -> Array[Node]:
 
 ## Its buttons and levers want it the other way (it will open or shut once it's not held).
 func would_move() -> bool:
-	return not entrance and _wants_open() != is_open
+	return not entrance and _wants_open_now() != is_open
+
+
+# What its buttons and levers want, unless it's a room's ExitDoor that Dad has already
+# gone through: that one stays shut behind him.
+func _wants_open_now() -> bool:
+	return _wants_open() and not _sealed_behind()
 
 
 func _wants_open() -> bool:
@@ -274,6 +282,34 @@ func _find_player() -> bool:
 	if _player == null or not is_instance_valid(_player):
 		_player = get_tree().root.find_child("Player", true, false) as Node2D
 	return _player != null
+
+
+# --- Exit door: shut behind Dad ---
+
+# A room's way out into the next room (a door named "ExitDoor" in a side wall) slams shut
+# behind Dad once he's gone through it (his middle out of its room, past it on the far side)
+# and stays shut, whatever its buttons and levers say. It's let go again as soon as he's back
+# inside its room (the floor select, a fall, a restart), so it never seals him out of a room
+# he's in. Hatches and every other door are left alone. (2026-12-04, the user: "when you
+# enter a new door make the door close behind you")
+func _sealed_behind() -> bool:
+	if not vertical or name != "ExitDoor":
+		return false
+	var room := _my_room() as Room
+	if room == null or not _find_player():
+		return false
+	var area := room.get_world_rect()
+	var at := _player.global_position
+	if area.has_point(at):
+		_sealed = false   # back in its room
+	elif not _sealed:
+		var middle := global_transform * (get_gap_size() / 2.0)
+		var reach := get_gap_size().x / 2.0 + SEAL_MARGIN
+		if middle.x > area.get_center().x:
+			_sealed = at.x > middle.x + reach   # a door in the room's right-hand wall
+		else:
+			_sealed = at.x < middle.x - reach   # in its left-hand wall
+	return _sealed
 
 
 # --- Opening and closing ---
