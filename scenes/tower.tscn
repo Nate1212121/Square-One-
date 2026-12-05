@@ -56,7 +56,7 @@
 
 [node name="Tower" type="Node2D" unique_id=1862635730 node_paths=PackedStringArray("start_room")]
 script = ExtResource("1_r")
-start_room = NodePath("AwardRoom")
+start_room = NodePath("Tutorial1")
 
 [node name="CityBackdrop" type="Node2D" parent="." unique_id=2054580555]
 z_index = -100
@@ -66,10 +66,6 @@ script = ExtResource("17_r")
 position = Vector2(-5696, -248)
 script = ExtResource("16_r")
 active = false
-
-[node name="AwardRoom" parent="." unique_id=2009764355 instance=ExtResource("52_r")]
-position = Vector2(-6800, 40)
-metadata/floor_title = "the award hall"
 
 [node name="Tutorial1" parent="." unique_id=1598846235 instance=ExtResource("2_r")]
 
@@ -87,6 +83,10 @@ position = Vector2(16, -224)
 
 [node name="Tutorial6" parent="." unique_id=1255633947 instance=ExtResource("11_r")]
 position = Vector2(-784, -224)
+
+[node name="AwardRoom" parent="." unique_id=2009764355 instance=ExtResource("52_r")]
+position = Vector2(-6800, 40)
+metadata/floor_title = "the award hall"
 
 [node name="AwardHallBackDoor" parent="." unique_id=1519392680 instance=ExtResource("46_r")]
 position = Vector2(-6800, 176)
@@ -223,10 +223,10 @@ position = Vector2(3416, -2240)
 [node name="Roof" parent="." unique_id=1733003518 instance=ExtResource("31_r")]
 position = Vector2(4088, -2464)
 
-[node name="TutorialToLobby" type="Area2D" parent="." unique_id=94895017]
+[node name="TutorialToAwardHall" type="Area2D" parent="." unique_id=94895017]
 position = Vector2(-736, -222)
 script = ExtResource("53_r")
-target_room = NodePath("../SampleRoom")
+target_room = NodePath("../AwardRoom")
 
 [node name="TrophyRoomToFloor01A" type="Area2D" parent="." unique_id=992093134]
 position = Vector2(-4396, -1160)

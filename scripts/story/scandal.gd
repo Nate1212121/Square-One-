@@ -20,11 +20,17 @@ const DOOR_X := 200.0
 const LAND_X := 312.0
 const TROPHY_FLOOR := 8
 const TROPHY_Y := AlarmCutaway.FLOOR_TOP + TROPHY_FLOOR * AlarmCutaway.FLOOR_H + 12.0
+const AWARD_AT := 1.6
+const TROPHY_HELD := Vector2(0, -13)
+const KIDS_HOLDING := 7.0
+const KIDS_HOLDING_Y := -11.0
+const KID_REST := Vector2(9, 2)
 
 var _cut: RoomCutscene
 var _skipped := false
 var _skip_prompt: HOLD_TO_SKIP
 var _tweens: Array[Tween] = []
+var _trophy: Sprite2D
 
 
 func play(cut: RoomCutscene = null) -> void:
@@ -46,6 +52,66 @@ func play(cut: RoomCutscene = null) -> void:
 	_finish()
 	if is_instance_valid(_skip_prompt):
 		_skip_prompt.queue_free()
+
+
+func hand_over_trophy(cut: RoomCutscene) -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	var puppet := cut.puppet if cut else null
+	if puppet == null:
+		return
+	await get_tree().create_timer(AWARD_AT, false).timeout
+	if not is_instance_valid(puppet) or not cut.playing or _trophy:
+		return
+	_trophy = Sprite2D.new()
+	_trophy.texture = TROPHY
+	_trophy.position = TROPHY_HELD + Vector2(0, 8)
+	_trophy.modulate.a = 0.0
+	puppet.add_child(_trophy)
+	var up := create_tween().set_parallel(true)
+	up.tween_property(_trophy, "position", TROPHY_HELD, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	up.tween_property(_trophy, "modulate:a", 1.0, 0.12)
+	for side in [-1, 1]:
+		var kid := _kid(puppet, side)
+		if kid:
+			up.tween_property(kid, "position", Vector2(KIDS_HOLDING * side, KIDS_HOLDING_Y), 0.3)
+	Sfx.play(self, "trophy_chime")
+	var glint := Sprite2D.new()
+	glint.texture = GLINT
+	glint.position = Vector2(3, -4)
+	_trophy.add_child(glint)
+	var shine := create_tween()
+	shine.tween_property(glint, "modulate:a", 0.0, 0.6).set_delay(0.3)
+	shine.tween_callback(glint.queue_free)
+
+
+func _take_trophy() -> void:
+	if _trophy == null or not is_instance_valid(_trophy):
+		return
+	var away := _tween().set_parallel(true)
+	away.tween_property(_trophy, "position:y", _trophy.position.y - 48.0, 0.6).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	away.tween_property(_trophy, "modulate:a", 0.0, 0.6)
+	var puppet := _trophy.get_parent() as Node2D
+	for side in [-1, 1]:
+		var kid := _kid(puppet, side)
+		if kid:
+			away.tween_property(kid, "position", Vector2(KID_REST.x * side, KID_REST.y), 0.2)
+
+
+func _drop_trophy() -> void:
+	if _trophy and is_instance_valid(_trophy):
+		var puppet := _trophy.get_parent() as Node2D
+		for side in [-1, 1]:
+			var kid := _kid(puppet, side)
+			if kid:
+				kid.position = Vector2(KID_REST.x * side, KID_REST.y)
+		_trophy.queue_free()
+	_trophy = null
+
+
+func _kid(puppet: Node2D, side: int) -> Node2D:
+	if puppet == null:
+		return null
+	return puppet.get_node_or_null("LeftKid" if side < 0 else "RightKid") as Node2D
 
 
 func _skip() -> void:
@@ -163,6 +229,7 @@ func _carried_off() -> void:
 	if _skipped:
 		return
 	Sfx.play(self, "guard_punch")
+	_take_trophy()
 	var lift := _tween()
 	lift.tween_property(puppet, "position:y", at.y - 10, 0.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	await _beat(0.3)
@@ -260,18 +327,18 @@ func _outside() -> void:
 	else:
 		await _beat(2.5)
 	await outside._fade(outside.black, 1.0, 0.4)
-	_to_floor_one()
+	_to_the_lobby()
 	await outside._fade(outside.black, 0.0, 0.4)
 	outside.queue_free()
 
 
-func _to_floor_one() -> void:
+func _to_the_lobby() -> void:
 	if _cut == null or _cut.puppet == null:
 		return
-	var floor_one := _floor_one()
+	var lobby := _lobby()
 	var start: Node2D = null
-	if floor_one:
-		start = floor_one.get_node_or_null("PlayerStart") as Node2D
+	if lobby:
+		start = lobby.get_node_or_null("PlayerStart") as Node2D
 	if start == null:
 		start = _room_node("PlayerStart") as Node2D
 	var spot := start.global_position if start else _cut.to_global(Vector2(40, 160))
@@ -293,20 +360,31 @@ func _to_floor_one() -> void:
 			cam.has_room = false
 	if _cut.camera:
 		_cut.camera.zoom = Vector2.ONE
-		if floor_one:
-			_cut.camera.global_position = floor_one.get_world_rect().get_center()
+		if lobby:
+			_cut.camera.global_position = _lobby_screen(lobby, start)
 		else:
 			_cut.camera.position = Vector2(200, 112)
 
 
-func _floor_one() -> Room:
-	var tower := get_tree().root.find_child("Tower", true, false)
-	if tower == null or not "tutorial_rooms" in tower or tower.tutorial_rooms.is_empty():
+func _lobby() -> Room:
+	var hall := get_parent()
+	var tower := hall.get_parent() if hall else null
+	if tower == null or not tower.has_method("get_rooms"):
 		return null
-	return tower.tutorial_rooms[0]
+	var rooms: Array = tower.get_rooms()
+	var at := rooms.find(hall)
+	return rooms[at + 1] if at >= 0 and at + 1 < rooms.size() else null
+
+
+func _lobby_screen(lobby: Room, start: Node2D) -> Vector2:
+	var rect := lobby.get_world_rect()
+	var spot := start.global_position if start else rect.get_center()
+	var screen := ((spot - rect.position) / Room.SCREEN).floor()
+	return rect.position + (screen + Vector2(0.5, 0.5)) * Room.SCREEN
 
 
 func _finish() -> void:
+	_drop_trophy()
 	for row in _rows():
 		row.excitement = 0.0
 	var tv := _room_node("AwardTV")
@@ -320,7 +398,7 @@ func _finish() -> void:
 			for child in _cut.get_children():
 				if child != _cut.puppet and child != _cut.camera and child != _cut.timeline:
 					child.queue_free()
-		_to_floor_one()
+		_to_the_lobby()
 
 
 func _room_node(node_name: String) -> Node:

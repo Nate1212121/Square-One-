@@ -482,3 +482,4 @@ func _hook_scandal() -> void:
 	scandal.name = "Scandal"
 	cut.get_parent().add_child(scandal)
 	cut.then_play = scandal
+	cut.started.connect(scandal.hand_over_trophy.bind(cut))
