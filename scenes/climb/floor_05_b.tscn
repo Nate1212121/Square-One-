@@ -18,7 +18,7 @@
 [node name="Floor5B" type="Node2D"]
 script = ExtResource("1_r")
 size_in_screens = Vector2i(2, 1)
-metadata/par_seconds = 21
+metadata/par_seconds = 17
 
 [node name="BackWall" type="TileMapLayer" parent="."]
 z_index = -10

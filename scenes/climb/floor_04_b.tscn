@@ -10,15 +10,15 @@
 [ext_resource type="PackedScene" path="res://scenes/office/props/office_chair.tscn" id="8_r"]
 [ext_resource type="PackedScene" path="res://scenes/office/props/exit_sign.tscn" id="9_r"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="10_r"]
-[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="11_r"]
-[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="12_r"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="11_r"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="12_r"]
 [ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="13_r"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/lever.tscn" id="14_r"]
 
 [node name="Floor4B" type="Node2D"]
 script = ExtResource("1_r")
 size_in_screens = Vector2i(2, 1)
-metadata/par_seconds = 24
+metadata/par_seconds = 23
 
 [node name="BackWall" type="TileMapLayer" parent="."]
 z_index = -10
@@ -68,7 +68,7 @@ color = Color(0.45, 0.9, 0.45, 1)
 [node name="PlayerStart" type="Marker2D" parent="."]
 position = Vector2(752, 106)
 
-[node name="Guard1" parent="." instance=ExtResource("12_r")]
+[node name="Guard1" parent="." instance=ExtResource("11_r")]
 position = Vector2(480, 106)
 start_facing = -1
 starts_at_desk = false
@@ -79,11 +79,11 @@ vertical = false
 color = Color(0.94, 0.77, 0.25, 1)
 trigger_paths = Array[NodePath]([NodePath("../Button1")])
 
-[node name="Button1" parent="." instance=ExtResource("11_r")]
+[node name="Button1" parent="." instance=ExtResource("12_r")]
 position = Vector2(368, 208)
 color = Color(0.94, 0.77, 0.25, 1)
 
-[node name="Guard2" parent="." instance=ExtResource("12_r")]
+[node name="Guard2" parent="." instance=ExtResource("11_r")]
 position = Vector2(544, 202)
 start_facing = -1
 starts_at_desk = true
@@ -95,6 +95,6 @@ lever = NodePath("../Lever1")
 [node name="Lever1" parent="." instance=ExtResource("14_r")]
 position = Vector2(192, 208)
 
-[node name="Button3" parent="." instance=ExtResource("11_r")]
+[node name="Button3" parent="." instance=ExtResource("12_r")]
 position = Vector2(88, 208)
 color = Color(0.45, 0.9, 0.45, 1)

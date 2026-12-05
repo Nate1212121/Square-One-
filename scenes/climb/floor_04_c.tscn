@@ -18,7 +18,7 @@
 [node name="Floor4C" type="Node2D"]
 script = ExtResource("1_r")
 size_in_screens = Vector2i(2, 1)
-metadata/par_seconds = 25
+metadata/par_seconds = 23
 
 [node name="BackWall" type="TileMapLayer" parent="."]
 z_index = -10
@@ -94,7 +94,6 @@ vertical = false
 color = Color(0.94, 0.77, 0.25, 1)
 trigger_paths = Array[NodePath]([NodePath("../Button1"), NodePath("../Lever1")])
 require_all_triggers = false
-close_trigger_paths = Array[NodePath]([])
 
 [node name="Printer1" parent="." instance=ExtResource("13_r")]
 position = Vector2(264, 80)
