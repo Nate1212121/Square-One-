@@ -1,236 +1,85 @@
 [gd_scene format=3 uid="uid://bdbydkanlrsjq"]
 
-[ext_resource type="Script" uid="uid://ptxqj18huy4r" path="res://scripts/roomSystem/tower.gd" id="1_r"]
-[ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_1.tscn" id="2_r"]
-[ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_2.tscn" id="3_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_01_a.tscn" id="4_r"]
-[ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_3.tscn" id="5_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_01_b.tscn" id="6_r"]
-[ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_4.tscn" id="7_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_01_c.tscn" id="8_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_02_a.tscn" id="9_r"]
-[ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_5.tscn" id="10_r"]
-[ext_resource type="PackedScene" path="res://scenes/tutorial/tutorial_6.tscn" id="11_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_02_b.tscn" id="12_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_02_c.tscn" id="13_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_03_a.tscn" id="14_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_03_b.tscn" id="15_r"]
-[ext_resource type="Script" path="res://scripts/roomSystem/debug_start.gd" id="16_r"]
-[ext_resource type="Script" path="res://scripts/roomSystem/city_backdrop.gd" id="17_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_03_c.tscn" id="18_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_06_a.tscn" id="19_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_06_b.tscn" id="20_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_06_c.tscn" id="21_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_08_a.tscn" id="22_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_08_b.tscn" id="23_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_08_c.tscn" id="24_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_04_a.tscn" id="25_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_04_b.tscn" id="26_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_04_c.tscn" id="27_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_05_a.tscn" id="28_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_05_b.tscn" id="29_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_05_c.tscn" id="30_r"]
-[ext_resource type="PackedScene" path="res://scenes/ending/tower_top.tscn" id="31_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_07_a.tscn" id="32_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_07_b.tscn" id="33_r"]
-[ext_resource type="PackedScene" path="res://scenes/climb/floor_07_c.tscn" id="34_r"]
-[ext_resource type="PackedScene" uid="uid://6oo8robtdgev" path="res://scenes/rooms/lobby/platforming1.tscn" id="35_r"]
-[ext_resource type="PackedScene" uid="uid://ckxig3h4kiixm" path="res://scenes/rooms/lobby/platforming2.tscn" id="36_r"]
-[ext_resource type="PackedScene" uid="uid://deenjscr7hdi6" path="res://scenes/rooms/lobby/combat2.tscn" id="37_r"]
-[ext_resource type="PackedScene" uid="uid://dbumnfa5b2ito" path="res://scenes/rooms/lobby/bigpuzzle1.tscn" id="38_r"]
-[ext_resource type="PackedScene" uid="uid://cpfpsqwen0gkp" path="res://scenes/rooms/lobby/jumpingbutton.tscn" id="39_r"]
-[ext_resource type="PackedScene" uid="uid://tb0mxoer605f" path="res://scenes/rooms/lobby/confused.tscn" id="40_r"]
-[ext_resource type="PackedScene" uid="uid://blrb7froc2snh" path="res://scenes/rooms/lobby/blasted.tscn" id="41_r"]
-[ext_resource type="PackedScene" uid="uid://yubbfjuoy7hr" path="res://scenes/rooms/lobby/combat1.tscn" id="42_r"]
-[ext_resource type="PackedScene" uid="uid://e6npg6vk2k6b" path="res://scenes/rooms/lobby/cantusehands.tscn" id="43_r"]
-[ext_resource type="PackedScene" uid="uid://l7plopjw5j8" path="res://scenes/rooms/lobby/doorstop.tscn" id="44_r"]
-[ext_resource type="PackedScene" uid="uid://7so4kexpxy3r" path="res://scenes/rooms/lobby/stairs.tscn" id="45_r"]
-[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="46_r"]
-[ext_resource type="PackedScene" uid="uid://diqaqh8hv4u7l" path="res://scenes/rooms/penthouse/platformingagain.tscn" id="47_r"]
-[ext_resource type="PackedScene" uid="uid://crcputs8e37cu" path="res://scenes/rooms/penthouse/parkour.tscn" id="48_r"]
-[ext_resource type="PackedScene" uid="uid://cjs3wyywkdcgd" path="res://scenes/rooms/lobby/stairs2.tscn" id="49_r"]
-[ext_resource type="PackedScene" uid="uid://076ae3c3rw47" path="res://scenes/rooms/penthouse/twobyoneweird.tscn" id="50_r"]
-[ext_resource type="PackedScene" uid="uid://3h7q3g3b2q6c" path="res://scenes/rooms/penthouse/trophy_room.tscn" id="51_r"]
-[ext_resource type="PackedScene" path="res://scenes/rooms/award_hall/award_room.tscn" id="52_r"]
-[ext_resource type="Script" path="res://scripts/roomSystem/room_portal.gd" id="53_r"]
+[ext_resource type="Script" uid="uid://ptxqj18huy4r" path="res://scripts/roomSystem/tower.gd" id="1_p8022"]
+[ext_resource type="PackedScene" uid="uid://6oo8robtdgev" path="res://scenes/rooms/lobby/platforming1.tscn" id="2_ay4al"]
+[ext_resource type="PackedScene" uid="uid://ckxig3h4kiixm" path="res://scenes/rooms/lobby/platforming2.tscn" id="5_jfguu"]
+[ext_resource type="PackedScene" uid="uid://deenjscr7hdi6" path="res://scenes/rooms/lobby/combat2.tscn" id="6_85u2j"]
+[ext_resource type="PackedScene" uid="uid://dbumnfa5b2ito" path="res://scenes/rooms/lobby/bigpuzzle1.tscn" id="7_xl0gn"]
+[ext_resource type="PackedScene" uid="uid://cpfpsqwen0gkp" path="res://scenes/rooms/lobby/jumpingbutton.tscn" id="9_qfw7u"]
+[ext_resource type="PackedScene" uid="uid://tb0mxoer605f" path="res://scenes/rooms/lobby/confused.tscn" id="10_p8022"]
+[ext_resource type="PackedScene" uid="uid://blrb7froc2snh" path="res://scenes/rooms/lobby/blasted.tscn" id="11_5w3wq"]
+[ext_resource type="PackedScene" uid="uid://yubbfjuoy7hr" path="res://scenes/rooms/lobby/combat1.tscn" id="11_olwqo"]
+[ext_resource type="Script" uid="uid://nytkc3runk2h" path="res://scripts/roomSystem/debug_start.gd" id="12_dbgst"]
+[ext_resource type="PackedScene" uid="uid://e6npg6vk2k6b" path="res://scenes/rooms/lobby/cantusehands.tscn" id="12_k4j06"]
+[ext_resource type="Script" uid="uid://vnjr4ftcfm7v" path="res://scripts/roomSystem/city_backdrop.gd" id="13_city"]
+[ext_resource type="PackedScene" uid="uid://l7plopjw5j8" path="res://scenes/rooms/lobby/doorstop.tscn" id="13_k4j06"]
+[ext_resource type="PackedScene" uid="uid://7so4kexpxy3r" path="res://scenes/rooms/lobby/stairs.tscn" id="14_i2ndj"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="15_2vbvo"]
+[ext_resource type="PackedScene" uid="uid://diqaqh8hv4u7l" path="res://scenes/rooms/penthouse/platformingagain.tscn" id="16_64n81"]
+[ext_resource type="PackedScene" uid="uid://crcputs8e37cu" path="res://scenes/rooms/penthouse/parkour.tscn" id="17_kw3tj"]
+[ext_resource type="PackedScene" uid="uid://cjs3wyywkdcgd" path="res://scenes/rooms/lobby/stairs2.tscn" id="18_k6fnl"]
+[ext_resource type="PackedScene" uid="uid://076ae3c3rw47" path="res://scenes/rooms/penthouse/twobyoneweird.tscn" id="19_3hems"]
+[ext_resource type="PackedScene" uid="uid://3h7q3g3b2q6c" path="res://scenes/rooms/penthouse/trophy_room.tscn" id="20_xxmqw"]
 
 [node name="Tower" type="Node2D" unique_id=1862635730 node_paths=PackedStringArray("start_room")]
-script = ExtResource("1_r")
-start_room = NodePath("Tutorial1")
+script = ExtResource("1_p8022")
+start_room = NodePath("SampleRoom")
 
 [node name="CityBackdrop" type="Node2D" parent="." unique_id=2054580555]
 z_index = -100
-script = ExtResource("17_r")
+script = ExtResource("13_city")
 
-[node name="DebugStart" type="Marker2D" parent="." unique_id=1955314717]
-position = Vector2(500, -500)
-script = ExtResource("16_r")
-active = false
+[node name="SampleRoom" parent="." unique_id=1189043717 instance=ExtResource("2_ay4al")]
 
-[node name="Tutorial1" parent="." unique_id=1598846235 instance=ExtResource("2_r")]
-
-[node name="Tutorial2" parent="." unique_id=1140803394 instance=ExtResource("3_r")]
+[node name="SampleRoom2" parent="." unique_id=2139497440 instance=ExtResource("11_olwqo")]
 position = Vector2(400, 0)
 
-[node name="Tutorial3" parent="." unique_id=1291850169 instance=ExtResource("5_r")]
+[node name="DebugStart" type="Marker2D" parent="." unique_id=1955314717]
+position = Vector2(200, 100)
+script = ExtResource("12_dbgst")
+
+[node name="Platformin2" parent="." unique_id=818877800 instance=ExtResource("5_jfguu")]
 position = Vector2(800, 0)
 
-[node name="Tutorial4" parent="." unique_id=1092369836 instance=ExtResource("7_r")]
-position = Vector2(816, -224)
+[node name="SampleRoom3" parent="." unique_id=1145517259 instance=ExtResource("6_85u2j")]
+position = Vector2(1200, 0)
 
-[node name="Tutorial5" parent="." unique_id=547367301 instance=ExtResource("10_r")]
-position = Vector2(16, -224)
+[node name="Platformin3" parent="." unique_id=1652716752 instance=ExtResource("7_xl0gn")]
+position = Vector2(800, -448)
 
-[node name="Tutorial6" parent="." unique_id=1255633947 instance=ExtResource("11_r")]
-position = Vector2(-784, -224)
+[node name="SampleRoom4" parent="." unique_id=1931808586 instance=ExtResource("9_qfw7u")]
+position = Vector2(400, -224)
 
-[node name="AwardRoom" parent="." instance=ExtResource("52_r")]
-position = Vector2(-6800, 40)
-metadata/floor_title = "the award hall"
+[node name="SampleRoom5" parent="." unique_id=515197821 instance=ExtResource("10_p8022")]
+position = Vector2(0, -224)
 
-[node name="AwardHallBackDoor" parent="." instance=ExtResource("46_r")]
-position = Vector2(-6800, 176)
+[node name="SampleRoom6" parent="." unique_id=1211046798 instance=ExtResource("11_5w3wq")]
+position = Vector2(0, -448)
+
+[node name="SampleRoom7" parent="." unique_id=1416022688 instance=ExtResource("12_k4j06")]
+position = Vector2(400, -448)
+
+[node name="Doorstop" parent="." unique_id=1962873840 instance=ExtResource("13_k4j06")]
+position = Vector2(400, -672)
+
+[node name="SampleRoom8" parent="." unique_id=281804731 instance=ExtResource("14_i2ndj")]
+position = Vector2(800, -672)
+
+[node name="PistonDoor" parent="." unique_id=464261277 instance=ExtResource("15_2vbvo")]
+position = Vector2(0, 176)
 vertical = true
-show_wires = false
 
-[node name="SampleRoom" parent="." unique_id=1189043717 instance=ExtResource("35_r")]
-position = Vector2(-6000, 0)
-metadata/floor_title = "the council lobby"
+[node name="SampleRoom9" parent="." unique_id=1956180713 instance=ExtResource("16_64n81")]
+position = Vector2(800, -1344)
 
-[node name="SampleRoom2" parent="." unique_id=2139497440 instance=ExtResource("42_r")]
-position = Vector2(-5600, 0)
+[node name="SampleRoom10" parent="." unique_id=669409476 instance=ExtResource("17_kw3tj")]
+position = Vector2(800, -1120)
 
-[node name="Platformin2" parent="." unique_id=818877800 instance=ExtResource("36_r")]
-position = Vector2(-5200, 0)
+[node name="SampleRoom11" parent="." unique_id=950509113 instance=ExtResource("18_k6fnl")]
+position = Vector2(800, -896)
 
-[node name="SampleRoom3" parent="." unique_id=1145517259 instance=ExtResource("37_r")]
-position = Vector2(-4800, 0)
+[node name="SampleRoom12" parent="." unique_id=1290277462 instance=ExtResource("19_3hems")]
+position = Vector2(400, -1344)
 
-[node name="Platformin3" parent="." unique_id=1652716752 instance=ExtResource("38_r")]
-position = Vector2(-5200, -448)
-
-[node name="SampleRoom4" parent="." unique_id=1931808586 instance=ExtResource("39_r")]
-position = Vector2(-5600, -224)
-
-[node name="SampleRoom5" parent="." unique_id=515197821 instance=ExtResource("40_r")]
-position = Vector2(-6000, -224)
-
-[node name="SampleRoom6" parent="." unique_id=1211046798 instance=ExtResource("41_r")]
-position = Vector2(-6000, -448)
-
-[node name="SampleRoom7" parent="." unique_id=1416022688 instance=ExtResource("43_r")]
-position = Vector2(-5600, -448)
-
-[node name="Doorstop" parent="." unique_id=1962873840 instance=ExtResource("44_r")]
-position = Vector2(-5600, -672)
-
-[node name="SampleRoom8" parent="." unique_id=281804731 instance=ExtResource("45_r")]
-position = Vector2(-5200, -672)
-
-[node name="LobbyDoor" parent="." unique_id=464261277 instance=ExtResource("46_r")]
-position = Vector2(-6000, 176)
-vertical = true
-trigger_paths = Array[NodePath]([NodePath("../AwardRoom/StageMark")])
-show_wires = false
-
-[node name="SampleRoom9" parent="." unique_id=1956180713 instance=ExtResource("47_r")]
-position = Vector2(-5200, -1344)
-
-[node name="SampleRoom10" parent="." unique_id=669409476 instance=ExtResource("48_r")]
-position = Vector2(-5200, -1120)
-
-[node name="SampleRoom11" parent="." unique_id=950509113 instance=ExtResource("49_r")]
-position = Vector2(-5200, -896)
-
-[node name="SampleRoom12" parent="." unique_id=1290277462 instance=ExtResource("50_r")]
-position = Vector2(-5600, -1344)
-
-[node name="TrophyRoom" parent="." unique_id=1356680452 instance=ExtResource("51_r")]
-position = Vector2(-4800, -1344)
-
-[node name="Floor01A" parent="." unique_id=639890199 instance=ExtResource("4_r")]
-position = Vector2(-456, -672)
-
-[node name="Floor01B" parent="." unique_id=1322283631 instance=ExtResource("6_r")]
-position = Vector2(344, -672)
-
-[node name="Floor01C" parent="." unique_id=684442553 instance=ExtResource("8_r")]
-position = Vector2(1144, -672)
-
-[node name="Floor02A" parent="." unique_id=1667230831 instance=ExtResource("9_r")]
-position = Vector2(1160, -896)
-
-[node name="Floor02B" parent="." unique_id=970971052 instance=ExtResource("12_r")]
-position = Vector2(360, -896)
-
-[node name="Floor02C" parent="." unique_id=25799962 instance=ExtResource("13_r")]
-position = Vector2(-440, -896)
-
-[node name="Floor03A" parent="." unique_id=4308243 instance=ExtResource("14_r")]
-position = Vector2(-536, -1120)
-
-[node name="Floor03B" parent="." unique_id=1608813985 instance=ExtResource("15_r")]
-position = Vector2(264, -1120)
-
-[node name="Floor03C" parent="." unique_id=873298906 instance=ExtResource("18_r")]
-position = Vector2(1064, -1120)
-
-[node name="Floor04A" parent="." unique_id=398882593 instance=ExtResource("25_r")]
-position = Vector2(1096, -1344)
-
-[node name="Floor04B" parent="." unique_id=934919562 instance=ExtResource("26_r")]
-position = Vector2(296, -1344)
-
-[node name="Floor04C" parent="." unique_id=832541827 instance=ExtResource("27_r")]
-position = Vector2(-504, -1344)
-
-[node name="Floor05A" parent="." unique_id=2026620291 instance=ExtResource("28_r")]
-position = Vector2(-504, -1568)
-
-[node name="Floor05B" parent="." unique_id=804863072 instance=ExtResource("29_r")]
-position = Vector2(296, -1568)
-
-[node name="Floor05C" parent="." unique_id=825890742 instance=ExtResource("30_r")]
-position = Vector2(1096, -1568)
-
-[node name="Floor06A" parent="." unique_id=684991054 instance=ExtResource("19_r")]
-position = Vector2(1080, -1792)
-
-[node name="Floor06B" parent="." unique_id=1257995677 instance=ExtResource("20_r")]
-position = Vector2(280, -1792)
-
-[node name="Floor06C" parent="." unique_id=971942925 instance=ExtResource("21_r")]
-position = Vector2(-520, -1792)
-
-[node name="Floor07A" parent="." unique_id=1661448959 instance=ExtResource("32_r")]
-position = Vector2(-472, -2016)
-
-[node name="Floor07B" parent="." unique_id=1026592832 instance=ExtResource("33_r")]
-position = Vector2(328, -2016)
-
-[node name="Floor07C" parent="." unique_id=1500692367 instance=ExtResource("34_r")]
-position = Vector2(1128, -2016)
-
-[node name="Floor08A" parent="." unique_id=1211859177 instance=ExtResource("22_r")]
-position = Vector2(1816, -2240)
-
-[node name="Floor08B" parent="." unique_id=283948433 instance=ExtResource("23_r")]
-position = Vector2(2616, -2240)
-
-[node name="Floor08C" parent="." unique_id=1064562365 instance=ExtResource("24_r")]
-position = Vector2(3416, -2240)
-
-[node name="Roof" parent="." unique_id=1733003518 instance=ExtResource("31_r")]
-position = Vector2(4088, -2464)
-
-[node name="TutorialToAwardHall" type="Area2D" parent="."]
-position = Vector2(-736, -222)
-script = ExtResource("53_r")
-target_room = NodePath("../AwardRoom")
-size = Vector2(32, 24)
-
-[node name="TrophyRoomToFloor01A" type="Area2D" parent="."]
-position = Vector2(-4396, -1160)
-script = ExtResource("53_r")
-target_room = NodePath("../Floor01A")
-size = Vector2(8, 40)
+[node name="TrophyRoom" parent="." unique_id=1356680452 instance=ExtResource("20_xxmqw")]
+position = Vector2(1200, -1344)

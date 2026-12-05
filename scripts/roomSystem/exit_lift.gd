@@ -59,19 +59,9 @@ func _exit_overhead():
 	for opening in ceiling_openings(room):
 		var middle: float = opening.x
 		var reach: float = opening.y
-		var above := Vector2(middle, top - 4.0)
-		if absf(pos.x - middle) < reach and (tower.room_at(above) != null or _portal_at(above)):
+		if absf(pos.x - middle) < reach and tower.room_at(Vector2(middle, top - 4.0)) != null:
 			return top
 	return null
-
-
-# A RoomPortal over the hatch counts as a room above it (2026-12-04: the tutorial's last hatch
-# leads up into the award hall through one): carry him up into it like any other hatch.
-func _portal_at(point: Vector2) -> bool:
-	for portal in get_tree().get_nodes_in_group("room_portals"):
-		if portal.covers(point):
-			return true
-	return false
 
 
 # Every way up out of this room: Vector2(middle x in world, reach to each side).
