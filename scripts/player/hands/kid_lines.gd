@@ -11,7 +11,8 @@ const LINES := {
 	"curtain": ["OW", "oof", "MY HEAD", "ABUSE", "SPARE ME", "OUCHIE", "FU-"],
 }
 
-const THROW_CHANCE := 0.25
+const LINE_EVERY_MIN := 3
+const LINE_EVERY_MAX := 5
 const RELEASE_SHARE := 0.5
 
 const THROWN_DELAY := 0.2

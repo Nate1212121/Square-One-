@@ -16,6 +16,7 @@ const WORLD_LAYER := 1 | 16
 var thrown := {}
 var hidden_shapes := {}
 var lean_tween: Tween
+var _throws_to_line := 2
 
 @onready var player: PlayerMovement = get_parent()
 @onready var body: Polygon2D = player.get_node("MainBody")
@@ -62,9 +63,12 @@ func throw_at(target: Vector2, from := Vector2.INF) -> bool:
 	hand.add_collision_exception_with(player)
 	hand.linear_velocity = throw_velocity(from, target)
 	hand.angular_velocity = spin * signf(hand.linear_velocity.x)
-	hand.quip_left = 1 if randf() < KidLines.THROW_CHANCE else 0
-	if hand.quip_left > 0 and randf() < KidLines.RELEASE_SHARE:
-		hand.thrown_line_in = KidLines.THROWN_DELAY
+	_throws_to_line -= 1
+	if _throws_to_line <= 0:
+		_throws_to_line = randi_range(KidLines.LINE_EVERY_MIN, KidLines.LINE_EVERY_MAX)
+		hand.quip_left = 1
+		if randf() < KidLines.RELEASE_SHARE:
+			hand.thrown_line_in = KidLines.THROWN_DELAY
 
 	thrown[fist] = hand
 	hide_fist(fist)
@@ -171,6 +175,8 @@ func copy_of(fist: Polygon2D) -> Polygon2D:
 
 
 func _on_hand_came_home(hand: Hand) -> void:
+	if hand.quip_left > 0:
+		_throws_to_line = 1
 	thrown.erase(hand.home)
 	show_fist(hand.home)
 	if hand.is_popped():
