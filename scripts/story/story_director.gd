@@ -133,7 +133,6 @@ func _check_for_new_room() -> void:
 	if here != _here:
 		_here = here
 		_here_for = 0.0
-		_tune_movement(here)
 	if here == null or here == room or _visited.has(here):
 		return
 	_visited[here] = true
@@ -178,29 +177,6 @@ func _dad_takes_trophy(trophy: Node2D = null) -> void:
 		var node := trophy.get_node_or_null(part) as CanvasItem
 		if node:
 			node.hide()
-
-
-const OUR_POUND := {
-	"pound_jump_window": 0.25,
-	"pound_jump_min_fall": 2.0,
-	"pound_jump_minor": 1.5,
-	"pound_jump_major_height": 4.0,
-	"break_min_fall": 48.0,
-}
-var _his_pound := {}
-
-
-func _tune_movement(here: Node) -> void:
-	if player == null or here == null:
-		return
-	if _his_pound.is_empty():
-		for key in OUR_POUND:
-			_his_pound[key] = player.get(key)
-	var path := here.scene_file_path
-	var ours := path.contains("/tutorial/") or path.contains("/climb/") or path.contains("/ending/")
-	var values: Dictionary = OUR_POUND if ours else _his_pound
-	for key in values:
-		player.set(key, values[key])
 
 
 func _trophy_waiting() -> bool:

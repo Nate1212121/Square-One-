@@ -25,12 +25,12 @@ signal block_smashed(world_pos: Vector2)
 
 @export_group("Ground Pound")
 @export var ground_pound_speed := 800.0
-@export var pound_jump_window := 0.20
-@export var pound_jump_min_fall := 1.5
+@export var pound_jump_window := 0.25
+@export var pound_jump_min_fall := 2.0
 @export var pound_jump_full_fall := 5.0
-@export var pound_jump_minor := 1.3
+@export var pound_jump_minor := 1.5
 @export var pound_jump_minor_speed := 1.1
-@export var pound_jump_major_height := 3.0
+@export var pound_jump_major_height := 4.0
 @export var pound_jump_major_speed := 1.5
 @export var pound_jump_steer_window := 0.03
 @export var shockwave_min_fall := 1.0
@@ -39,7 +39,7 @@ signal block_smashed(world_pos: Vector2)
 @export var shockwave_major_distance := 150
 
 @export_group("Breakable Blocks")
-@export var break_min_fall := 96.0
+@export var break_min_fall := 48.0
 @export var break_hit_stop_time := 0.05
 @export var break_ripple_delay := 0.03
 
