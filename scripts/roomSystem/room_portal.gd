@@ -17,6 +17,7 @@ var _sending := false
 
 
 func _ready() -> void:
+	add_to_group("room_portals")   # (the exit lift carries Dad up into one over a hatch)
 	collision_layer = 0
 	collision_mask = PLAYER_LAYER
 	monitorable = false
@@ -39,6 +40,9 @@ func _on_body_entered(body: Node2D) -> void:
 		push_warning("RoomPortal %s: no PlayerStart in %s" % [name, target_room])
 		return
 	_sending = true
+	var lift := get_tree().get_first_node_in_group("exit_lift")
+	if lift:
+		lift.lifting = false   # (it was carrying him up into us: don't carry on in the new room)
 	var dad := body as CharacterBody2D
 	dad.global_position = start.global_position
 	dad.velocity = Vector2.ZERO
@@ -49,3 +53,8 @@ func _on_body_entered(body: Node2D) -> void:
 		cam.has_room = false
 	await get_tree().physics_frame
 	_sending = false
+
+
+## Is this point inside the area that sends Dad?
+func covers(point: Vector2) -> bool:
+	return Rect2(global_position - size / 2.0, size).has_point(point)

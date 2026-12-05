@@ -224,10 +224,10 @@ position = Vector2(3416, -2240)
 position = Vector2(4088, -2464)
 
 [node name="TutorialToAwardHall" type="Area2D" parent="."]
-position = Vector2(-736, -232)
+position = Vector2(-736, -222)
 script = ExtResource("53_r")
 target_room = NodePath("../AwardRoom")
-size = Vector2(32, 20)
+size = Vector2(32, 24)
 
 [node name="TrophyRoomToFloor01A" type="Area2D" parent="."]
 position = Vector2(-4396, -1160)
