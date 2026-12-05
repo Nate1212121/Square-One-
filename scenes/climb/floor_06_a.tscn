@@ -65,7 +65,7 @@ entrance = true
 [node name="ExitDoor" parent="." instance=ExtResource("10_r")]
 position = Vector2(0, 96)
 vertical = true
-trigger_paths = Array[NodePath]([NodePath("../Button3"), NodePath("../Lever2"), NodePath("../Button2")])
+trigger_paths = Array[NodePath]([NodePath("../Lever2"), NodePath("../Button2")])
 color = Color(0.35, 0.85, 0.95, 1)
 
 [node name="PlayerStart" type="Marker2D" parent="."]
@@ -80,16 +80,11 @@ starts_at_desk = true
 position = Vector2(560, 208)
 color = Color(0.94, 0.77, 0.25, 1)
 
-[node name="Button3" parent="." instance=ExtResource("12_r")]
-position = Vector2(528, 208)
-color = Color(0.35, 0.85, 0.95, 1)
-
 [node name="ShaftGate" parent="." instance=ExtResource("10_r")]
 position = Vector2(496, 176)
 vertical = true
 color = Color(0.94, 0.77, 0.25, 1)
 trigger_paths = Array[NodePath]([NodePath("../Button1")])
-close_trigger_paths = Array[NodePath]([NodePath("../Button3")])
 
 [node name="Printer1" parent="." instance=ExtResource("13_r")]
 position = Vector2(440, 96)
