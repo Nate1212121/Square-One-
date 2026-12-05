@@ -8,7 +8,6 @@ extends Node2D
 const CUSHION := preload("res://assets/sprites/story/air_cushion.png")
 const TROPHY := preload("res://assets/sprites/office/trophy.png")
 const GLINT := preload("res://assets/sprites/story/glint.png")
-const CITY_COLOR := Color(0.145, 0.227, 0.369)   # the far city below the skyline (roof_sky.png's bottom row)
 const TILES := preload("res://assets/tile sets/office_tileset.tres")
 const WALL_SOURCE := 9              # the office tile set's "penthouse" tiles: the tower's brick
 const CAPTION_SCREEN := preload("res://scenes/story/caption_screen.tscn")
@@ -107,7 +106,6 @@ func _arrive() -> void:
 	get_tree().call_group("story_director", "end_climb")
 	_clear_tower_below()
 	ground_row = int((GROUND_Y + EXTRA_DROP - global_position.y) / 16.0) - 1
-	_add_city_below()
 	_add_tower_walls()
 	_add_cushion()
 
@@ -118,17 +116,6 @@ func _clear_tower_below() -> void:
 	for other in get_tree().get_nodes_in_group("rooms"):
 		if other != room:
 			other.queue_free()
-
-
-# Below the skyline (the Sky node in tower_top.tscn) the far city fills the view all the way
-# down the gap. The drop is only for looks: the fall itself is scripted.
-func _add_city_below() -> void:
-	var city := ColorRect.new()
-	city.color = CITY_COLOR
-	city.position = Vector2(-400, 223)
-	city.size = Vector2(1200, ground_row * 16.0 + 200.0)
-	city.z_index = -20
-	add_child(city)
 
 
 # Our tower's outside wall, the far tower, and the ground at the bottom of the gap.
