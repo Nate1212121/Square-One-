@@ -77,8 +77,6 @@ func throw_at(target: Vector2, from := Vector2.INF) -> bool:
 	return true
 
 
-# The fist thrown first comes back first. `thrown` keeps throw order (a Dictionary
-# iterates in insertion order, and a fist is erased once it's home).
 func recall_one() -> void:
 	for hand: Hand in thrown.values():
 		if not hand.is_going_home() and not hand.is_popped():
