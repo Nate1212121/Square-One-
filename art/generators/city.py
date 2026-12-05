@@ -1,29 +1,38 @@
-"""Builds the night city seen through the office windows (CityBackdrop,
-scripts/roomSystem/city_backdrop.gd) into assets/sprites/city/, saved into
-art/city/*.aseprite first and exported back with the Aseprite CLI. Since
-2026-12-04 it's the title screen's night (see "The night" below); the dusk
-helpers stay for intro_skyline.py.
-Run: python3 city.py (needs Pillow). Every color is from art/apollo.gpl.
+"""Builds the night city outside the tower (CityBackdrop,
+scripts/roomSystem/city_backdrop.gd) into assets/sprites/city/. Since 2026-12-04
+(late) it's the title screen's city itself (title_city.png, made by
+design-reference/src/build_title_city.py), cut into two layers. The user, about
+the old skyline: "This skyline looks ass and AI generated, use the title bg as
+this bg as well". Each layer goes into art/city/*.aseprite first, then the
+game's PNG is exported from it with the Aseprite CLI.
+Run: python3 city.py (needs Pillow and Aseprite). Every color is from art/apollo.gpl.
 
-  sky.png        400 x 225, fixed to the screen: navy, the moon, purple clouds, stars
-  city_far.png   hazy towers on the horizon      (drops 2 px a floor)
-  city_mid.png   the middle distance             (drops 5 px a floor)
-  city_near.png  the blocks across the street    (drops 10 px a floor)
+  sky.png        400 x 225, fixed to the screen: the title's sky, moon, purple
+                 clouds and stars, with no buildings in front
+  buildings.png  400 x 225: the title's buildings, cut out of title_city.png
+                 pixel for pixel, see-through everywhere else. They move with
+                 the camera: they wrap sideways (none of them touches the left
+                 or right edge) and sink as you climb.
 
-The buildings are placed by hand (see FAR / MID / NEAR below), not rolled at
-random: the windows of every room look at roughly the same 400 px of each
-layer, so that stretch is laid out like a picture. At night the moon (top
-right) lights their roofs and right edges, and each one's windows are lit in
-one color, the title screen's way.
+With the buildings where the title has them, sky + buildings is title_city.png
+exactly (the build checks it). The title's slime is not in the art: it's a
+sprite of its own on the title screen (scenes/ui/title.tscn).
 
-Skyline layers wrap sideways and are laid out as seen from the ground floor,
-where row 40 of each is the top of the screen. Their last rows are one flat
-color, which CityBackdrop continues below them.
+The dusk skyline helpers and the night buildings further down are no longer
+used for the tower: intro_skyline.py still draws the intro's skyline with them.
 """
 import os
 import random
+import subprocess
 import sys
+import tempfile
 from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASEPRITE = '/Applications/Aseprite.app/Contents/MacOS/aseprite'
+TITLE = os.path.join(HERE, '..', '..', 'assets', 'sprites', 'story', 'title_city.png')
+ART = os.path.join(HERE, '..', 'city')                                # the .aseprite files
+OUT = os.path.join(HERE, '..', '..', 'assets', 'sprites', 'city')     # the game's PNGs
 
 C = {
     # night blues and greys
@@ -393,80 +402,12 @@ MID_L = dict(size=(560, 300), base=178, body='nv1', face='nv2', facew=3, mast='n
 NEAR_L = dict(size=(640, 300), base=200, body='nv0', face='nv1', facew=2, mast='nv1', warm=WARM_NEAR,
               glass='ink2', sill={'br5': 'br4', 'br4': 'br3', 'tn4': 'tn3', 'cy5': 'bl3'})
 
-# x, width, top row (screen row on the ground floor is top - 40), roof, windows.
-# Only x 0..~420 (far) to 0..~470 (near) is ever seen; the rest just has to wrap.
-FAR = [
-    dict(x=0, w=26, top=158), dict(x=24, w=13, top=146, mast=6), dict(x=44, w=32, top=162),
-    dict(x=80, w=16, top=150, roof='slant', rise=5),
-    # downtown, behind the sunlit tower
-    dict(x=98, w=13, top=110, roof='crown'),
-    dict(x=112, w=9, top=98, roof='spire', spire=12, face=2),
-    dict(x=124, w=19, top=128, roof='step', steps=[(3, 8)]),
-    dict(x=150, w=26, top=154),
-    dict(x=180, w=11, top=90, roof='spire', spire=16, face=2),
-    dict(x=193, w=20, top=120, roof='step', steps=[(3, 7), (3, 6)]),
-    dict(x=216, w=30, top=152),
-    dict(x=250, w=14, top=126, mast=10, crossbar=True),
-    dict(x=268, w=36, top=160),
-    dict(x=310, w=24, top=152),
-    dict(x=338, w=13, top=114, roof='crown'),
-    dict(x=354, w=22, top=142, roof='dome'),
-    dict(x=380, w=28, top=158),
-    dict(x=410, w=10, top=120, roof='spire', spire=12),
-    dict(x=424, w=30, top=154),
-    dict(x=456, w=24, top=146, roof='step', steps=[(4, 6)]),
-]
-
-MID = [
-    dict(x=0, w=36, top=160, win='tall', lights=2),
-    dict(x=34, w=18, top=136, roof='step', steps=[(3, 8)], win='dots', lights=1),
-    dict(x=56, w=30, top=168, win='pair', lights=2),
-    dict(x=88, w=34, top=174, win='pair', lights=1),
-    dict(x=124, w=17, top=78, roof='crown', win='tall', lights=3, spread=14),
-    dict(x=144, w=26, top=152, roof='slant', rise=8, win='wide', lights=2),
-    dict(x=172, w=22, top=130, win='tall', lights=2),
-    dict(x=200, w=42, top=166, win='wide', lights=2),
-    dict(x=246, w=24, top=142, roof='step', steps=[(3, 7)], win='dots', lights=1),
-    dict(x=276, w=34, side=11, top=50, sunlit=True),
-    dict(x=314, w=24, top=162, win='pair', lights=2),
-    dict(x=342, w=27, top=76, roof='step', steps=[(3, 6), (3, 5)], mast=16, mast_at=7, win='band', lights=3),
-    dict(x=372, w=26, top=148, roof='dome', win='tall', lights=2),
-    dict(x=402, w=36, top=168, win='wide', lights=2),
-    dict(x=440, w=18, top=126, roof='step', steps=[(3, 8)], win='dots', lights=1),
-    dict(x=462, w=30, top=158, roof='slant', rise=8, win='tall', lights=2),
-    dict(x=494, w=22, top=140, win='wide', lights=2),
-    dict(x=520, w=40, top=164, win='tall', lights=2),
-]
-
-NEAR = [
-    dict(x=0, w=50, top=114, roof='dome', mast=14, win='big', lights=3, spread=8, face=3, dark='ink2'),
-    dict(x=52, w=42, top=174, roof='water', tank_at=24, win='wide', lights=2, boxes=[(5, 6, 4)]),
-    dict(x=96, w=30, top=188, win='tall', lights=1, boxes=[(16, 7, 3)]),
-    dict(x=124, w=56, top=162, win='big', lights=2, rail=True, sign=(8, 30)),
-    dict(x=182, w=36, top=194, win='wide', lights=1, boxes=[(4, 5, 3), (20, 8, 5)]),
-    dict(x=216, w=26, top=170, roof='water', tank_at=10, win='tallbig', lights=2),
-    dict(x=244, w=60, top=186, win='wide', lights=2, boxes=[(40, 9, 6)]),
-    dict(x=306, w=36, top=152, roof='step', steps=[(4, 7)], win='big', lights=2),
-    dict(x=344, w=44, top=192, win='wide', lights=1, rail=True),
-    dict(x=390, w=30, top=166, mast=18, mast_at=8, crossbar=True, win='tallbig', lights=2),
-    dict(x=422, w=56, top=182, roof='water', tank_at=38, win='big', lights=2, boxes=[(6, 6, 4)]),
-    dict(x=480, w=40, top=158, win='wide', lights=2, rail=True),
-    dict(x=522, w=34, top=190, win='tall', lights=1, boxes=[(10, 7, 4)]),
-    dict(x=558, w=46, top=170, roof='step', steps=[(5, 8)], win='big', lights=2),
-    dict(x=606, w=34, top=192, roof='water', tank_at=6, win='wide', lights=1),
-]
-
-
 # --- The night (2026-12-04) ------------------------------------------------------
-# The user: "for the background windows in my friend's levels please make them
-# correlate to this image": the title screen's night city
-# (design-reference/src/build_title_city.py -> assets/sprites/story/title_city.png).
-# Same night, same Apollo colors: a navy sky with an indigo glow under the moon (top
-# right) and purple low down, the purple cloud banks, crisp 4-point stars; dark navy
-# buildings whose roofs and right edges catch the moon, regular window grids lit
-# orange / cream / yellow / blue (some dark). Every building above keeps its place,
-# width, height and roof; only the way it's drawn changed. (The dusk helpers above
-# stay: intro_skyline.py still uses them.)
+# The title screen's night (design-reference/src/build_title_city.py ->
+# assets/sprites/story/title_city.png), the same Apollo colors: a navy sky with an indigo
+# glow under the moon (top right) and purple low down, the purple cloud banks, crisp
+# 4-point stars. night_sky() is the title's sky as it's drawn there; the night buildings
+# (night_building) draw intro_skyline.py's towers the title's way.
 
 BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
 
@@ -496,18 +437,19 @@ CLOUD_RUNS = {
     85: [(355, 387)], 86: [(360, 374)],
 }
 CLOUD_STARS = [(26, 62), (125, 60), (373, 84)]   # glowing through the clouds
-# (x, y, kind): 'big' 7 x 7, 'tall' 5 wide x 7 tall, 'small' 5 x 5 (the title's, and a few
-# more for the windows high up)
+# The title's stars, (x, y, kind): 'big' 7 x 7, 'tall' 5 wide x 7 tall, 'small' 5 x 5,
+# 'dot' 1 px
 STARS = [
     (85, 22, 'small'), (184, 27, 'tall'), (16, 141, 'big'), (173, 117, 'small'), (271, 83, 'small'),
-    (341, 169, 'big'), (367, 28, 'small'), (1, 1, 'small'),
-    (40, 12, 'small'), (138, 9, 'tall'), (232, 14, 'small'), (391, 12, 'small'), (152, 92, 'small'),
-    (58, 104, 'tall'), (247, 104, 'small'), (384, 108, 'small'),
+    (341, 169, 'big'), (367, 28, 'dot'), (1, 1, 'small'),
 ]
 MOON = (301.0, 21.5, 15.8)   # center and radius
 
 
 def star(cv, x, y, kind):
+    if kind == 'dot':
+        cv.set(x, y, 'tn5', wrap=False)
+        return
     arm = {'small': (2, 2), 'tall': (2, 3), 'big': (3, 3)}[kind]
     for i in range(-arm[0], arm[0] + 1):   # four points
         cv.set(x + i, y, 'tn5', wrap=False)
@@ -519,8 +461,9 @@ def star(cv, x, y, kind):
     cv.set(x, y, 'wt', wrap=False)
 
 
-def night_sky(out):
-    """sky.png: the title's sky without its buildings."""
+def night_sky(path):
+    """sky.png: the title's sky, drawn the way build_title_city.py draws it, without the
+    buildings in front (they move over it in the game)."""
     W, H = 400, 225
     cv = Canvas(W, H)
     for y in range(H):
@@ -555,7 +498,7 @@ def night_sky(out):
         for dx, dy in ((0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (2, 0), (-2, 0), (0, 2), (0, -2),
                        (1, 1), (-1, 1), (1, -1), (-1, -1)):
             cv.set(x + dx, y + dy, 'pl2', wrap=False)
-    cv.save(os.path.join(out, 'sky.png'))
+    cv.save(path)
 
 
 # Window grids, all windows the same: (w, h, gap x, gap y)
@@ -606,29 +549,6 @@ def night_building(cv, L, b, wc):
             night_windows(cv, L, tx, tw, tt, tiers[i - 1][2] - 2, style, wc)
 
 
-def night_skyline(out, name, L, buildings, seed):
-    W, H = L['size']
-    cv = Canvas(W, H)
-    rng = random.Random(seed)
-    # Low roofs behind everything, so no gap between two buildings shows sky all the way down
-    x = 0
-    while x < W:
-        w = rng.randint(8, 24)
-        night_building(cv, L, dict(x=x, w=w, top=L['base'] + rng.randint(-5, 4)), None)
-        x += w
-    for b in buildings:   # left to right; later ones stand in front
-        if b.get('sunlit'):   # the friend's sunlit tower: at night, the tall orange one
-            b = dict(x=b['x'], w=b['w'], top=b['top'], roof='step', steps=[(3, 5), (5, 4)], mast=16,
-                     win='tower', color='br3')
-        wc = b.get('color')
-        if wc is None:
-            r = rng.random()
-            wc = None if r < L['unlit'] else rng.choice(L['lit'])
-        night_building(cv, L, b, wc)
-    cv.rect(0, H - 8, W, 8, L['body'])   # the last rows are one flat color
-    cv.save(os.path.join(out, f'{name}.png'))
-
-
 # The title's window colors: orange, cream, yellow, blue, amber, tan; 'ink1' = dark
 NIGHT_LIT = ['br3', 'tn5', 'br5', 'nv2', 'br4', 'tn3', 'ink1']
 # Each depth: walls, moonlit roofs and right edges (rim, cap rows, edge columns), windows
@@ -639,37 +559,70 @@ NIGHT_MID_L = dict(size=(560, 300), base=178, body='nv0', rim='nv1', cap=1, edge
                    lit=NIGHT_LIT, unlit=0.0, wtop=3, stop=30)
 NIGHT_NEAR_L = dict(size=(640, 300), base=200, body='nv0', rim='nv1', cap=2, edge=2, style='wide',
                     lit=NIGHT_LIT, unlit=0.0, wtop=4, stop=30)
-# The mid towers from the title: the cream spire, the tall orange one (sunlit above), the blue one
-for _b in MID:
-    _b['color'] = {124: 'tn3', 342: 'nv2'}.get(_b['x'], _b.get('color'))
 
 
-def aseprite_round_trip(out, names):
-    """Into Aseprite first (art/city/*.aseprite), then the game's PNG from it."""
-    ase = '/Applications/Aseprite.app/Contents/MacOS/aseprite'
-    if not os.path.exists(ase):
-        print('no Aseprite: left the PNGs as drawn')
-        return
-    import subprocess
-    art = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'city')
-    os.makedirs(art, exist_ok=True)
-    for n in names:
-        png, doc = os.path.join(out, n + '.png'), os.path.join(art, n + '.aseprite')
-        subprocess.run([ase, '-b', png, '--save-as', doc], check=True, capture_output=True)
-        subprocess.run([ase, '-b', doc, '--save-as', png], check=True, capture_output=True)
+# --- The title's buildings ------------------------------------------------------------
+# Every box they cover in title_city.png, (x0, y0, x1, y1) inclusive: build_title_city.py's
+# BACK and FRONT (a needle is a 1 px wide box on a little base).
+BUILDING_BOXES = [
+    # the buildings behind the others
+    (47, 140, 70, 224), (91, 147, 99, 224), (156, 214, 160, 224), (246, 165, 261, 224),
+    (374, 156, 382, 224),
+    # the cream spire tower (left): body, narrow top, base and needle
+    (71, 112, 92, 224), (75, 79, 89, 111), (81, 75, 83, 78), (82, 55, 82, 78),
+    (112, 76, 142, 224),      # the tall orange one
+    (161, 186, 193, 224),     # small yellow
+    (205, 131, 234, 224),     # dark windows
+    (262, 147, 301, 224),     # big cream windows
+    # the blue tower (right): body, narrow top, base and needle
+    (312, 104, 334, 224), (317, 80, 329, 103), (322, 76, 324, 79), (323, 61, 323, 79),
+    (347, 116, 373, 224),     # amber windows
+]
 
 
-def main(out, round_trip=True):
+def buildings(path):
+    """buildings.png: the title's buildings, cut out of title_city.png pixel for pixel;
+    see-through everywhere else."""
+    title = Image.open(TITLE).convert('RGBA')
+    out = Image.new('RGBA', title.size, (0, 0, 0, 0))
+    for x0, y0, x1, y1 in BUILDING_BOXES:
+        box = (x0, y0, x1 + 1, y1 + 1)
+        out.paste(title.crop(box), box[:2])
+    out.save(path)
+
+
+def check(folder):
+    """The two layers put back together, nothing moved, are title_city.png; the buildings
+    keep clear of the left and right edges (so they wrap sideways with no seam)."""
+    title = Image.open(TITLE).convert('RGBA')
+    sky = Image.open(os.path.join(folder, 'sky.png')).convert('RGBA')
+    city = Image.open(os.path.join(folder, 'buildings.png')).convert('RGBA')
+    assert sky.size == city.size == title.size == (400, 225), (sky.size, city.size, title.size)
+    assert sky.getchannel('A').getextrema() == (255, 255), 'the sky has a hole'
+    together = sky.copy()
+    together.alpha_composite(city)
+    assert together.tobytes() == title.tobytes(), 'sky + buildings is not title_city.png'
+    for x in (0, city.width - 1):
+        assert all(city.getpixel((x, y))[3] == 0 for y in range(city.height)), 'a building on the edge'
+
+
+def main(out=OUT):
+    tmp = tempfile.mkdtemp(prefix='city_')
+    layers = {'sky': night_sky, 'buildings': buildings}
+    for name, draw in layers.items():
+        draw(os.path.join(tmp, name + '.png'))
+    check(tmp)
+    os.makedirs(ART, exist_ok=True)
     os.makedirs(out, exist_ok=True)
-    night_sky(out)
-    night_skyline(out, 'city_far', NIGHT_FAR_L, FAR, 11)
-    night_skyline(out, 'city_mid', NIGHT_MID_L, MID, 23)
-    night_skyline(out, 'city_near', NIGHT_NEAR_L, NEAR, 5)
-    if round_trip:
-        aseprite_round_trip(out, ['sky', 'city_far', 'city_mid', 'city_near'])
-    print('ok')
+    for name in layers:
+        doc = os.path.join(ART, name + '.aseprite')
+        subprocess.run([ASEPRITE, '-b', os.path.join(tmp, name + '.png'), '--save-as', doc],
+                       check=True, capture_output=True)                     # into Aseprite first
+        subprocess.run([ASEPRITE, '-b', doc, '--save-as', os.path.join(out, name + '.png')],
+                       check=True, capture_output=True)                     # then the game's PNG
+    check(out)   # (and Aseprite changed nothing)
+    print('wrote', ', '.join(os.path.join(ART, n + '.aseprite') for n in layers), 'and their PNGs in', out)
 
 
 if __name__ == '__main__':
-    here = os.path.dirname(os.path.abspath(__file__))
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, '..', '..', 'assets', 'sprites', 'city'))
+    main(sys.argv[1] if len(sys.argv) > 1 else OUT)
