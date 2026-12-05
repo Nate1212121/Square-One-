@@ -7,6 +7,8 @@
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="6_xk02o"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="7_ydxih"]
 [ext_resource type="PackedScene" path="res://scenes/keycard_guard.tscn" id="8_ydxih"]
+[ext_resource type="Script" uid="uid://d1vswd5ycdof6" path="res://scripts/tutorial/trick_ghost.gd" id="9_a5qse"]
+[ext_resource type="Resource" path="res://ghosts/startingground.tres" id="10_mts1w"]
 [ext_resource type="Script" uid="uid://5pahkej6wd1d" path="res://scripts/tiles/background_autotile.gd" id="20_bgauto"]
 
 [node name="Platforming1" type="Node2D" unique_id=1189043717]
@@ -50,7 +52,7 @@ rotation = 4.712389
 [node name="PistonDoor" parent="." unique_id=1420741256 instance=ExtResource("6_xk02o")]
 position = Vector2(384, 176)
 vertical = true
-trigger_paths = Array[NodePath]([NodePath("../Lever2"), NodePath("../Lever3"), NodePath("../Lever4"), NodePath("../Lever")])
+trigger_paths = Array[NodePath]([NodePath("../Lever2"), NodePath("../Lever3"), NodePath("../Lever4")])
 color = Color(0.3, 0.85, 0.35, 1)
 
 [node name="PistonDoor2" parent="." unique_id=517412898 instance=ExtResource("6_xk02o")]
@@ -70,3 +72,14 @@ position = Vector2(307, 112)
 
 [node name="KeycardGuard" parent="." unique_id=1315693253 instance=ExtResource("8_ydxih")]
 position = Vector2(107, 201)
+
+[node name="PistonDoor4" parent="." unique_id=1513625446 instance=ExtResource("6_xk02o")]
+position = Vector2(168, 63)
+trigger_paths = Array[NodePath]([NodePath("../Lever")])
+
+[node name="TrickGhost" type="Node2D" parent="." unique_id=1184170152]
+position = Vector2(159.55847, 57.925167)
+script = ExtResource("9_a5qse")
+recording = ExtResource("10_mts1w")
+appear_after = 0.0
+metadata/_custom_type_script = "uid://d1vswd5ycdof6"

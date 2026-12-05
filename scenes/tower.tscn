@@ -35,7 +35,7 @@ script = ExtResource("13_city")
 position = Vector2(400, 0)
 
 [node name="DebugStart" type="Marker2D" parent="." unique_id=1955314717]
-position = Vector2(1300, -1220)
+position = Vector2(200, 100)
 script = ExtResource("12_dbgst")
 
 [node name="Platformin2" parent="." unique_id=818877800 instance=ExtResource("5_jfguu")]

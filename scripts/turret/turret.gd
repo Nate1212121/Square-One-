@@ -88,6 +88,9 @@ func reset() -> void:
 	if off_tween:
 		off_tween.kill()
 	active = start_on
+	var switch := get_node_or_null(lever) as Lever
+	if switch and switch.stays_flicked and switch.is_on():
+		active = false   # its lever stayed flicked through the reset
 	if not active:
 		_show_off()
 
