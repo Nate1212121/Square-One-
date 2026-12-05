@@ -7,17 +7,18 @@
 [ext_resource type="PackedScene" path="res://scenes/office/props/ceiling_light.tscn" id="5_r"]
 [ext_resource type="PackedScene" path="res://scenes/office/props/desk.tscn" id="6_r"]
 [ext_resource type="PackedScene" path="res://scenes/office/props/computer.tscn" id="7_r"]
-[ext_resource type="PackedScene" path="res://scenes/office/props/exit_sign.tscn" id="8_r"]
-[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="9_r"]
-[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="10_r"]
-[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="11_r"]
-[ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="12_r"]
-[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/lever.tscn" id="13_r"]
+[ext_resource type="PackedScene" path="res://scenes/office/props/long_table.tscn" id="8_r"]
+[ext_resource type="PackedScene" path="res://scenes/office/props/exit_sign.tscn" id="9_r"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="10_r"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="11_r"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="12_r"]
+[ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="13_r"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/lever.tscn" id="14_r"]
 
 [node name="Floor3B" type="Node2D"]
 script = ExtResource("1_r")
 size_in_screens = Vector2i(2, 1)
-metadata/par_seconds = 24
+metadata/par_seconds = 23
 
 [node name="BackWall" type="TileMapLayer" parent="."]
 z_index = -10
@@ -41,13 +42,16 @@ position = Vector2(408, 208)
 [node name="Computer1" parent="." instance=ExtResource("7_r")]
 position = Vector2(408, 192)
 
+[node name="LongTable1" parent="." instance=ExtResource("8_r")]
+position = Vector2(312, 208)
+
 [node name="CeilingLight2" parent="." instance=ExtResource("5_r")]
 position = Vector2(368, 88)
 
 [node name="CeilingLight3" parent="." instance=ExtResource("5_r")]
 position = Vector2(688, 88)
 
-[node name="ExitSign1" parent="." instance=ExtResource("8_r")]
+[node name="ExitSign1" parent="." instance=ExtResource("9_r")]
 position = Vector2(760, 104)
 
 [node name="Room" type="TileMapLayer" parent="."]
@@ -57,51 +61,51 @@ tile_set = ExtResource("2_r")
 [node name="EntranceDoor" type="Marker2D" parent="."]
 position = Vector2(8, 112)
 
-[node name="ExitDoor" parent="." instance=ExtResource("9_r")]
+[node name="ExitDoor" parent="." instance=ExtResource("10_r")]
 position = Vector2(784, 112)
 vertical = true
 trigger_paths = Array[NodePath]([NodePath("../Lever1"), NodePath("../Button4")])
 color = Color(0.35, 0.85, 0.95, 1)
 
-[node name="Button1" parent="." instance=ExtResource("10_r")]
+[node name="Button1" parent="." instance=ExtResource("11_r")]
 position = Vector2(144, 208)
 color = Color(0.94, 0.77, 0.25, 1)
 
-[node name="Guard1" parent="." instance=ExtResource("11_r")]
+[node name="Guard1" parent="." instance=ExtResource("12_r")]
 position = Vector2(176, 202)
 start_facing = -1
 starts_at_desk = false
 
-[node name="ShaftGate" parent="." instance=ExtResource("9_r")]
+[node name="ShaftGate" parent="." instance=ExtResource("10_r")]
 position = Vector2(224, 176)
 vertical = true
 color = Color(0.94, 0.77, 0.25, 1)
 trigger_paths = Array[NodePath]([NodePath("../Button1")])
 
-[node name="BackGate" parent="." instance=ExtResource("9_r")]
+[node name="BackGate" parent="." instance=ExtResource("10_r")]
 position = Vector2(592, 176)
 vertical = true
 color = Color(0.94, 0.77, 0.25, 1)
 trigger_paths = Array[NodePath]([NodePath("../Button3")])
 
-[node name="Button4" parent="." instance=ExtResource("10_r")]
+[node name="Button4" parent="." instance=ExtResource("11_r")]
 position = Vector2(744, 208)
 color = Color(0.35, 0.85, 0.95, 1)
 
-[node name="Guard2" parent="." instance=ExtResource("11_r")]
+[node name="Guard2" parent="." instance=ExtResource("12_r")]
 position = Vector2(408, 202)
 start_facing = 1
 starts_at_desk = true
 
-[node name="Printer1" parent="." instance=ExtResource("12_r")]
+[node name="Printer1" parent="." instance=ExtResource("13_r")]
 position = Vector2(456, 208)
 lever = NodePath("../Lever1")
 
-[node name="Button3" parent="." instance=ExtResource("10_r")]
+[node name="Button3" parent="." instance=ExtResource("11_r")]
 position = Vector2(496, 208)
 color = Color(0.94, 0.77, 0.25, 1)
 
-[node name="Lever1" parent="." instance=ExtResource("13_r")]
+[node name="Lever1" parent="." instance=ExtResource("14_r")]
 position = Vector2(544, 208)
 
 [node name="PlayerStart" type="Marker2D" parent="."]

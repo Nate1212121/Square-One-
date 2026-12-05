@@ -12,15 +12,15 @@
 [ext_resource type="PackedScene" path="res://scenes/office/props/exit_sign.tscn" id="10_r"]
 [ext_resource type="PackedScene" path="res://scenes/hazards/office_thumbtacks.tscn" id="11_r"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/piston_door.tscn" id="12_r"]
-[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="13_r"]
-[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="14_r"]
+[ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="13_r"]
+[ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/puzzle_button.tscn" id="14_r"]
 [ext_resource type="PackedScene" path="res://scenes/turret.tscn" id="15_r"]
 [ext_resource type="PackedScene" path="res://scenes/puzzleInteractables/lever.tscn" id="16_r"]
 
 [node name="Floor3C" type="Node2D"]
 script = ExtResource("1_r")
 size_in_screens = Vector2i(2, 1)
-metadata/par_seconds = 24
+metadata/par_seconds = 22
 
 [node name="BackWall" type="TileMapLayer" parent="."]
 z_index = -10
@@ -71,16 +71,16 @@ position = Vector2(752, 0)
 trigger_paths = Array[NodePath]([NodePath("../Button3")])
 color = Color(0.35, 0.85, 0.95, 1)
 
-[node name="Guard1" parent="." instance=ExtResource("14_r")]
+[node name="Guard1" parent="." instance=ExtResource("13_r")]
 position = Vector2(176, 202)
 start_facing = -1
 starts_at_desk = false
 
-[node name="Button3" parent="." instance=ExtResource("13_r")]
+[node name="Button3" parent="." instance=ExtResource("14_r")]
 position = Vector2(360, 176)
 color = Color(0.35, 0.85, 0.95, 1)
 
-[node name="Button1" parent="." instance=ExtResource("13_r")]
+[node name="Button1" parent="." instance=ExtResource("14_r")]
 position = Vector2(384, 176)
 color = Color(0.94, 0.77, 0.25, 1)
 
@@ -91,7 +91,7 @@ color = Color(0.94, 0.77, 0.25, 1)
 trigger_paths = Array[NodePath]([NodePath("../Button1")])
 close_trigger_paths = Array[NodePath]([NodePath("../Button3")])
 
-[node name="Guard2" parent="." instance=ExtResource("14_r")]
+[node name="Guard2" parent="." instance=ExtResource("13_r")]
 position = Vector2(528, 170)
 start_facing = -1
 starts_at_desk = false
