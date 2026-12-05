@@ -15,9 +15,12 @@ extends Node2D
 ##     always go back.
 ##   - Guards and turrets only move in the room you're in, so they can't wander
 ##     through a door or shoot at you from the next room.
-##   - Dying puts you back where you last came into the room: the first spot
-##     you stood on its tiles after entering (its PlayerStart if you died
-##     before landing). So rooms with several ways in work from every side.
+##   - Dying puts you back where you first came into the room: the first spot
+##     you stood on its tiles the first time you were in it (its PlayerStart if
+##     you never landed there). That's always a place the room can be done from
+##     after it resets. (2026-12-04: it used to be the first spot after coming in
+##     this time, so dropping back into a room through the hatch out of it put
+##     Dad back in its exit shaft, sealed by the reset, every time.)
 ##
 ## Getting between rooms: walk through a gap in a wall, drop through a gap in a
 ## floor, or climb up through an open hatch in a ceiling (a PistonDoor on the
@@ -49,6 +52,7 @@ enum { ASLEEP, NEARBY, HERE }
 
 var current: Room                     # the room the player is in
 var entry_spot = null                 # Vector2: where the player first stood after coming into `current` (null = not landed yet)
+var first_spots := {}                 # Room -> Vector2: where the player first stood in each room, the first time in
 var player: Node2D
 var exit_lift: ExitLift
 var tutorial_rooms: Array[Room] = []  # rooms from a /tutorial/ folder: calm, no music (StoryDirector)
@@ -92,6 +96,8 @@ func _physics_process(_delta: float) -> void:
 	if here == null or here == current:
 		if entry_spot == null and _standing_on_tiles():
 			entry_spot = player.global_position
+			if not first_spots.has(current):
+				first_spots[current] = entry_spot
 		return
 	var came_from := current
 	_enter(here)
@@ -133,12 +139,11 @@ func snap_step() -> Vector2:
 
 # --- Waking and sleeping rooms ---------------------------------------------
 
-## Where to put the player back after dying in `room`: the first spot they stood
-## on after coming in this time, or null (then the room's PlayerStart is used).
+## Where to put the player back after dying in `room` (or pressing R): the first spot
+## they stood on the first time they came into it, or null (then the room's PlayerStart
+## is used).
 func respawn_point(room: Node2D):
-	if room == current:
-		return entry_spot
-	return null
+	return first_spots.get(room)
 
 
 func _enter(room: Room) -> void:
@@ -216,6 +221,7 @@ func _start_at_debug_start(marker: Node2D) -> void:
 			player.velocity = Vector2.ZERO
 	_enter(room)
 	entry_spot = marker.global_position
+	first_spots[room] = entry_spot   # (dying or R comes back to the marker)
 
 
 # Did the player just come up into `room` through its floor, from `below`?
